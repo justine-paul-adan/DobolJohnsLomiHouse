@@ -1,3 +1,5 @@
+import OrderStatus from './OrderStatus';
+
 function OrderConfirmation({ order, onNewOrder }) {
   return (
     <section className="order-confirmation">
@@ -48,6 +50,8 @@ function OrderConfirmation({ order, onNewOrder }) {
           </div>
         </div>
 
+    <OrderStatus order={order} />
+    
         <button
           className="new-order-button"
           onClick={onNewOrder}
