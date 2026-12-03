@@ -310,6 +310,30 @@
   opacity: 0.85;
 }
 
+.payment-method-options {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.payment-method-option {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 12px;
+  border: 1px solid #ccc;
+  border-radius: 8px;
+  cursor: pointer;
+}
+
+.payment-method-option:hover {
+  background: #f7f7f7;
+}
+
+.payment-method-option input {
+  margin: 0;
+}
+
 @media (max-width: 600px) {
   .cart-item {
     grid-template-columns: 1fr;
