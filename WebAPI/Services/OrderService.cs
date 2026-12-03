@@ -37,6 +37,7 @@ public class OrderService : IOrderService
         return order is null ? null : MapToDto(order);
     }
 
+
     public async Task<OrderDto?> CreateAsync(CreateOrderDto dto)
     {
         if (dto.Items.Count == 0)
@@ -44,9 +45,24 @@ public class OrderService : IOrderService
             return null;
         }
 
-        var menuItemIds = dto.Items
+        // Combine duplicate menu items and sum their quantities.
+        var groupedItems = dto.Items
+            .GroupBy(i => i.MenuItemId)
+            .Select(group => new
+            {
+                MenuItemId = group.Key,
+                Quantity = group.Sum(i => i.Quantity)
+            })
+            .ToList();
+
+        // Validate the combined quantities.
+        if (groupedItems.Any(i => i.Quantity > 100))
+        {
+            return null;
+        }
+
+        var menuItemIds = groupedItems
             .Select(i => i.MenuItemId)
-            .Distinct()
             .ToList();
 
         var menuItems = await _context.MenuItems
@@ -58,7 +74,7 @@ public class OrderService : IOrderService
             return null;
         }
 
-        foreach (var item in dto.Items)
+        foreach (var item in groupedItems)
         {
             if (!menuItems[item.MenuItemId].IsAvailable)
             {
@@ -77,7 +93,7 @@ public class OrderService : IOrderService
             Status = OrderStatus.Pending
         };
 
-        foreach (var item in dto.Items)
+        foreach (var item in groupedItems)
         {
             var menuItem = menuItems[item.MenuItemId];
 

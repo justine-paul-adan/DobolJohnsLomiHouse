@@ -183,6 +183,85 @@ public class OrderServiceTests
         Assert.Equal(99, result.Items[0].UnitPrice);
     }
 
+
+    [Fact]
+    public async Task CreateAsync_WithDuplicateMenuItems_CombinesQuantities()
+    {
+        // Arrange
+        using var context = CreateContext();
+
+        var menuItem = await CreateMenuItemAsync(context);
+        var service = new OrderService(context);
+
+        var dto = new CreateOrderDto
+        {
+            CustomerName = "Juan Dela Cruz",
+            CustomerPhone = "09171234567",
+            DeliveryFee = 50,
+            Items = new List<CreateOrderItemDto>
+        {
+            new()
+            {
+                MenuItemId = menuItem.MenuItemId,
+                Quantity = 2
+            },
+            new()
+            {
+                MenuItemId = menuItem.MenuItemId,
+                Quantity = 3
+            }
+        }
+        };
+
+        // Act
+        var result = await service.CreateAsync(dto);
+
+        // Assert
+        Assert.NotNull(result);
+        Assert.Single(result.Items);
+        Assert.Equal(5, result.Items[0].Quantity);
+        Assert.Equal(495, result.Subtotal);
+        Assert.Equal(545, result.TotalAmount);
+    }
+
+
+    [Fact]
+    public async Task CreateAsync_WithDuplicateItemsExceedingQuantityLimit_ReturnsNull()
+    {
+        // Arrange
+        using var context = CreateContext();
+
+        var menuItem = await CreateMenuItemAsync(context);
+        var service = new OrderService(context);
+
+        var dto = new CreateOrderDto
+        {
+            CustomerName = "Juan Dela Cruz",
+            CustomerPhone = "09171234567",
+            Items = new List<CreateOrderItemDto>
+        {
+            new()
+            {
+                MenuItemId = menuItem.MenuItemId,
+                Quantity = 60
+            },
+            new()
+            {
+                MenuItemId = menuItem.MenuItemId,
+                Quantity = 50
+            }
+        }
+        };
+
+        // Act
+        var result = await service.CreateAsync(dto);
+
+        // Assert
+        Assert.Null(result);
+        Assert.Empty(context.Orders);
+    }
+
+
     [Fact]
     public async Task CreateAsync_WithInvalidMenuItem_ReturnsNull()
     {
