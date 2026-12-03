@@ -2,6 +2,7 @@ import { useState } from "react";
 import { useCart } from "../context/CartContext";
 import { createOrder } from "../services/orderService";
 import OrderConfirmation from "./OrderConfirmation";
+import { createPayment } from "../services/paymentService";
 
 function Checkout() {
   const { cartItems, clearCart } = useCart();
@@ -68,6 +69,14 @@ function Checkout() {
       setSubmitting(true);
 
       const result = await createOrder(order);
+
+      const payment = {
+        orderId: result.orderId,
+        method: Number(form.paymentMethod),
+        referenceNumber: "",
+      };
+
+      await createPayment(payment);
 
       setCompletedOrder(result);
       clearCart();
