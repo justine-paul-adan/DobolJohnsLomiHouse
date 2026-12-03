@@ -254,6 +254,71 @@ public class OrderServiceTests
     }
 
 
+    [Fact]
+    public async Task CancelAsync_WithPendingOrder_ReturnsTrue()
+    {
+        // Arrange
+        using var context = CreateContext();
+
+        var order = new Order
+        {
+            OrderNumber = "ORD-002",
+            CustomerName = "Juan Dela Cruz",
+            CustomerPhone = "09171234567",
+            Status = OrderStatus.Pending
+        };
+
+        context.Orders.Add(order);
+        await context.SaveChangesAsync();
+
+        var service = new OrderService(context);
+
+        // Act
+        var result = await service.CancelAsync(order.OrderId);
+
+        // Assert
+        Assert.True(result);
+
+        var cancelledOrder = await context.Orders
+            .FindAsync(order.OrderId);
+
+        Assert.NotNull(cancelledOrder);
+        Assert.Equal(OrderStatus.Cancelled, cancelledOrder.Status);
+        Assert.NotNull(cancelledOrder.UpdatedDate);
+    }
+
+    [Fact]
+    public async Task CancelAsync_WithAlreadyCancelledOrder_ReturnsFalse()
+    {
+        // Arrange
+        using var context = CreateContext();
+
+        var order = new Order
+        {
+            OrderNumber = "ORD-003",
+            CustomerName = "Juan Dela Cruz",
+            CustomerPhone = "09171234567",
+            Status = OrderStatus.Cancelled
+        };
+
+        context.Orders.Add(order);
+        await context.SaveChangesAsync();
+
+        var service = new OrderService(context);
+
+        // Act
+        var result = await service.CancelAsync(order.OrderId);
+
+        // Assert
+        Assert.False(result);
+
+        var unchangedOrder = await context.Orders
+            .FindAsync(order.OrderId);
+
+        Assert.NotNull(unchangedOrder);
+        Assert.Equal(OrderStatus.Cancelled, unchangedOrder.Status);
+    }
+
     [Theory]
     [InlineData("Pending", "Confirmed", true)]
     [InlineData("Confirmed", "Preparing", true)]

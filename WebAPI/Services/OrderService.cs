@@ -178,7 +178,8 @@ public class OrderService : IOrderService
             return false;
         }
 
-        if (order.Status == OrderStatus.Completed)
+        if (order.Status == OrderStatus.Completed ||
+            order.Status == OrderStatus.Cancelled)
         {
             return false;
         }
