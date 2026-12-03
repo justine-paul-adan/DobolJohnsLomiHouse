@@ -1,30 +1,54 @@
-import { useEffect, useState } from "react";
+import { useEffect, useState } from 'react';
+import { getAvailableMenuItems } from './services/menuService';
 
 function App() {
-  const [apiStatus, setApiStatus] = useState("Connecting to API...");
+  const [menuItems, setMenuItems] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState('');
 
   useEffect(() => {
-    fetch(`${import.meta.env.VITE_API_BASE_URL}/api/health`)
-      .then((response) => {
-        if (!response.ok) {
-          throw new Error("API request failed");
-        }
-
-        return response.json();
-      })
-      .then((data) => {
-        setApiStatus(data.status);
-      })
-      .catch((error) => {
+    async function loadMenuItems() {
+      try {
+        const data = await getAvailableMenuItems();
+        setMenuItems(data);
+      } catch (error) {
         console.error(error);
-        setApiStatus("Unable to connect to API");
-      });
+        setError('Unable to load menu items.');
+      } finally {
+        setLoading(false);
+      }
+    }
+
+    loadMenuItems();
   }, []);
+
+  if (loading) {
+    return <p>Loading menu...</p>;
+  }
+
+  if (error) {
+    return <p>{error}</p>;
+  }
 
   return (
     <div>
       <h1>Dobol John's Lomi House</h1>
-      <p>API Status: {apiStatus}</p>
+
+      <h2>Menu</h2>
+
+      {menuItems.length === 0 ? (
+        <p>No menu items available.</p>
+      ) : (
+        <ul>
+          {menuItems.map(item => (
+            <li key={item.menuItemId}>
+              <strong>{item.itemName}</strong>
+              {' - '}
+              ₱{item.price}
+            </li>
+          ))}
+        </ul>
+      )}
     </div>
   );
 }
