@@ -6,7 +6,7 @@ import OrderConfirmation from "./OrderConfirmation";
 
 function Checkout() {
   const { cartItems, subtotal, clearCart } = useCart();
-
+const [pendingOrder, setPendingOrder] = useState(null);
   const [form, setForm] = useState({
     customerName: "",
     customerPhone: "",
@@ -43,65 +43,79 @@ function Checkout() {
     }));
   }
 
-  async function handleSubmit(event) {
-    event.preventDefault();
+  
+async function handleSubmit(event) {
+  event.preventDefault();
 
-    if (submitting) {
-      return;
-    }
+  if (submitting) {
+    return;
+  }
 
-    setError("");
+  setError('');
 
-    if (cartItems.length === 0) {
-      setError("Please add at least one item to your cart.");
-      return;
-    }
+  if (cartItems.length === 0) {
+    setError('Please add at least one item to your cart.');
+    return;
+  }
 
-    if (form.orderType === "3" && !form.customerAddress.trim()) {
-      setError("Delivery address is required for delivery orders.");
-      return;
-    }
+  const phone = form.customerPhone.trim();
 
-    const phone = form.customerPhone.trim();
+  if (!isValidPhilippineMobileNumber(phone)) {
+    setError('Please enter a valid Philippine mobile number.');
+    return;
+  }
 
-    if (!isValidPhilippineMobileNumber(phone)) {
-      setError("Please enter a valid Philippine mobile number.");
-      return;
-    }
+  if (
+    form.orderType === '3' &&
+    !form.customerAddress.trim()
+  ) {
+    setError('Delivery address is required for delivery orders.');
+    return;
+  }
 
-    const order = {
-      customerName: form.customerName.trim(),
-      customerPhone: phone,
-      customerAddress: form.customerAddress.trim() || null,
-      orderType: Number(form.orderType),
-      notes: form.notes.trim() || null,
-      items: cartItems.map((item) => ({
-        menuItemId: item.menuItemId,
-        quantity: item.quantity,
-      })),
-    };
+  try {
+    setSubmitting(true);
 
-    try {
-      setSubmitting(true);
+    let order = pendingOrder;
 
-      const result = await createOrder(order);
-
-      const payment = {
-        orderId: result.orderId,
-        method: Number(form.paymentMethod),
-        referenceNumber: "",
+    // Create the order only if one does not already exist.
+    if (!order) {
+      const orderData = {
+        customerName: form.customerName.trim(),
+        customerPhone: phone,
+        customerAddress: form.customerAddress.trim() || null,
+        orderType: Number(form.orderType),
+        notes: form.notes.trim() || null,
+        items: cartItems.map(item => ({
+          menuItemId: item.menuItemId,
+          quantity: item.quantity
+        }))
       };
 
-      await createPayment(payment);
-
-      setCompletedOrder(result);
-      clearCart();
-    } catch (err) {
-      setError(err.message);
-    } finally {
-      setSubmitting(false);
+      order = await createOrder(orderData);
+      setPendingOrder(order);
     }
+
+    // Create payment for the existing order.
+    const payment = {
+      orderId: order.orderId,
+      method: Number(form.paymentMethod),
+      referenceNumber: ''
+    };
+
+    await createPayment(payment);
+
+    setCompletedOrder(order);
+    setPendingOrder(null);
+    clearCart();
+  } catch (err) {
+    setError(
+      err.message || 'Something went wrong during checkout.'
+    );
+  } finally {
+    setSubmitting(false);
   }
+}
 
   function isValidPhilippineMobileNumber(phone) {
     return /^(09\d{9}|639\d{9}|\+639\d{9})$/.test(phone);
