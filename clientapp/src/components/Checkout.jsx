@@ -46,6 +46,10 @@ function Checkout() {
   async function handleSubmit(event) {
     event.preventDefault();
 
+    if (submitting) {
+      return;
+    }
+
     setError("");
 
     if (cartItems.length === 0) {
