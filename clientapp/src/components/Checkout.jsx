@@ -1,9 +1,13 @@
 import { useState } from 'react';
 import { useCart } from '../context/CartContext';
 import { createOrder } from '../services/orderService';
+import OrderConfirmation from './OrderConfirmation';
 
 function Checkout() {
-  const { cartItems } = useCart();
+  const {
+    cartItems,
+    clearCart
+  } = useCart();
 
   const [form, setForm] = useState({
     customerName: '',
@@ -15,6 +19,16 @@ function Checkout() {
 
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState('');
+  const [completedOrder, setCompletedOrder] = useState(null);
+
+  if (completedOrder) {
+    return (
+      <OrderConfirmation
+        order={completedOrder}
+        onNewOrder={() => setCompletedOrder(null)}
+      />
+    );
+  }
 
   function handleChange(event) {
     const { name, value } = event.target;
@@ -35,15 +49,21 @@ function Checkout() {
       return;
     }
 
-    if (form.orderType === '3' && !form.customerAddress.trim()) {
-      setError('Delivery address is required for delivery orders.');
+    if (
+      form.orderType === '3' &&
+      !form.customerAddress.trim()
+    ) {
+      setError(
+        'Delivery address is required for delivery orders.'
+      );
       return;
     }
 
     const order = {
       customerName: form.customerName.trim(),
       customerPhone: form.customerPhone.trim(),
-      customerAddress: form.customerAddress.trim() || null,
+      customerAddress:
+        form.customerAddress.trim() || null,
       orderType: Number(form.orderType),
       notes: form.notes.trim() || null,
       items: cartItems.map(item => ({
@@ -57,9 +77,8 @@ function Checkout() {
 
       const result = await createOrder(order);
 
-      console.log('Order created:', result);
-
-      alert(`Order ${result.orderNumber} created successfully.`);
+      setCompletedOrder(result);
+      clearCart();
     } catch (err) {
       setError(err.message);
     } finally {
@@ -71,7 +90,10 @@ function Checkout() {
     <section className="checkout">
       <h2>Checkout</h2>
 
-      <form className="checkout-form" onSubmit={handleSubmit}>
+      <form
+        className="checkout-form"
+        onSubmit={handleSubmit}
+      >
         <div className="checkout-field">
           <label htmlFor="customerName">
             Customer Name
@@ -161,7 +183,9 @@ function Checkout() {
           className="checkout-button"
           disabled={submitting}
         >
-          {submitting ? 'Creating Order...' : 'Continue'}
+          {submitting
+            ? 'Creating Order...'
+            : 'Continue'}
         </button>
       </form>
     </section>

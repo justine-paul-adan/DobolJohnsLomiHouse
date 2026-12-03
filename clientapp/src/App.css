@@ -242,6 +242,74 @@
   cursor: not-allowed;
 }
 
+.order-confirmation {
+  max-width: 1200px;
+  margin: 48px auto 0;
+  padding-top: 32px;
+  border-top: 1px solid #e5e5e5;
+}
+
+.order-confirmation-content {
+  max-width: 600px;
+  margin: 0 auto;
+  padding: 32px;
+  border: 1px solid #e5e5e5;
+  border-radius: 12px;
+  background: white;
+  text-align: center;
+}
+
+.order-confirmation-content h2 {
+  margin-top: 0;
+}
+
+.order-confirmation-message {
+  margin-bottom: 24px;
+}
+
+.order-confirmation-details {
+  text-align: left;
+}
+
+.order-confirmation-details p {
+  margin: 10px 0;
+}
+
+.order-confirmation-total {
+  margin-top: 24px;
+  padding-top: 16px;
+  border-top: 1px solid #e5e5e5;
+}
+
+.order-confirmation-total p {
+  display: flex;
+  justify-content: space-between;
+  gap: 20px;
+}
+
+.order-confirmation-total .order-total {
+  margin-top: 16px;
+  padding-top: 16px;
+  border-top: 1px solid #e5e5e5;
+  font-size: 20px;
+}
+
+.new-order-button {
+  width: 100%;
+  margin-top: 24px;
+  padding: 12px 18px;
+  border: none;
+  border-radius: 8px;
+  background: #222;
+  color: white;
+  cursor: pointer;
+  font-size: 15px;
+}
+
+.new-order-button:hover {
+  opacity: 0.85;
+}
+
 @media (max-width: 600px) {
   .cart-item {
     grid-template-columns: 1fr;
