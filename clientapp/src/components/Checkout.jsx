@@ -1,24 +1,33 @@
-import { useState } from "react";
-import { useCart } from "../context/CartContext";
-import { createOrder } from "../services/orderService";
-import OrderConfirmation from "./OrderConfirmation";
-import { createPayment } from "../services/paymentService";
+import { useState } from 'react';
+import { useCart } from '../context/CartContext';
+import { createOrder } from '../services/orderService';
+import { createPayment } from '../services/paymentService';
+import OrderConfirmation from './OrderConfirmation';
 
 function Checkout() {
-  const { cartItems, clearCart } = useCart();
+  const {
+    cartItems,
+    subtotal,
+    clearCart
+  } = useCart();
 
   const [form, setForm] = useState({
-    customerName: "",
-    customerPhone: "",
-    orderType: "1",
-    customerAddress: "",
-    notes: "",
-    paymentMethod: "1",
+    customerName: '',
+    customerPhone: '',
+    orderType: '1',
+    customerAddress: '',
+    notes: '',
+    paymentMethod: '1'
   });
 
   const [submitting, setSubmitting] = useState(false);
-  const [error, setError] = useState("");
+  const [error, setError] = useState('');
   const [completedOrder, setCompletedOrder] = useState(null);
+
+  const deliveryFee =
+    form.orderType === '3' ? 60 : 0;
+
+  const estimatedTotal = subtotal + deliveryFee;
 
   if (completedOrder) {
     return (
@@ -32,37 +41,43 @@ function Checkout() {
   function handleChange(event) {
     const { name, value } = event.target;
 
-    setForm((currentForm) => ({
+    setForm(currentForm => ({
       ...currentForm,
-      [name]: value,
+      [name]: value
     }));
   }
 
   async function handleSubmit(event) {
     event.preventDefault();
 
-    setError("");
+    setError('');
 
     if (cartItems.length === 0) {
-      setError("Please add at least one item to your cart.");
+      setError('Please add at least one item to your cart.');
       return;
     }
 
-    if (form.orderType === "3" && !form.customerAddress.trim()) {
-      setError("Delivery address is required for delivery orders.");
+    if (
+      form.orderType === '3' &&
+      !form.customerAddress.trim()
+    ) {
+      setError(
+        'Delivery address is required for delivery orders.'
+      );
       return;
     }
 
     const order = {
       customerName: form.customerName.trim(),
       customerPhone: form.customerPhone.trim(),
-      customerAddress: form.customerAddress.trim() || null,
+      customerAddress:
+        form.customerAddress.trim() || null,
       orderType: Number(form.orderType),
       notes: form.notes.trim() || null,
-      items: cartItems.map((item) => ({
+      items: cartItems.map(item => ({
         menuItemId: item.menuItemId,
-        quantity: item.quantity,
-      })),
+        quantity: item.quantity
+      }))
     };
 
     try {
@@ -73,7 +88,7 @@ function Checkout() {
       const payment = {
         orderId: result.orderId,
         method: Number(form.paymentMethod),
-        referenceNumber: "",
+        referenceNumber: ''
       };
 
       await createPayment(payment);
@@ -91,9 +106,55 @@ function Checkout() {
     <section className="checkout">
       <h2>Checkout</h2>
 
-      <form className="checkout-form" onSubmit={handleSubmit}>
+      <div className="checkout-summary">
+        <h3>Order Summary</h3>
+
+        <div className="checkout-summary-items">
+          {cartItems.map(item => (
+            <div
+              className="checkout-summary-item"
+              key={item.menuItemId}
+            >
+              <div>
+                <strong>{item.itemName}</strong>
+                <span>
+                  ₱{item.price.toFixed(2)} × {item.quantity}
+                </span>
+              </div>
+
+              <strong>
+                ₱{(item.price * item.quantity).toFixed(2)}
+              </strong>
+            </div>
+          ))}
+        </div>
+
+        <div className="checkout-summary-totals">
+          <p>
+            <span>Subtotal</span>
+            <strong>₱{subtotal.toFixed(2)}</strong>
+          </p>
+
+          <p>
+            <span>Delivery Fee</span>
+            <strong>₱{deliveryFee.toFixed(2)}</strong>
+          </p>
+
+          <p className="checkout-summary-total">
+            <span>Total</span>
+            <strong>₱{estimatedTotal.toFixed(2)}</strong>
+          </p>
+        </div>
+      </div>
+
+      <form
+        className="checkout-form"
+        onSubmit={handleSubmit}
+      >
         <div className="checkout-field">
-          <label htmlFor="customerName">Customer Name</label>
+          <label htmlFor="customerName">
+            Customer Name
+          </label>
 
           <input
             id="customerName"
@@ -106,7 +167,9 @@ function Checkout() {
         </div>
 
         <div className="checkout-field">
-          <label htmlFor="customerPhone">Phone Number</label>
+          <label htmlFor="customerPhone">
+            Phone Number
+          </label>
 
           <input
             id="customerPhone"
@@ -120,7 +183,9 @@ function Checkout() {
         </div>
 
         <div className="checkout-field">
-          <label htmlFor="orderType">Order Type</label>
+          <label htmlFor="orderType">
+            Order Type
+          </label>
 
           <select
             id="orderType"
@@ -135,7 +200,9 @@ function Checkout() {
         </div>
 
         <div className="checkout-field">
-          <label>Payment Method</label>
+          <label>
+            Payment Method
+          </label>
 
           <div className="payment-method-options">
             <label className="payment-method-option">
@@ -143,7 +210,7 @@ function Checkout() {
                 type="radio"
                 name="paymentMethod"
                 value="1"
-                checked={form.paymentMethod === "1"}
+                checked={form.paymentMethod === '1'}
                 onChange={handleChange}
               />
               <span>Cash</span>
@@ -154,7 +221,7 @@ function Checkout() {
                 type="radio"
                 name="paymentMethod"
                 value="2"
-                checked={form.paymentMethod === "2"}
+                checked={form.paymentMethod === '2'}
                 onChange={handleChange}
               />
               <span>GCash</span>
@@ -165,7 +232,7 @@ function Checkout() {
                 type="radio"
                 name="paymentMethod"
                 value="3"
-                checked={form.paymentMethod === "3"}
+                checked={form.paymentMethod === '3'}
                 onChange={handleChange}
               />
               <span>Maya</span>
@@ -174,7 +241,9 @@ function Checkout() {
         </div>
 
         <div className="checkout-field">
-          <label htmlFor="customerAddress">Address</label>
+          <label htmlFor="customerAddress">
+            Address
+          </label>
 
           <textarea
             id="customerAddress"
@@ -187,7 +256,9 @@ function Checkout() {
         </div>
 
         <div className="checkout-field">
-          <label htmlFor="notes">Notes</label>
+          <label htmlFor="notes">
+            Notes
+          </label>
 
           <textarea
             id="notes"
@@ -199,10 +270,20 @@ function Checkout() {
           />
         </div>
 
-        {error && <p className="checkout-error">{error}</p>}
+        {error && (
+          <p className="checkout-error">
+            {error}
+          </p>
+        )}
 
-        <button type="submit" className="checkout-button" disabled={submitting}>
-          {submitting ? "Creating Order..." : "Continue"}
+        <button
+          type="submit"
+          className="checkout-button"
+          disabled={submitting}
+        >
+          {submitting
+            ? 'Creating Order...'
+            : 'Continue'}
         </button>
       </form>
     </section>
