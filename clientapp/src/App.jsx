@@ -4,6 +4,7 @@ import { getAvailableMenuItems } from "./services/menuService";
 import MenuItemCard from "./components/MenuItemCard";
 import Cart from './components/Cart';
 import { useCart } from './context/CartContext';
+import Checkout from './components/Checkout';
 import './App.css';
 
 function App() {
@@ -102,6 +103,8 @@ function App() {
     </section>
 
     <Cart />
+
+    <Checkout />
   </div>
 );
 }
