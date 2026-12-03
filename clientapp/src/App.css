@@ -99,6 +99,22 @@
   font-size: 20px;
 }
 
+.add-to-cart-button {
+  width: 100%;
+  margin-top: 16px;
+  padding: 10px 16px;
+  border: none;
+  border-radius: 8px;
+  background: #222;
+  color: white;
+  cursor: pointer;
+  font-size: 15px;
+}
+
+.add-to-cart-button:hover {
+  opacity: 0.85;
+}
+
 @media (max-width: 900px) {
   .menu-grid {
     grid-template-columns: repeat(2, 1fr);

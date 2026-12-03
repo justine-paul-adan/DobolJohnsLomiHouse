@@ -1,4 +1,8 @@
+import { useCart } from '../context/CartContext';
+
 function MenuItemCard({ item }) {
+  const { addToCart } = useCart();
+
   return (
     <article className="menu-card">
       {item.imageUrl && (
@@ -25,6 +29,13 @@ function MenuItemCard({ item }) {
         <strong className="menu-card-price">
           ₱{item.price.toFixed(2)}
         </strong>
+
+        <button
+          className="add-to-cart-button"
+          onClick={() => addToCart(item)}
+        >
+          Add to Cart
+        </button>
       </div>
     </article>
   );
