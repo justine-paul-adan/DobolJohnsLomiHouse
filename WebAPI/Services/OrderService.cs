@@ -88,7 +88,8 @@ public class OrderService : IOrderService
             CustomerName = dto.CustomerName.Trim(),
             CustomerPhone = dto.CustomerPhone.Trim(),
             CustomerAddress = dto.CustomerAddress?.Trim(),
-            DeliveryFee = dto.DeliveryFee,
+            OrderType = dto.OrderType,
+            DeliveryFee = dto.OrderType == OrderType.Delivery ? 60m : 0m,
             Notes = dto.Notes?.Trim(),
             Status = OrderStatus.Pending
         };
@@ -226,6 +227,7 @@ public class OrderService : IOrderService
             DeliveryFee = order.DeliveryFee,
             TotalAmount = order.TotalAmount,
             Status = order.Status,
+            OrderType = order.OrderType,
             Notes = order.Notes,
             CreatedDate = order.CreatedDate,
             UpdatedDate = order.UpdatedDate,

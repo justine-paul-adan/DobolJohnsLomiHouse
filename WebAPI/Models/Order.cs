@@ -20,6 +20,8 @@ public class Order
 
     public decimal TotalAmount { get; set; }
 
+    public OrderType OrderType { get; set; }
+
     public OrderStatus Status { get; set; } = OrderStatus.Pending;
 
     public string? Notes { get; set; }

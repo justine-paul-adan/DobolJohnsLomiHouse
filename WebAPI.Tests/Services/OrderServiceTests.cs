@@ -47,7 +47,26 @@ public class OrderServiceTests
         return menuItem;
     }
 
-   
+    private static CreateOrderDto CreateOrderDto(
+        int menuItemId,
+        OrderType orderType = OrderType.Delivery)
+    {
+        return new CreateOrderDto
+        {
+            CustomerName = "Juan Dela Cruz",
+            CustomerPhone = "09171234567",
+            CustomerAddress = "Santa Rosa, Laguna",
+            OrderType = orderType,
+            Items = new List<CreateOrderItemDto>
+            {
+                new()
+                {
+                    MenuItemId = menuItemId,
+                    Quantity = 2
+                }
+            }
+        };
+    }
 
     [Fact]
     public async Task GetAllAsync_ReturnsAllOrders()
@@ -63,6 +82,7 @@ public class OrderServiceTests
                 OrderNumber = "ORD-001",
                 CustomerName = "Customer One",
                 CustomerPhone = "09111111111",
+                OrderType = OrderType.DineIn,
                 OrderItems = new List<OrderItem>
                 {
                     new()
@@ -79,6 +99,8 @@ public class OrderServiceTests
                 OrderNumber = "ORD-002",
                 CustomerName = "Customer Two",
                 CustomerPhone = "09222222222",
+                OrderType = OrderType.Delivery,
+                DeliveryFee = 60,
                 OrderItems = new List<OrderItem>
                 {
                     new()
@@ -116,6 +138,7 @@ public class OrderServiceTests
             OrderNumber = "ORD-001",
             CustomerName = "Juan Dela Cruz",
             CustomerPhone = "09171234567",
+            OrderType = OrderType.DineIn,
             OrderItems = new List<OrderItem>
             {
                 new()
@@ -139,6 +162,7 @@ public class OrderServiceTests
         // Assert
         Assert.NotNull(result);
         Assert.Equal("Juan Dela Cruz", result.CustomerName);
+        Assert.Equal(OrderType.DineIn, result.OrderType);
         Assert.Single(result.Items);
     }
 
@@ -149,9 +173,7 @@ public class OrderServiceTests
         using var context = CreateContext();
 
         var menuItem = await CreateMenuItemAsync(context);
-
         var service = new OrderService(context);
-
         var dto = CreateOrderDto(menuItem.MenuItemId);
 
         // Act
@@ -159,14 +181,14 @@ public class OrderServiceTests
 
         // Assert
         Assert.NotNull(result);
-        Assert.Equal(198, result.Subtotal);
-        Assert.Equal(50, result.DeliveryFee);
-        Assert.Equal(248, result.TotalAmount);
+        Assert.Equal(198m, result.Subtotal);
+        Assert.Equal(60m, result.DeliveryFee);
+        Assert.Equal(258m, result.TotalAmount);
+        Assert.Equal(OrderType.Delivery, result.OrderType);
         Assert.Equal(OrderStatus.Pending, result.Status);
         Assert.Single(result.Items);
-        Assert.Equal(99, result.Items[0].UnitPrice);
+        Assert.Equal(99m, result.Items[0].UnitPrice);
     }
-
 
     [Fact]
     public async Task CreateAsync_WithDuplicateMenuItems_CombinesQuantities()
@@ -181,20 +203,20 @@ public class OrderServiceTests
         {
             CustomerName = "Juan Dela Cruz",
             CustomerPhone = "09171234567",
-            DeliveryFee = 50,
+            OrderType = OrderType.Delivery,
             Items = new List<CreateOrderItemDto>
-        {
-            new()
             {
-                MenuItemId = menuItem.MenuItemId,
-                Quantity = 2
-            },
-            new()
-            {
-                MenuItemId = menuItem.MenuItemId,
-                Quantity = 3
+                new()
+                {
+                    MenuItemId = menuItem.MenuItemId,
+                    Quantity = 2
+                },
+                new()
+                {
+                    MenuItemId = menuItem.MenuItemId,
+                    Quantity = 3
+                }
             }
-        }
         };
 
         // Act
@@ -204,10 +226,10 @@ public class OrderServiceTests
         Assert.NotNull(result);
         Assert.Single(result.Items);
         Assert.Equal(5, result.Items[0].Quantity);
-        Assert.Equal(495, result.Subtotal);
-        Assert.Equal(545, result.TotalAmount);
+        Assert.Equal(495m, result.Subtotal);
+        Assert.Equal(60m, result.DeliveryFee);
+        Assert.Equal(555m, result.TotalAmount);
     }
-
 
     [Fact]
     public async Task CreateAsync_WithDuplicateItemsExceedingQuantityLimit_ReturnsNull()
@@ -222,19 +244,20 @@ public class OrderServiceTests
         {
             CustomerName = "Juan Dela Cruz",
             CustomerPhone = "09171234567",
+            OrderType = OrderType.Delivery,
             Items = new List<CreateOrderItemDto>
-        {
-            new()
             {
-                MenuItemId = menuItem.MenuItemId,
-                Quantity = 60
-            },
-            new()
-            {
-                MenuItemId = menuItem.MenuItemId,
-                Quantity = 50
+                new()
+                {
+                    MenuItemId = menuItem.MenuItemId,
+                    Quantity = 60
+                },
+                new()
+                {
+                    MenuItemId = menuItem.MenuItemId,
+                    Quantity = 50
+                }
             }
-        }
         };
 
         // Act
@@ -245,7 +268,6 @@ public class OrderServiceTests
         Assert.Empty(context.Orders);
     }
 
-
     [Fact]
     public async Task CreateAsync_WithInvalidMenuItem_ReturnsNull()
     {
@@ -253,7 +275,6 @@ public class OrderServiceTests
         using var context = CreateContext();
 
         var service = new OrderService(context);
-
         var dto = CreateOrderDto(999);
 
         // Act
@@ -274,7 +295,6 @@ public class OrderServiceTests
             isAvailable: false);
 
         var service = new OrderService(context);
-
         var dto = CreateOrderDto(menuItem.MenuItemId);
 
         // Act
@@ -282,6 +302,33 @@ public class OrderServiceTests
 
         // Assert
         Assert.Null(result);
+    }
+
+    [Theory]
+    [InlineData(OrderType.DineIn, 0)]
+    [InlineData(OrderType.Pickup, 0)]
+    [InlineData(OrderType.Delivery, 60)]
+    public async Task CreateAsync_CalculatesDeliveryFeeBasedOnOrderType(
+        OrderType orderType,
+        decimal expectedDeliveryFee)
+    {
+        // Arrange
+        using var context = CreateContext();
+
+        var menuItem = await CreateMenuItemAsync(context);
+        var service = new OrderService(context);
+        var dto = CreateOrderDto(menuItem.MenuItemId, orderType);
+
+        // Act
+        var result = await service.CreateAsync(dto);
+
+        // Assert
+        Assert.NotNull(result);
+        Assert.Equal(orderType, result.OrderType);
+        Assert.Equal(expectedDeliveryFee, result.DeliveryFee);
+        Assert.Equal(
+            result.Subtotal + expectedDeliveryFee,
+            result.TotalAmount);
     }
 
     [Fact]
@@ -314,25 +361,6 @@ public class OrderServiceTests
 
         Assert.NotNull(unchangedOrder);
         Assert.Equal(OrderStatus.Completed, unchangedOrder.Status);
-    }
-
-    private static CreateOrderDto CreateOrderDto(int menuItemId)
-    {
-        return new CreateOrderDto
-        {
-            CustomerName = "Juan Dela Cruz",
-            CustomerPhone = "09171234567",
-            CustomerAddress = "Santa Rosa, Laguna",
-            DeliveryFee = 50,
-            Items = new List<CreateOrderItemDto>
-            {
-                new()
-                {
-                    MenuItemId = menuItemId,
-                    Quantity = 2
-                }
-            }
-        };
     }
 
     [Fact]
@@ -452,7 +480,6 @@ public class OrderServiceTests
         Assert.Equal(expectedStatus, updatedOrder.Status);
     }
 
-
     [Theory]
     [InlineData("123456789")]
     [InlineData("0917123456")]
@@ -465,14 +492,15 @@ public class OrderServiceTests
         {
             CustomerName = "Juan Dela Cruz",
             CustomerPhone = phoneNumber,
+            OrderType = OrderType.Delivery,
             Items = new List<CreateOrderItemDto>
-        {
-            new()
             {
-                MenuItemId = 1,
-                Quantity = 2
+                new()
+                {
+                    MenuItemId = 1,
+                    Quantity = 2
+                }
             }
-        }
         };
 
         var results = ValidateDto(dto);
@@ -483,7 +511,6 @@ public class OrderServiceTests
                 nameof(WebAPI.DTOs.Orders.CreateOrderDto.CustomerPhone)));
     }
 
-
     [Fact]
     public void CreateOrderDto_WithWhitespaceCustomerName_FailsValidation()
     {
@@ -491,14 +518,15 @@ public class OrderServiceTests
         {
             CustomerName = "   ",
             CustomerPhone = "09171234567",
+            OrderType = OrderType.Delivery,
             Items = new List<CreateOrderItemDto>
-        {
-            new()
             {
-                MenuItemId = 1,
-                Quantity = 2
+                new()
+                {
+                    MenuItemId = 1,
+                    Quantity = 2
+                }
             }
-        }
         };
 
         var results = ValidateDto(dto);
@@ -509,23 +537,22 @@ public class OrderServiceTests
                 nameof(WebAPI.DTOs.Orders.CreateOrderDto.CustomerName)));
     }
 
-
     [Fact]
-    public void CreateOrderDto_WithNegativeDeliveryFee_FailsValidation()
+    public void CreateOrderDto_WithInvalidOrderType_FailsValidation()
     {
         var dto = new CreateOrderDto
         {
             CustomerName = "Juan Dela Cruz",
             CustomerPhone = "09171234567",
-            DeliveryFee = -50,
+            OrderType = (OrderType)999,
             Items = new List<CreateOrderItemDto>
-        {
-            new()
             {
-                MenuItemId = 1,
-                Quantity = 2
+                new()
+                {
+                    MenuItemId = 1,
+                    Quantity = 2
+                }
             }
-        }
         };
 
         var results = ValidateDto(dto);
@@ -533,9 +560,8 @@ public class OrderServiceTests
         Assert.Contains(
             results,
             result => result.MemberNames.Contains(
-                nameof(WebAPI.DTOs.Orders.CreateOrderDto.DeliveryFee)));
+                nameof(WebAPI.DTOs.Orders.CreateOrderDto.OrderType)));
     }
-
 
     private static IList<ValidationResult> ValidateDto(
         CreateOrderDto dto)
@@ -551,5 +577,4 @@ public class OrderServiceTests
 
         return results;
     }
-
 }

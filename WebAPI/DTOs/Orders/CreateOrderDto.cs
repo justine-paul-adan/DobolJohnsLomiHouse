@@ -1,6 +1,6 @@
 ﻿
 using System.ComponentModel.DataAnnotations;
-using System.Text.RegularExpressions;
+using WebAPI.Models.Enums;
 
 namespace WebAPI.DTOs.Orders;
 
@@ -22,8 +22,9 @@ public class CreateOrderDto
     [MaxLength(500)]
     public string? CustomerAddress { get; set; }
 
-    [Range(0, 999999999)]
-    public decimal DeliveryFee { get; set; }
+    [Required]
+    [EnumDataType(typeof(OrderType))]
+    public OrderType OrderType { get; set; }
 
     [MaxLength(1000)]
     public string? Notes { get; set; }

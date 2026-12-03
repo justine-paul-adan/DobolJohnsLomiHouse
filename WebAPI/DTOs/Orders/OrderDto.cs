@@ -28,6 +28,6 @@ public class OrderDto
     public DateTime CreatedDate { get; set; }
 
     public DateTime? UpdatedDate { get; set; }
-
+    public OrderType OrderType { get; set; }
     public List<OrderItemDto> Items { get; set; } = new();
 }

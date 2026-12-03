@@ -100,6 +100,9 @@ public class AppDbContext : DbContext
             entity.Property(o => o.Status)
                 .HasConversion<string>()
                 .HasMaxLength(30);
+            entity.Property(o => o.OrderType)
+                .HasConversion<string>()
+                .HasMaxLength(30);
         });
 
         // OrderItem
