@@ -68,6 +68,48 @@ public class MenuItemServiceTests
         Assert.Equal(2, result.Count());
     }
 
+
+    [Fact]
+    public async Task GetAvailableAsync_ReturnsOnlyAvailableMenuItems()
+    {
+        // Arrange
+        using var context = CreateContext();
+
+        var category = await CreateCategoryAsync(context);
+
+        context.MenuItems.AddRange(
+            new MenuItem
+            {
+                ItemCode = "LOM001",
+                ItemName = "Regular Lomi",
+                CategoryId = category.CategoryId,
+                Price = 99,
+                IsAvailable = true
+            },
+            new MenuItem
+            {
+                ItemCode = "LOM002",
+                ItemName = "Special Lomi",
+                CategoryId = category.CategoryId,
+                Price = 149,
+                IsAvailable = false
+            }
+        );
+
+        await context.SaveChangesAsync();
+
+        var service = new MenuItemService(context);
+
+        // Act
+        var result = (await service.GetAvailableAsync()).ToList();
+
+        // Assert
+        Assert.Single(result);
+        Assert.Equal("Regular Lomi", result[0].ItemName);
+        Assert.True(result[0].IsAvailable);
+    }
+
+
     [Fact]
     public async Task GetByIdAsync_WithExistingId_ReturnsMenuItem()
     {

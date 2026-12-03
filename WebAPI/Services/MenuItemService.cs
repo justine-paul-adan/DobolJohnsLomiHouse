@@ -37,6 +37,29 @@ public class MenuItemService : IMenuItemService
             .ToListAsync();
     }
 
+    public async Task<IEnumerable<MenuItemDto>> GetAvailableAsync()
+    {
+        return await _context.MenuItems
+            .AsNoTracking()
+            .Include(m => m.Category)
+            .Where(m => m.IsAvailable)
+            .Select(m => new MenuItemDto
+            {
+                MenuItemId = m.MenuItemId,
+                ItemCode = m.ItemCode,
+                ItemName = m.ItemName,
+                Description = m.Description,
+                CategoryId = m.CategoryId,
+                CategoryName = m.Category.CategoryName,
+                Price = m.Price,
+                ImageUrl = m.ImageUrl,
+                IsAvailable = m.IsAvailable,
+                CreatedDate = m.CreatedDate,
+                UpdatedDate = m.UpdatedDate
+            })
+            .ToListAsync();
+    }
+
     public async Task<MenuItemDto?> GetByIdAsync(int id)
     {
         return await _context.MenuItems

@@ -6,6 +6,8 @@ public interface IMenuItemService
 {
     Task<IEnumerable<MenuItemDto>> GetAllAsync();
 
+    Task<IEnumerable<MenuItemDto>> GetAvailableAsync();
+
     Task<MenuItemDto?> GetByIdAsync(int id);
 
     Task<MenuItemDto?> CreateAsync(CreateMenuItemDto dto);

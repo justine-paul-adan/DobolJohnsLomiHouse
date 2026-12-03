@@ -23,6 +23,14 @@ public class MenuItemsController : ControllerBase
         return Ok(menuItems);
     }
 
+    [HttpGet("available")]
+    public async Task<ActionResult<IEnumerable<MenuItemDto>>> GetAvailable()
+    {
+        var menuItems = await _menuItemService.GetAvailableAsync();
+
+        return Ok(menuItems);
+    }
+
     [HttpGet("{id:int}")]
     public async Task<ActionResult<MenuItemDto>> GetById(int id)
     {
