@@ -1,22 +1,31 @@
 function MenuItemCard({ item }) {
   return (
-    <article>
+    <article className="menu-card">
       {item.imageUrl && (
         <img
+          className="menu-card-image"
           src={item.imageUrl}
           alt={item.itemName}
         />
       )}
 
-      <h3>{item.itemName}</h3>
+      <div className="menu-card-content">
+        <p className="menu-card-category">
+          {item.categoryName}
+        </p>
 
-      {item.description && (
-        <p>{item.description}</p>
-      )}
+        <h3>{item.itemName}</h3>
 
-      <p>{item.categoryName}</p>
+        {item.description && (
+          <p className="menu-card-description">
+            {item.description}
+          </p>
+        )}
 
-      <strong>₱{item.price}</strong>
+        <strong className="menu-card-price">
+          ₱{item.price.toFixed(2)}
+        </strong>
+      </div>
     </article>
   );
 }

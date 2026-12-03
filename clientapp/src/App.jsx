@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { getCategories } from "./services/categoryService";
 import { getAvailableMenuItems } from "./services/menuService";
 import MenuItemCard from "./components/MenuItemCard";
+import './App.css';
 
 function App() {
   const [categories, setCategories] = useState([]);
@@ -45,39 +46,55 @@ function App() {
   }
 
   return (
-    <div>
+  <div className="app">
+    <header className="app-header">
       <h1>Dobol John's Lomi House</h1>
+      <p>Our Menu</p>
+    </header>
 
-      <h2>Categories</h2>
+    <div className="categories">
+      <button
+        className={`category-button ${
+          selectedCategoryId === null ? 'active' : ''
+        }`}
+        onClick={() => setSelectedCategoryId(null)}
+      >
+        All
+      </button>
 
-      <div>
-        <button onClick={() => setSelectedCategoryId(null)}>All</button>
+      {categories
+        .filter(category => category.isActive)
+        .map(category => (
+          <button
+            key={category.categoryId}
+            className={`category-button ${
+              selectedCategoryId === category.categoryId ? 'active' : ''
+            }`}
+            onClick={() => setSelectedCategoryId(category.categoryId)}
+          >
+            {category.categoryName}
+          </button>
+        ))}
+    </div>
 
-        {categories
-          .filter((category) => category.isActive)
-          .map((category) => (
-            <button
-              key={category.categoryId}
-              onClick={() => setSelectedCategoryId(category.categoryId)}
-            >
-              {category.categoryName}
-            </button>
-          ))}
-      </div>
-
+    <section className="menu-section">
       <h2>Menu</h2>
 
       {filteredMenuItems.length === 0 ? (
         <p>No menu items available.</p>
       ) : (
-        <div>
-          {filteredMenuItems.map((item) => (
-            <MenuItemCard key={item.menuItemId} item={item} />
+        <div className="menu-grid">
+          {filteredMenuItems.map(item => (
+            <MenuItemCard
+              key={item.menuItemId}
+              item={item}
+            />
           ))}
         </div>
       )}
-    </div>
-  );
+    </section>
+  </div>
+);
 }
 
 export default App;
