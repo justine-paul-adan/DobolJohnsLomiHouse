@@ -252,4 +252,58 @@ public class OrderServiceTests
         Assert.NotNull(unchangedOrder);
         Assert.Equal(OrderStatus.Completed, unchangedOrder.Status);
     }
+
+
+    [Theory]
+    [InlineData("Pending", "Confirmed", true)]
+    [InlineData("Confirmed", "Preparing", true)]
+    [InlineData("Preparing", "Ready", true)]
+    [InlineData("Ready", "Completed", true)]
+    [InlineData("Pending", "Cancelled", true)]
+    [InlineData("Pending", "Completed", false)]
+    [InlineData("Confirmed", "Ready", false)]
+    [InlineData("Completed", "Preparing", false)]
+    [InlineData("Cancelled", "Confirmed", false)]
+    [InlineData("Pending", "InvalidStatus", false)]
+    public async Task UpdateStatusAsync_ValidatesStatusTransitions(
+        string currentStatus,
+        string newStatus,
+        bool expectedResult)
+    {
+        // Arrange
+        using var context = CreateContext();
+
+        var order = new Order
+        {
+            OrderNumber = "ORD-001",
+            CustomerName = "Juan Dela Cruz",
+            CustomerPhone = "09171234567",
+            Status = Enum.Parse<OrderStatus>(currentStatus)
+        };
+
+        context.Orders.Add(order);
+        await context.SaveChangesAsync();
+
+        var service = new OrderService(context);
+
+        // Act
+        var result = await service.UpdateStatusAsync(
+            order.OrderId,
+            newStatus);
+
+        // Assert
+        Assert.Equal(expectedResult, result);
+
+        var updatedOrder = await context.Orders
+            .FindAsync(order.OrderId);
+
+        Assert.NotNull(updatedOrder);
+
+        var expectedStatus = expectedResult
+            ? Enum.Parse<OrderStatus>(newStatus)
+            : Enum.Parse<OrderStatus>(currentStatus);
+
+        Assert.Equal(expectedStatus, updatedOrder.Status);
+    }
+
 }

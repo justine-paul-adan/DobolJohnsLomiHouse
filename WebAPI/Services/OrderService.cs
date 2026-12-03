@@ -103,6 +103,7 @@ public class OrderService : IOrderService
         return await GetByIdAsync(order.OrderId);
     }
 
+
     public async Task<bool> UpdateStatusAsync(int id, string status)
     {
         var order = await _context.Orders
@@ -116,7 +117,44 @@ public class OrderService : IOrderService
         if (!Enum.TryParse<OrderStatus>(
                 status,
                 true,
-                out var parsedStatus))
+                out var parsedStatus) ||
+            !Enum.IsDefined(parsedStatus))
+        {
+            return false;
+        }
+
+        // Allow the current status without updating the database.
+        if (order.Status == parsedStatus)
+        {
+            return true;
+        }
+
+        var isValidTransition = order.Status switch
+        {
+            OrderStatus.Pending =>
+                parsedStatus == OrderStatus.Confirmed ||
+                parsedStatus == OrderStatus.Cancelled,
+
+            OrderStatus.Confirmed =>
+                parsedStatus == OrderStatus.Preparing ||
+                parsedStatus == OrderStatus.Cancelled,
+
+            OrderStatus.Preparing =>
+                parsedStatus == OrderStatus.Ready ||
+                parsedStatus == OrderStatus.Cancelled,
+
+            OrderStatus.Ready =>
+                parsedStatus == OrderStatus.Completed ||
+                parsedStatus == OrderStatus.Cancelled,
+
+            OrderStatus.Completed => false,
+
+            OrderStatus.Cancelled => false,
+
+            _ => false
+        };
+
+        if (!isValidTransition)
         {
             return false;
         }
@@ -128,6 +166,7 @@ public class OrderService : IOrderService
 
         return true;
     }
+
 
     public async Task<bool> CancelAsync(int id)
     {
