@@ -98,6 +98,14 @@ public class CategoryService : ICategoryService
             return false;
         }
 
+        var hasMenuItems = await _context.MenuItems
+            .AnyAsync(m => m.CategoryId == id);
+
+        if (hasMenuItems)
+        {
+            return false;
+        }
+
         _context.Categories.Remove(category);
 
         await _context.SaveChangesAsync();

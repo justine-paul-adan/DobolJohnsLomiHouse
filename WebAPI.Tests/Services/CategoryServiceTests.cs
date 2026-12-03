@@ -151,4 +151,45 @@ public class CategoryServiceTests
 
         Assert.Null(deletedCategory);
     }
+
+    
+[Fact]
+public async Task DeleteAsync_WithExistingMenuItems_ReturnsFalse()
+{
+    // Arrange
+    using var context = CreateContext();
+
+    var category = new Category
+    {
+        CategoryName = "Noodles"
+    };
+
+    context.Categories.Add(category);
+    await context.SaveChangesAsync();
+
+    var menuItem = new MenuItem
+    {
+        ItemCode = "LOM001",
+        ItemName = "Regular Lomi",
+        CategoryId = category.CategoryId,
+        Price = 99
+    };
+
+    context.MenuItems.Add(menuItem);
+    await context.SaveChangesAsync();
+
+    var service = new CategoryService(context);
+
+    // Act
+    var result = await service.DeleteAsync(category.CategoryId);
+
+    // Assert
+    Assert.False(result);
+
+    var existingCategory = await context.Categories
+        .FindAsync(category.CategoryId);
+
+    Assert.NotNull(existingCategory);
+}
+
 }

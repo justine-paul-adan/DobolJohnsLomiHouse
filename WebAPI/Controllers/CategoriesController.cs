@@ -77,9 +77,9 @@ namespace WebAPI.Controllers
 
             if (!deleted)
             {
-                return NotFound(new
+                return BadRequest(new
                 {
-                    message = "Category not found."
+                    message = "Category cannot be deleted. It may not exist or still has associated menu items."
                 });
             }
 
