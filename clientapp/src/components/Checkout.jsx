@@ -34,16 +34,14 @@ function Checkout() {
   }
 
   function handleChange(event) {
-  const { name, value } = event.target;
+    const { name, value } = event.target;
 
-  setForm(currentForm => ({
-    ...currentForm,
-    [name]: value,
-    ...(name === 'orderType' && value !== '3'
-      ? { customerAddress: '' }
-      : {})
-  }));
-}
+    setForm((currentForm) => ({
+      ...currentForm,
+      [name]: value,
+      ...(name === "orderType" && value !== "3" ? { customerAddress: "" } : {}),
+    }));
+  }
 
   async function handleSubmit(event) {
     event.preventDefault();
@@ -60,9 +58,16 @@ function Checkout() {
       return;
     }
 
+    const phone = form.customerPhone.trim();
+
+    if (!isValidPhilippineMobileNumber(phone)) {
+      setError("Please enter a valid Philippine mobile number.");
+      return;
+    }
+
     const order = {
       customerName: form.customerName.trim(),
-      customerPhone: form.customerPhone.trim(),
+      customerPhone: phone,
       customerAddress: form.customerAddress.trim() || null,
       orderType: Number(form.orderType),
       notes: form.notes.trim() || null,
@@ -92,6 +97,10 @@ function Checkout() {
     } finally {
       setSubmitting(false);
     }
+  }
+
+  function isValidPhilippineMobileNumber(phone) {
+    return /^(09\d{9}|639\d{9}|\+639\d{9})$/.test(phone);
   }
 
   return (
@@ -158,6 +167,9 @@ function Checkout() {
             value={form.customerPhone}
             onChange={handleChange}
             placeholder="09XXXXXXXXX"
+            pattern="^(09\d{9}|639\d{9}|\+639\d{9})$"
+            title="Enter a valid Philippine mobile number."
+            maxLength={13}
             required
           />
         </div>
