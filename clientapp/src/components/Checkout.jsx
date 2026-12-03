@@ -1,13 +1,20 @@
 import { useState } from 'react';
+import { useCart } from '../context/CartContext';
+import { createOrder } from '../services/orderService';
 
 function Checkout() {
+  const { cartItems } = useCart();
+
   const [form, setForm] = useState({
     customerName: '',
     customerPhone: '',
-    orderType: 'DineIn',
+    orderType: '1',
     customerAddress: '',
     notes: ''
   });
+
+  const [submitting, setSubmitting] = useState(false);
+  const [error, setError] = useState('');
 
   function handleChange(event) {
     const { name, value } = event.target;
@@ -18,10 +25,46 @@ function Checkout() {
     }));
   }
 
-  function handleSubmit(event) {
+  async function handleSubmit(event) {
     event.preventDefault();
 
-    console.log('Checkout form:', form);
+    setError('');
+
+    if (cartItems.length === 0) {
+      setError('Please add at least one item to your cart.');
+      return;
+    }
+
+    if (form.orderType === '3' && !form.customerAddress.trim()) {
+      setError('Delivery address is required for delivery orders.');
+      return;
+    }
+
+    const order = {
+      customerName: form.customerName.trim(),
+      customerPhone: form.customerPhone.trim(),
+      customerAddress: form.customerAddress.trim() || null,
+      orderType: Number(form.orderType),
+      notes: form.notes.trim() || null,
+      items: cartItems.map(item => ({
+        menuItemId: item.menuItemId,
+        quantity: item.quantity
+      }))
+    };
+
+    try {
+      setSubmitting(true);
+
+      const result = await createOrder(order);
+
+      console.log('Order created:', result);
+
+      alert(`Order ${result.orderNumber} created successfully.`);
+    } catch (err) {
+      setError(err.message);
+    } finally {
+      setSubmitting(false);
+    }
   }
 
   return (
@@ -71,9 +114,9 @@ function Checkout() {
             value={form.orderType}
             onChange={handleChange}
           >
-            <option value="DineIn">Dine In</option>
-            <option value="Pickup">Pickup</option>
-            <option value="Delivery">Delivery</option>
+            <option value="1">Dine In</option>
+            <option value="2">Pickup</option>
+            <option value="3">Delivery</option>
           </select>
         </div>
 
@@ -107,8 +150,18 @@ function Checkout() {
           />
         </div>
 
-        <button type="submit" className="checkout-button">
-          Continue
+        {error && (
+          <p className="checkout-error">
+            {error}
+          </p>
+        )}
+
+        <button
+          type="submit"
+          className="checkout-button"
+          disabled={submitting}
+        >
+          {submitting ? 'Creating Order...' : 'Continue'}
         </button>
       </form>
     </section>

@@ -228,6 +228,20 @@
   opacity: 0.85;
 }
 
+.checkout-error {
+  margin: 0;
+  padding: 12px;
+  border: 1px solid #f0b8b8;
+  border-radius: 8px;
+  background: #fff5f5;
+  color: #b42318;
+}
+
+.checkout-button:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
 @media (max-width: 600px) {
   .cart-item {
     grid-template-columns: 1fr;
