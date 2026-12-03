@@ -167,6 +167,47 @@ public class OrderServiceTests
     }
 
     [Fact]
+    public async Task GetByOderNumberAsync_WithExistingOrderNumber_ReturnsOrder()
+    {
+        // Arrange
+        using var context = CreateContext();
+
+        var menuItem = await CreateMenuItemAsync(context);
+
+        var order = new Order
+        {
+            OrderNumber = "ORD-001",
+            CustomerName = "Juan Dela Cruz",
+            CustomerPhone = "09171234567",
+            OrderType = OrderType.DineIn,
+            OrderItems = new List<OrderItem>
+            {
+                new()
+                {
+                    MenuItemId = menuItem.MenuItemId,
+                    Quantity = 2,
+                    UnitPrice = 99,
+                    Subtotal = 198
+                }
+            }
+        };
+
+        context.Orders.Add(order);
+        await context.SaveChangesAsync();
+
+        var service = new OrderService(context);
+
+        // Act
+        var result = await service.GetByOrderNumberAsync(order.OrderNumber);
+
+        // Assert
+        Assert.NotNull(result);
+        Assert.Equal("Juan Dela Cruz", result.CustomerName);
+        Assert.Equal(OrderType.DineIn, result.OrderType);
+        Assert.Single(result.Items);
+    }
+
+    [Fact]
     public async Task CreateAsync_WithValidData_CreatesOrderAndCalculatesTotal()
     {
         // Arrange
@@ -330,6 +371,8 @@ public class OrderServiceTests
             result.Subtotal + expectedDeliveryFee,
             result.TotalAmount);
     }
+
+
 
     [Fact]
     public async Task CancelAsync_WithCompletedOrder_ReturnsFalse()

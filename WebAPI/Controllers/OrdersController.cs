@@ -39,6 +39,23 @@ public class OrdersController : ControllerBase
         return Ok(order);
     }
 
+    [HttpGet("number/{orderNumber}")]
+    public async Task<ActionResult<OrderDto>> GetByOrderNumber(
+    string orderNumber)
+    {
+        var order = await _orderService.GetByOrderNumberAsync(orderNumber);
+
+        if (order is null)
+        {
+            return NotFound(new
+            {
+                message = "Order not found."
+            });
+        }
+
+        return Ok(order);
+    }
+
     [HttpPost]
     public async Task<ActionResult<OrderDto>> Create(
         CreateOrderDto dto)

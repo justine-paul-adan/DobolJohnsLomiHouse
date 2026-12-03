@@ -37,6 +37,17 @@ public class OrderService : IOrderService
         return order is null ? null : MapToDto(order);
     }
 
+    public async Task<OrderDto?> GetByOrderNumberAsync(string orderNumber)
+    {
+        var order = await _context.Orders
+            .Include(o => o.OrderItems)
+                .ThenInclude(oi => oi.MenuItem)
+            .Include(o => o.Payment)
+            .FirstOrDefaultAsync(o => o.OrderNumber == orderNumber);
+
+        return order is null ? null : MapToDto(order);
+    }
+
 
     public async Task<OrderDto?> CreateAsync(CreateOrderDto dto)
     {
