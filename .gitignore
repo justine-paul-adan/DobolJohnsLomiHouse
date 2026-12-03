@@ -26,3 +26,6 @@
 # OS files
 .DS_Store
 Thumbs.db
+
+# Local development settings
+WebAPI/appsettings.Development.json

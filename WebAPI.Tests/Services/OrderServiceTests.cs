@@ -1,0 +1,255 @@
+﻿
+using Microsoft.EntityFrameworkCore;
+using WebAPI.Data;
+using WebAPI.DTOs.Orders;
+using WebAPI.Models;
+using WebAPI.Models.Enums;
+using WebAPI.Services;
+
+namespace WebAPI.Tests.Services;
+
+public class OrderServiceTests
+{
+    private static AppDbContext CreateContext()
+    {
+        var options = new DbContextOptionsBuilder<AppDbContext>()
+            .UseInMemoryDatabase(Guid.NewGuid().ToString())
+            .Options;
+
+        return new AppDbContext(options);
+    }
+
+    private static async Task<MenuItem> CreateMenuItemAsync(
+        AppDbContext context,
+        bool isAvailable = true)
+    {
+        var category = new Category
+        {
+            CategoryName = "Noodles"
+        };
+
+        context.Categories.Add(category);
+        await context.SaveChangesAsync();
+
+        var menuItem = new MenuItem
+        {
+            ItemCode = "LOM001",
+            ItemName = "Regular Lomi",
+            CategoryId = category.CategoryId,
+            Price = 99,
+            IsAvailable = isAvailable
+        };
+
+        context.MenuItems.Add(menuItem);
+        await context.SaveChangesAsync();
+
+        return menuItem;
+    }
+
+    private static CreateOrderDto CreateOrderDto(int menuItemId)
+    {
+        return new CreateOrderDto
+        {
+            CustomerName = "Juan Dela Cruz",
+            CustomerPhone = "09171234567",
+            CustomerAddress = "Santa Rosa, Laguna",
+            DeliveryFee = 50,
+            Items = new List<CreateOrderItemDto>
+            {
+                new()
+                {
+                    MenuItemId = menuItemId,
+                    Quantity = 2
+                }
+            }
+        };
+    }
+
+    [Fact]
+    public async Task GetAllAsync_ReturnsAllOrders()
+    {
+        // Arrange
+        using var context = CreateContext();
+
+        var menuItem = await CreateMenuItemAsync(context);
+
+        context.Orders.AddRange(
+            new Order
+            {
+                OrderNumber = "ORD-001",
+                CustomerName = "Customer One",
+                CustomerPhone = "09111111111",
+                OrderItems = new List<OrderItem>
+                {
+                    new()
+                    {
+                        MenuItemId = menuItem.MenuItemId,
+                        Quantity = 1,
+                        UnitPrice = 99,
+                        Subtotal = 99
+                    }
+                }
+            },
+            new Order
+            {
+                OrderNumber = "ORD-002",
+                CustomerName = "Customer Two",
+                CustomerPhone = "09222222222",
+                OrderItems = new List<OrderItem>
+                {
+                    new()
+                    {
+                        MenuItemId = menuItem.MenuItemId,
+                        Quantity = 2,
+                        UnitPrice = 99,
+                        Subtotal = 198
+                    }
+                }
+            }
+        );
+
+        await context.SaveChangesAsync();
+
+        var service = new OrderService(context);
+
+        // Act
+        var result = await service.GetAllAsync();
+
+        // Assert
+        Assert.Equal(2, result.Count());
+    }
+
+    [Fact]
+    public async Task GetByIdAsync_WithExistingId_ReturnsOrder()
+    {
+        // Arrange
+        using var context = CreateContext();
+
+        var menuItem = await CreateMenuItemAsync(context);
+
+        var order = new Order
+        {
+            OrderNumber = "ORD-001",
+            CustomerName = "Juan Dela Cruz",
+            CustomerPhone = "09171234567",
+            OrderItems = new List<OrderItem>
+            {
+                new()
+                {
+                    MenuItemId = menuItem.MenuItemId,
+                    Quantity = 2,
+                    UnitPrice = 99,
+                    Subtotal = 198
+                }
+            }
+        };
+
+        context.Orders.Add(order);
+        await context.SaveChangesAsync();
+
+        var service = new OrderService(context);
+
+        // Act
+        var result = await service.GetByIdAsync(order.OrderId);
+
+        // Assert
+        Assert.NotNull(result);
+        Assert.Equal("Juan Dela Cruz", result.CustomerName);
+        Assert.Single(result.Items);
+    }
+
+    [Fact]
+    public async Task CreateAsync_WithValidData_CreatesOrderAndCalculatesTotal()
+    {
+        // Arrange
+        using var context = CreateContext();
+
+        var menuItem = await CreateMenuItemAsync(context);
+
+        var service = new OrderService(context);
+
+        var dto = CreateOrderDto(menuItem.MenuItemId);
+
+        // Act
+        var result = await service.CreateAsync(dto);
+
+        // Assert
+        Assert.NotNull(result);
+        Assert.Equal(198, result.Subtotal);
+        Assert.Equal(50, result.DeliveryFee);
+        Assert.Equal(248, result.TotalAmount);
+        Assert.Equal(OrderStatus.Pending, result.Status);
+        Assert.Single(result.Items);
+        Assert.Equal(99, result.Items[0].UnitPrice);
+    }
+
+    [Fact]
+    public async Task CreateAsync_WithInvalidMenuItem_ReturnsNull()
+    {
+        // Arrange
+        using var context = CreateContext();
+
+        var service = new OrderService(context);
+
+        var dto = CreateOrderDto(999);
+
+        // Act
+        var result = await service.CreateAsync(dto);
+
+        // Assert
+        Assert.Null(result);
+    }
+
+    [Fact]
+    public async Task CreateAsync_WithUnavailableMenuItem_ReturnsNull()
+    {
+        // Arrange
+        using var context = CreateContext();
+
+        var menuItem = await CreateMenuItemAsync(
+            context,
+            isAvailable: false);
+
+        var service = new OrderService(context);
+
+        var dto = CreateOrderDto(menuItem.MenuItemId);
+
+        // Act
+        var result = await service.CreateAsync(dto);
+
+        // Assert
+        Assert.Null(result);
+    }
+
+    [Fact]
+    public async Task CancelAsync_WithCompletedOrder_ReturnsFalse()
+    {
+        // Arrange
+        using var context = CreateContext();
+
+        var order = new Order
+        {
+            OrderNumber = "ORD-001",
+            CustomerName = "Juan Dela Cruz",
+            CustomerPhone = "09171234567",
+            Status = OrderStatus.Completed
+        };
+
+        context.Orders.Add(order);
+        await context.SaveChangesAsync();
+
+        var service = new OrderService(context);
+
+        // Act
+        var result = await service.CancelAsync(order.OrderId);
+
+        // Assert
+        Assert.False(result);
+
+        var unchangedOrder = await context.Orders
+            .FindAsync(order.OrderId);
+
+        Assert.NotNull(unchangedOrder);
+        Assert.Equal(OrderStatus.Completed, unchangedOrder.Status);
+    }
+}
