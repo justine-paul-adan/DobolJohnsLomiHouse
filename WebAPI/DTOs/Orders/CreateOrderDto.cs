@@ -1,15 +1,22 @@
-﻿using System.ComponentModel.DataAnnotations;
+﻿
+using System.ComponentModel.DataAnnotations;
+using System.Text.RegularExpressions;
 
 namespace WebAPI.DTOs.Orders;
 
 public class CreateOrderDto
 {
     [Required]
-    [MaxLength(150)]
+    [StringLength(150, MinimumLength = 2)]
+    [RegularExpression(
+        @".*\S.*",
+        ErrorMessage = "Customer name cannot contain only whitespace.")]
     public string CustomerName { get; set; } = string.Empty;
 
     [Required]
-    [MaxLength(30)]
+    [RegularExpression(
+        @"^(09\d{9}|639\d{9}|\+639\d{9})$",
+        ErrorMessage = "Please provide a valid Philippine mobile number.")]
     public string CustomerPhone { get; set; } = string.Empty;
 
     [MaxLength(500)]

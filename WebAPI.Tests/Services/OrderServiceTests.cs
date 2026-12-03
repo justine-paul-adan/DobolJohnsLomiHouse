@@ -1,5 +1,6 @@
 ﻿
 using Microsoft.EntityFrameworkCore;
+using System.ComponentModel.DataAnnotations;
 using WebAPI.Data;
 using WebAPI.DTOs.Orders;
 using WebAPI.Models;
@@ -46,24 +47,7 @@ public class OrderServiceTests
         return menuItem;
     }
 
-    private static CreateOrderDto CreateOrderDto(int menuItemId)
-    {
-        return new CreateOrderDto
-        {
-            CustomerName = "Juan Dela Cruz",
-            CustomerPhone = "09171234567",
-            CustomerAddress = "Santa Rosa, Laguna",
-            DeliveryFee = 50,
-            Items = new List<CreateOrderItemDto>
-            {
-                new()
-                {
-                    MenuItemId = menuItemId,
-                    Quantity = 2
-                }
-            }
-        };
-    }
+   
 
     [Fact]
     public async Task GetAllAsync_ReturnsAllOrders()
@@ -332,6 +316,24 @@ public class OrderServiceTests
         Assert.Equal(OrderStatus.Completed, unchangedOrder.Status);
     }
 
+    private static CreateOrderDto CreateOrderDto(int menuItemId)
+    {
+        return new CreateOrderDto
+        {
+            CustomerName = "Juan Dela Cruz",
+            CustomerPhone = "09171234567",
+            CustomerAddress = "Santa Rosa, Laguna",
+            DeliveryFee = 50,
+            Items = new List<CreateOrderItemDto>
+            {
+                new()
+                {
+                    MenuItemId = menuItemId,
+                    Quantity = 2
+                }
+            }
+        };
+    }
 
     [Fact]
     public async Task CancelAsync_WithPendingOrder_ReturnsTrue()
@@ -448,6 +450,106 @@ public class OrderServiceTests
             : Enum.Parse<OrderStatus>(currentStatus);
 
         Assert.Equal(expectedStatus, updatedOrder.Status);
+    }
+
+
+    [Theory]
+    [InlineData("123456789")]
+    [InlineData("0917123456")]
+    [InlineData("08171234567")]
+    [InlineData("abcdefghijk")]
+    public void CreateOrderDto_WithInvalidPhoneNumber_FailsValidation(
+        string phoneNumber)
+    {
+        var dto = new CreateOrderDto
+        {
+            CustomerName = "Juan Dela Cruz",
+            CustomerPhone = phoneNumber,
+            Items = new List<CreateOrderItemDto>
+        {
+            new()
+            {
+                MenuItemId = 1,
+                Quantity = 2
+            }
+        }
+        };
+
+        var results = ValidateDto(dto);
+
+        Assert.Contains(
+            results,
+            result => result.MemberNames.Contains(
+                nameof(WebAPI.DTOs.Orders.CreateOrderDto.CustomerPhone)));
+    }
+
+
+    [Fact]
+    public void CreateOrderDto_WithWhitespaceCustomerName_FailsValidation()
+    {
+        var dto = new CreateOrderDto
+        {
+            CustomerName = "   ",
+            CustomerPhone = "09171234567",
+            Items = new List<CreateOrderItemDto>
+        {
+            new()
+            {
+                MenuItemId = 1,
+                Quantity = 2
+            }
+        }
+        };
+
+        var results = ValidateDto(dto);
+
+        Assert.Contains(
+            results,
+            result => result.MemberNames.Contains(
+                nameof(WebAPI.DTOs.Orders.CreateOrderDto.CustomerName)));
+    }
+
+
+    [Fact]
+    public void CreateOrderDto_WithNegativeDeliveryFee_FailsValidation()
+    {
+        var dto = new CreateOrderDto
+        {
+            CustomerName = "Juan Dela Cruz",
+            CustomerPhone = "09171234567",
+            DeliveryFee = -50,
+            Items = new List<CreateOrderItemDto>
+        {
+            new()
+            {
+                MenuItemId = 1,
+                Quantity = 2
+            }
+        }
+        };
+
+        var results = ValidateDto(dto);
+
+        Assert.Contains(
+            results,
+            result => result.MemberNames.Contains(
+                nameof(WebAPI.DTOs.Orders.CreateOrderDto.DeliveryFee)));
+    }
+
+
+    private static IList<ValidationResult> ValidateDto(
+        CreateOrderDto dto)
+    {
+        var results = new List<ValidationResult>();
+        var context = new ValidationContext(dto);
+
+        Validator.TryValidateObject(
+            dto,
+            context,
+            results,
+            validateAllProperties: true);
+
+        return results;
     }
 
 }
