@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { getCategories } from "./services/categoryService";
 import { getAvailableMenuItems } from "./services/menuService";
 import MenuItemCard from "./components/MenuItemCard";
+import Cart from './components/Cart';
 import './App.css';
 
 function App() {
@@ -93,6 +94,8 @@ function App() {
         </div>
       )}
     </section>
+
+    <Cart />
   </div>
 );
 }
