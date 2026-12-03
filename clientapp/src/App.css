@@ -170,6 +170,10 @@
   font-size: 20px;
 }
 
+.cart-count {
+  margin-top: 16px;
+  font-weight: 600;
+}
 
 @media (max-width: 600px) {
   .cart-item {

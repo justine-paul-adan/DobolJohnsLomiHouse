@@ -3,6 +3,7 @@ import { getCategories } from "./services/categoryService";
 import { getAvailableMenuItems } from "./services/menuService";
 import MenuItemCard from "./components/MenuItemCard";
 import Cart from './components/Cart';
+import { useCart } from './context/CartContext';
 import './App.css';
 
 function App() {
@@ -11,6 +12,7 @@ function App() {
   const [selectedCategoryId, setSelectedCategoryId] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
+  const { totalItems } = useCart();
 
   useEffect(() => {
     async function loadMenu() {
@@ -49,9 +51,13 @@ function App() {
   return (
   <div className="app">
     <header className="app-header">
-      <h1>Dobol John's Lomi House</h1>
-      <p>Our Menu</p>
-    </header>
+  <h1>Dobol John's Lomi House</h1>
+  <p>Order your favorite food online.</p>
+
+  <div className="cart-count">
+    🛒 Cart: {totalItems} {totalItems === 1 ? 'item' : 'items'}
+  </div>
+</header>
 
     <div className="categories">
       <button
