@@ -1,4 +1,4 @@
-import { useCart } from '../context/CartContext';
+import { useCart } from "../context/CartContext";
 
 function MenuItemCard({ item }) {
   const { addToCart } = useCart();
@@ -14,28 +14,28 @@ function MenuItemCard({ item }) {
       )}
 
       <div className="menu-card-content">
-        <p className="menu-card-category">
-          {item.categoryName}
-        </p>
+        <p className="menu-card-category">{item.categoryName}</p>
 
         <h3>{item.itemName}</h3>
 
         {item.description && (
-          <p className="menu-card-description">
-            {item.description}
-          </p>
+          <p className="menu-card-description">{item.description}</p>
         )}
 
-        <strong className="menu-card-price">
-          ₱{item.price.toFixed(2)}
-        </strong>
+        <strong className="menu-card-price">₱{item.price.toFixed(2)}</strong>
 
-        <button
-          className="add-to-cart-button"
-          onClick={() => addToCart(item)}
-        >
-          Add to Cart
-        </button>
+        {item.isAvailable ? (
+          <button
+            className="add-to-cart-button"
+            onClick={() => addToCart(item)}
+          >
+            Add to Cart
+          </button>
+        ) : (
+          <button className="add-to-cart-button" disabled>
+            Unavailable
+          </button>
+        )}
       </div>
     </article>
   );

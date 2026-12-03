@@ -6,6 +6,10 @@ export function CartProvider({ children }) {
   const [cartItems, setCartItems] = useState([]);
 
   function addToCart(menuItem) {
+    if (!menuItem.isAvailable) {
+      return;
+    }
+
     setCartItems((currentItems) => {
       const existingItem = currentItems.find(
         (item) => item.menuItemId === menuItem.menuItemId,
