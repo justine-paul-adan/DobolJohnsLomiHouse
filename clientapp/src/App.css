@@ -512,6 +512,28 @@
   opacity: 0.7;
 }
 
+
+.menu-search {
+  max-width: 500px;
+  margin: 20px 0 28px;
+}
+
+.menu-search input {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 14px 16px;
+  border: 1px solid #ccc;
+  border-radius: 10px;
+  font: inherit;
+  font-size: 15px;
+  outline: none;
+}
+
+.menu-search input:focus {
+  border-color: #333;
+  box-shadow: 0 0 0 2px rgba(0, 0, 0, 0.08);
+}
+
 @media (max-width: 600px) {
   .order-tracking-form {
     flex-direction: column;
