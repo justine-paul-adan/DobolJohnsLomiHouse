@@ -439,6 +439,81 @@
   border: 1px solid #ccc;
 }
 
+
+.order-tracking {
+  max-width: 1200px;
+  margin: 48px auto;
+  padding-top: 32px;
+  border-top: 1px solid #e5e5e5;
+}
+
+.order-tracking-form {
+  max-width: 600px;
+  display: flex;
+  gap: 12px;
+  margin-top: 20px;
+}
+
+.order-tracking-form input {
+  flex: 1;
+  min-width: 0;
+  padding: 12px;
+  border: 1px solid #ccc;
+  border-radius: 8px;
+  font: inherit;
+}
+
+.order-tracking-form button {
+  padding: 12px 18px;
+  border: none;
+  border-radius: 8px;
+  background: #222;
+  color: white;
+  cursor: pointer;
+}
+
+.order-tracking-form button:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.order-tracking-error {
+  color: #b42318;
+  margin-top: 16px;
+}
+
+.order-tracking-result {
+  max-width: 600px;
+  margin-top: 28px;
+  padding: 24px;
+  border: 1px solid #e5e5e5;
+  border-radius: 12px;
+  background: white;
+}
+
+.order-tracking-refresh {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 12px 0 20px;
+  color: #666;
+  font-size: 13px;
+}
+
+.refresh-indicator {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #22a06b;
+}
+
+@media (max-width: 600px) {
+  .order-tracking-form {
+    flex-direction: column;
+  }
+}
+
+
 @media (max-width: 600px) {
   .cart-item {
     grid-template-columns: 1fr;

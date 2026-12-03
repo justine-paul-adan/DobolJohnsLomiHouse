@@ -1,3 +1,4 @@
+
 function OrderStatus({ order }) {
   const statuses = [
     { value: 1, label: 'Order Placed' },
@@ -6,6 +7,8 @@ function OrderStatus({ order }) {
     { value: 4, label: 'Ready' },
     { value: 5, label: 'Completed' }
   ];
+
+  const isCancelled = order.status === 6;
 
   return (
     <section className="order-status">
@@ -16,30 +19,33 @@ function OrderStatus({ order }) {
         {order.orderNumber}
       </p>
 
-      <div className="order-status-list">
-        {statuses.map(status => {
-          const isCompleted =
-            order.status >= status.value;
+      {isCancelled ? (
+        <p className="order-status-cancelled">
+          This order has been cancelled.
+        </p>
+      ) : (
+        <div className="order-status-list">
+          {statuses.map(status => {
+            const isCompleted = order.status > status.value;
+            const isCurrent = order.status === status.value;
 
-          const isCurrent =
-            order.status === status.value;
+            return (
+              <div
+                className={`order-status-item ${
+                  isCompleted ? 'completed' : ''
+                } ${isCurrent ? 'current' : ''}`}
+                key={status.value}
+              >
+                <div className="order-status-indicator">
+                  {isCompleted ? '✓' : isCurrent ? '●' : '○'}
+                </div>
 
-          return (
-            <div
-              className={`order-status-item ${
-                isCompleted ? 'completed' : ''
-              } ${isCurrent ? 'current' : ''}`}
-              key={status.value}
-            >
-              <div className="order-status-indicator">
-                {isCompleted ? '✓' : '○'}
+                <span>{status.label}</span>
               </div>
-
-              <span>{status.label}</span>
-            </div>
-          );
-        })}
-      </div>
+            );
+          })}
+        </div>
+      )}
     </section>
   );
 }

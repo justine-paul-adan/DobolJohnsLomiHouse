@@ -5,6 +5,7 @@ import MenuItemCard from "./components/MenuItemCard";
 import Cart from './components/Cart';
 import { useCart } from './context/CartContext';
 import Checkout from './components/Checkout';
+import OrderTracking from './components/OrderTracking';
 import './App.css';
 
 function App() {
@@ -105,6 +106,8 @@ function App() {
     <Cart />
 
     <Checkout />
+
+    <OrderTracking />
   </div>
 );
 }
