@@ -1248,6 +1248,146 @@
   flex: 1;
 }
 
+/* Admin Category Management */
+.admin-category-form-card {
+  margin-bottom: 24px;
+}
+
+.admin-category-form-card h2 {
+  margin: 0 0 20px;
+  color: var(--color-primary);
+}
+
+.admin-category-form-card form {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.admin-category-form-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 18px;
+}
+
+.admin-category-form-grid > div {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.admin-category-form-grid label {
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.admin-category-active {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.admin-category-active input {
+  width: 17px;
+  height: 17px;
+  accent-color: var(--color-primary);
+}
+
+.admin-category-form-actions {
+  display: flex;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.admin-category-search {
+  margin-bottom: 24px;
+}
+
+.admin-category-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 20px;
+}
+
+.admin-category-card {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.admin-category-card-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.admin-category-card-header h3 {
+  margin: 0 0 5px;
+  font-size: 18px;
+}
+
+.admin-category-card-header > div > span {
+  color: var(--color-muted);
+  font-size: 12px;
+}
+
+.category-status {
+  flex-shrink: 0;
+  padding: 5px 9px;
+  border-radius: 20px;
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.category-status.active {
+  background: #e8f5ec;
+  color: var(--color-success);
+}
+
+.category-status.inactive {
+  background: #fdeaea;
+  color: var(--color-danger);
+}
+
+.admin-category-description {
+  flex: 1;
+  margin: 0;
+  color: var(--color-muted);
+  font-size: 14px;
+}
+
+.admin-category-date {
+  color: var(--color-muted);
+  font-size: 12px;
+}
+
+.admin-category-card-actions {
+  display: flex;
+  gap: 10px;
+}
+
+.admin-category-card-actions button {
+  flex: 1;
+}
+
+@media (max-width: 1000px) {
+  .admin-category-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 600px) {
+  .admin-category-form-grid,
+  .admin-category-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .admin-category-card-header {
+    flex-direction: column;
+  }
+}
+
 @media (max-width: 1000px) {
   .admin-menu-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
