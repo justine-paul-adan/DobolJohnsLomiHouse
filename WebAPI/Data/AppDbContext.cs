@@ -67,6 +67,10 @@ public class AppDbContext : IdentityDbContext<ApplicationUser>
         // Order
         modelBuilder.Entity<Order>(entity =>
         {
+            entity.HasOne(o => o.User)
+                    .WithMany()
+                    .HasForeignKey(o => o.UserId)
+                    .OnDelete(DeleteBehavior.SetNull);
             entity.HasKey(o => o.OrderId);
 
             entity.Property(o => o.OrderNumber)

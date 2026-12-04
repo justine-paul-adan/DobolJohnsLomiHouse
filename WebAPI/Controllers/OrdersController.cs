@@ -1,4 +1,6 @@
-﻿using Microsoft.AspNetCore.Mvc;
+﻿using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Mvc;
+using System.Security.Claims;
 using WebAPI.DTOs.Orders;
 using WebAPI.Services.Interfaces;
 
@@ -16,6 +18,7 @@ public class OrdersController : ControllerBase
     }
 
     [HttpGet]
+    [Authorize(Roles = "Teller,Admin")]
     public async Task<ActionResult<IEnumerable<OrderDto>>> GetAll()
     {
         var orders = await _orderService.GetAllAsync();
@@ -24,6 +27,7 @@ public class OrdersController : ControllerBase
     }
 
     [HttpGet("{id:int}")]
+    [Authorize]
     public async Task<ActionResult<OrderDto>> GetById(int id)
     {
         var order = await _orderService.GetByIdAsync(id);
@@ -40,6 +44,7 @@ public class OrdersController : ControllerBase
     }
 
     [HttpGet("number/{orderNumber}")]
+    [Authorize]
     public async Task<ActionResult<OrderDto>> GetByOrderNumber(
     string orderNumber)
     {
@@ -57,10 +62,12 @@ public class OrdersController : ControllerBase
     }
 
     [HttpPost]
-    public async Task<ActionResult<OrderDto>> Create(
-        CreateOrderDto dto)
+    [Authorize]
+    public async Task<ActionResult<OrderDto>> Create(CreateOrderDto dto)
     {
-        var order = await _orderService.CreateAsync(dto);
+        var userId = User.FindFirstValue(ClaimTypes.NameIdentifier);
+
+        var order = await _orderService.CreateAsync(dto, userId);
 
         if (order is null)
         {
@@ -71,42 +78,39 @@ public class OrdersController : ControllerBase
             });
         }
 
-        return CreatedAtAction(
-            nameof(GetById),
-            new { id = order.OrderId },
-            order);
+        return CreatedAtAction(nameof(GetById), new { id = order.OrderId }, order);
     }
 
     [HttpPatch("{id:int}/status")]
-    public async Task<IActionResult> UpdateStatus(
-        int id,
-        [FromBody] string status)
+    [Authorize(Roles = "Teller,Admin")]
+    public async Task<IActionResult> UpdateStatus(int id, [FromBody] string status)
     {
-        var updated = await _orderService.UpdateStatusAsync(
-            id,
-            status);
+        var updated = await _orderService.UpdateStatusAsync(id, status);
 
         if (!updated)
         {
-            return BadRequest(new
-            {
-                message = "Order not found or invalid status."
-            });
+            return BadRequest(new { message = "Order not found or invalid status." });
         }
 
         return NoContent();
     }
 
     [HttpPost("{id:int}/cancel")]
+    [Authorize]
     public async Task<IActionResult> Cancel(int id)
     {
-        var cancelled = await _orderService.CancelAsync(id);
+        var userId = User.FindFirstValue(ClaimTypes.NameIdentifier);
+        var isStaff = User.IsInRole("Teller") || User.IsInRole("Admin");
+
+        var cancelled = await _orderService.CancelAsync(
+            id,
+            isStaff ? null : userId);
 
         if (!cancelled)
         {
             return BadRequest(new
             {
-                message = "Order cannot be cancelled."
+                message = "Order cannot be cancelled or you do not have permission."
             });
         }
 

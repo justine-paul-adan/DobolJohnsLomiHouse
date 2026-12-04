@@ -1,4 +1,5 @@
 ﻿using WebAPI.Models.Enums;
+using WebAPI.Models.Identity;
 
 namespace WebAPI.Models;
 
@@ -29,6 +30,10 @@ public class Order
     public DateTime CreatedDate { get; set; } = DateTime.UtcNow;
 
     public DateTime? UpdatedDate { get; set; }
+
+    public string? UserId { get; set; }
+
+    public ApplicationUser? User { get; set; }
 
     // Navigation properties
     public ICollection<OrderItem> OrderItems { get; set; } = new List<OrderItem>();

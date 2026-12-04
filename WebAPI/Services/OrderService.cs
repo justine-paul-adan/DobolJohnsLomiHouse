@@ -26,30 +26,49 @@ public class OrderService : IOrderService
             .ToListAsync();
     }
 
-    public async Task<OrderDto?> GetByIdAsync(int id)
+    public async Task<OrderDto?> GetByIdAsync(int id, string? userId = null)
     {
-        var order = await _context.Orders
+        var query = _context.Orders
             .AsNoTracking()
+            .Where(o => o.OrderId == id);
+
+        if (userId is not null)
+        {
+            query = query.Where(o => o.UserId == userId);
+        }
+
+        var order = await query
             .Include(o => o.OrderItems)
                 .ThenInclude(oi => oi.MenuItem)
-            .FirstOrDefaultAsync(o => o.OrderId == id);
+            .FirstOrDefaultAsync();
 
         return order is null ? null : MapToDto(order);
     }
 
-    public async Task<OrderDto?> GetByOrderNumberAsync(string orderNumber)
+    public async Task<OrderDto?> GetByOrderNumberAsync(
+    string orderNumber,
+    string? userId = null)
     {
-        var order = await _context.Orders
+        var query = _context.Orders
+            .AsNoTracking()
+            .Where(o => o.OrderNumber == orderNumber);
+
+        if (userId is not null)
+        {
+            query = query.Where(o => o.UserId == userId);
+        }
+
+        var order = await query
             .Include(o => o.OrderItems)
                 .ThenInclude(oi => oi.MenuItem)
             .Include(o => o.Payment)
-            .FirstOrDefaultAsync(o => o.OrderNumber == orderNumber);
+            .FirstOrDefaultAsync();
 
         return order is null ? null : MapToDto(order);
     }
 
 
-    public async Task<OrderDto?> CreateAsync(CreateOrderDto dto)
+    public async Task<OrderDto?> CreateAsync(CreateOrderDto dto, string? userId)
     {
         if (dto.Items.Count == 0)
         {
@@ -96,6 +115,7 @@ public class OrderService : IOrderService
         var order = new Order
         {
             OrderNumber = GenerateOrderNumber(),
+            UserId = userId,
             CustomerName = dto.CustomerName.Trim(),
             CustomerPhone = dto.CustomerPhone.Trim(),
             CustomerAddress = dto.CustomerAddress?.Trim(),
@@ -196,10 +216,17 @@ public class OrderService : IOrderService
     }
 
 
-    public async Task<bool> CancelAsync(int id)
+    public async Task<bool> CancelAsync(int id, string? userId = null)
     {
-        var order = await _context.Orders
-            .FirstOrDefaultAsync(o => o.OrderId == id);
+        var query = _context.Orders
+            .Where(o => o.OrderId == id);
+
+        if (userId is not null)
+        {
+            query = query.Where(o => o.UserId == userId);
+        }
+
+        var order = await query.FirstOrDefaultAsync();
 
         if (order is null)
         {

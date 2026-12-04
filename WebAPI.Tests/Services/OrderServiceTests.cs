@@ -218,7 +218,7 @@ public class OrderServiceTests
         var dto = CreateOrderDto(menuItem.MenuItemId);
 
         // Act
-        var result = await service.CreateAsync(dto);
+        var result = await service.CreateAsync(dto, null);
 
         // Assert
         Assert.NotNull(result);
@@ -261,7 +261,7 @@ public class OrderServiceTests
         };
 
         // Act
-        var result = await service.CreateAsync(dto);
+        var result = await service.CreateAsync(dto, null);
 
         // Assert
         Assert.NotNull(result);
@@ -302,7 +302,7 @@ public class OrderServiceTests
         };
 
         // Act
-        var result = await service.CreateAsync(dto);
+        var result = await service.CreateAsync(dto, null);
 
         // Assert
         Assert.Null(result);
@@ -319,7 +319,7 @@ public class OrderServiceTests
         var dto = CreateOrderDto(999);
 
         // Act
-        var result = await service.CreateAsync(dto);
+        var result = await service.CreateAsync(dto, null);
 
         // Assert
         Assert.Null(result);
@@ -339,7 +339,7 @@ public class OrderServiceTests
         var dto = CreateOrderDto(menuItem.MenuItemId);
 
         // Act
-        var result = await service.CreateAsync(dto);
+        var result = await service.CreateAsync(dto, null);
 
         // Assert
         Assert.Null(result);
@@ -361,7 +361,7 @@ public class OrderServiceTests
         var dto = CreateOrderDto(menuItem.MenuItemId, orderType);
 
         // Act
-        var result = await service.CreateAsync(dto);
+        var result = await service.CreateAsync(dto, null);
 
         // Assert
         Assert.NotNull(result);
