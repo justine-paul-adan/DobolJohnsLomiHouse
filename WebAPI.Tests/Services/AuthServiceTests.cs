@@ -1,0 +1,255 @@
+﻿using Microsoft.AspNetCore.Identity;
+using Microsoft.Extensions.Configuration;
+using Moq;
+using WebAPI.DTOs.Auth;
+using WebAPI.Models.Identity;
+using WebAPI.Services;
+
+namespace WebAPI.Tests.Services;
+
+public class AuthServiceTests
+{
+    private readonly Mock<UserManager<ApplicationUser>> _userManagerMock;
+    private readonly IConfiguration _configuration;
+    private readonly AuthService _service;
+
+    public AuthServiceTests()
+    {
+        var userStoreMock = new Mock<IUserStore<ApplicationUser>>();
+
+        _userManagerMock = new Mock<UserManager<ApplicationUser>>(
+            userStoreMock.Object,
+            null!,
+            null!,
+            null!,
+            null!,
+            null!,
+            null!,
+            null!,
+            null!);
+
+        var settings = new Dictionary<string, string?>
+        {
+            ["Jwt:SecretKey"] = "ThisIsASecretKeyForTestingOnly123456789",
+            ["Jwt:Issuer"] = "DobolJohnsLomiHouse",
+            ["Jwt:Audience"] = "DobolJohnsLomiHouseClient",
+            ["Jwt:ExpirationInMinutes"] = "30"
+        };
+
+        _configuration = new ConfigurationBuilder()
+            .AddInMemoryCollection(settings)
+            .Build();
+
+        _service = new AuthService(
+            _userManagerMock.Object,
+            _configuration);
+    }
+
+    [Fact]
+    public async Task RegisterAsync_WithValidData_CreatesCustomer()
+    {
+        // Arrange
+        var dto = new RegisterRequestDto
+        {
+            FirstName = "John",
+            LastName = "Doe",
+            Email = "john@example.com",
+            PhoneNumber = "09171234567",
+            Password = "John@12345",
+            ConfirmPassword = "John@12345"
+        };
+
+        ApplicationUser? createdUser = null;
+
+        _userManagerMock
+            .Setup(x => x.FindByEmailAsync(dto.Email))
+            .ReturnsAsync((ApplicationUser?)null);
+
+        _userManagerMock
+            .Setup(x => x.CreateAsync(
+                It.IsAny<ApplicationUser>(),
+                dto.Password))
+            .Callback<ApplicationUser, string>((user, _) =>
+                createdUser = user)
+            .ReturnsAsync(IdentityResult.Success);
+
+        _userManagerMock
+            .Setup(x => x.AddToRoleAsync(
+                It.IsAny<ApplicationUser>(),
+                "Customer"))
+            .ReturnsAsync(IdentityResult.Success);
+
+        _userManagerMock
+            .Setup(x => x.GetRolesAsync(
+                It.IsAny<ApplicationUser>()))
+            .ReturnsAsync(new List<string> { "Customer" });
+
+        // Act
+        var result = await _service.RegisterAsync(dto);
+
+        // Assert
+        Assert.NotNull(result);
+        Assert.Equal("john@example.com", result.Email);
+        Assert.Equal("John", result.FirstName);
+        Assert.Equal("Doe", result.LastName);
+        Assert.Equal("Customer", result.Role);
+        Assert.False(string.IsNullOrWhiteSpace(result.Token));
+
+        Assert.NotNull(createdUser);
+        Assert.Equal("john@example.com", createdUser.Email);
+        Assert.True(createdUser.IsActive);
+
+        _userManagerMock.Verify(
+            x => x.AddToRoleAsync(createdUser!, "Customer"),
+            Times.Once);
+    }
+
+    [Fact]
+    public async Task RegisterAsync_WithExistingEmail_ReturnsNull()
+    {
+        // Arrange
+        var dto = new RegisterRequestDto
+        {
+            FirstName = "John",
+            LastName = "Doe",
+            Email = "john@example.com",
+            PhoneNumber = "09171234567",
+            Password = "John@12345",
+            ConfirmPassword = "John@12345"
+        };
+
+        var existingUser = new ApplicationUser
+        {
+            Email = dto.Email
+        };
+
+        _userManagerMock
+            .Setup(x => x.FindByEmailAsync(dto.Email))
+            .ReturnsAsync(existingUser);
+
+        // Act
+        var result = await _service.RegisterAsync(dto);
+
+        // Assert
+        Assert.Null(result);
+
+        _userManagerMock.Verify(
+            x => x.CreateAsync(
+                It.IsAny<ApplicationUser>(),
+                It.IsAny<string>()),
+            Times.Never);
+    }
+
+    [Fact]
+    public async Task LoginAsync_WithValidCredentials_ReturnsAuthResponse()
+    {
+        // Arrange
+        var dto = new LoginRequestDto
+        {
+            Email = "john@example.com",
+            Password = "John@12345"
+        };
+
+        var user = new ApplicationUser
+        {
+            Id = "user-001",
+            UserName = dto.Email,
+            Email = dto.Email,
+            FirstName = "John",
+            LastName = "Doe",
+            IsActive = true
+        };
+
+        _userManagerMock
+            .Setup(x => x.FindByEmailAsync(dto.Email))
+            .ReturnsAsync(user);
+
+        _userManagerMock
+            .Setup(x => x.CheckPasswordAsync(user, dto.Password))
+            .ReturnsAsync(true);
+
+        _userManagerMock
+            .Setup(x => x.GetRolesAsync(user))
+            .ReturnsAsync(new List<string> { "Customer" });
+
+        // Act
+        var result = await _service.LoginAsync(dto);
+
+        // Assert
+        Assert.NotNull(result);
+        Assert.Equal("user-001", result.UserId);
+        Assert.Equal("john@example.com", result.Email);
+        Assert.Equal("Customer", result.Role);
+        Assert.False(string.IsNullOrWhiteSpace(result.Token));
+    }
+
+    [Fact]
+    public async Task LoginAsync_WithIncorrectPassword_ReturnsNull()
+    {
+        // Arrange
+        var dto = new LoginRequestDto
+        {
+            Email = "john@example.com",
+            Password = "WrongPassword123!"
+        };
+
+        var user = new ApplicationUser
+        {
+            Id = "user-001",
+            Email = dto.Email,
+            IsActive = true
+        };
+
+        _userManagerMock
+            .Setup(x => x.FindByEmailAsync(dto.Email))
+            .ReturnsAsync(user);
+
+        _userManagerMock
+            .Setup(x => x.CheckPasswordAsync(user, dto.Password))
+            .ReturnsAsync(false);
+
+        // Act
+        var result = await _service.LoginAsync(dto);
+
+        // Assert
+        Assert.Null(result);
+
+        _userManagerMock.Verify(
+            x => x.GetRolesAsync(It.IsAny<ApplicationUser>()),
+            Times.Never);
+    }
+
+    [Fact]
+    public async Task LoginAsync_WithInactiveAccount_ReturnsNull()
+    {
+        // Arrange
+        var dto = new LoginRequestDto
+        {
+            Email = "john@example.com",
+            Password = "John@12345"
+        };
+
+        var user = new ApplicationUser
+        {
+            Id = "user-001",
+            Email = dto.Email,
+            IsActive = false
+        };
+
+        _userManagerMock
+            .Setup(x => x.FindByEmailAsync(dto.Email))
+            .ReturnsAsync(user);
+
+        // Act
+        var result = await _service.LoginAsync(dto);
+
+        // Assert
+        Assert.Null(result);
+
+        _userManagerMock.Verify(
+            x => x.CheckPasswordAsync(
+                It.IsAny<ApplicationUser>(),
+                It.IsAny<string>()),
+            Times.Never);
+    }
+}
