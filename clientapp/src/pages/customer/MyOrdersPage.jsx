@@ -1,4 +1,3 @@
-
 import { useEffect, useState } from "react";
 import PageHeader from "../../components/common/PageHeader";
 import { getMyOrders, cancelOrder } from "../../services/orderService";
@@ -68,9 +67,15 @@ function MyOrdersPage() {
     return type;
   }
 
+  function canCancelOrder(status) {
+    const currentStatus = formatStatus(status);
+
+    return ["Pending", "Confirmed"].includes(currentStatus);
+  }
+
   async function handleCancelOrder(orderId) {
     const confirmed = window.confirm(
-      "Are you sure you want to cancel this order?"
+      "Are you sure you want to cancel this order?",
     );
 
     if (!confirmed) return;
@@ -127,9 +132,7 @@ function MyOrdersPage() {
 
       {isLoading && <p>Loading your orders...</p>}
 
-      {errorMessage && (
-        <div className="error-message">{errorMessage}</div>
-      )}
+      {errorMessage && <div className="error-message">{errorMessage}</div>}
 
       {!isLoading && !errorMessage && orders.length === 0 && (
         <div className="card">
@@ -165,9 +168,7 @@ function MyOrdersPage() {
                 </div>
               )}
 
-              {(typeof order.status === "number"
-                ? order.status === 1 || order.status === 2
-                : ["Pending", "Confirmed"].includes(order.status)) && (
+              {canCancelOrder(order.status) && (
                 <button
                   type="button"
                   className="remove-cart-item"
@@ -178,6 +179,21 @@ function MyOrdersPage() {
                     ? "Cancelling..."
                     : "Cancel Order"}
                 </button>
+              )}
+
+              {canCancelOrder(order.status) ? (
+                <p className="page-description" style={{ marginTop: "8px" }}>
+                  You can cancel this order while it is Pending or Confirmed.
+                </p>
+              ) : formatStatus(order.status) === "Cancelled" ? (
+                <p className="page-description" style={{ marginTop: "8px" }}>
+                  This order has been cancelled.
+                </p>
+              ) : (
+                <p className="page-description" style={{ marginTop: "8px" }}>
+                  This order can no longer be cancelled because processing has
+                  started or it has already been completed.
+                </p>
               )}
 
               <div className="order-card-info">
@@ -193,9 +209,7 @@ function MyOrdersPage() {
 
                 <div>
                   <span>Total Amount</span>
-                  <strong>
-                    ₱{Number(order.totalAmount).toFixed(2)}
-                  </strong>
+                  <strong>₱{Number(order.totalAmount).toFixed(2)}</strong>
                 </div>
               </div>
 
@@ -203,10 +217,7 @@ function MyOrdersPage() {
                 <h3>Ordered Items</h3>
 
                 {order.items?.map((item, index) => (
-                  <div
-                    className="summary-row"
-                    key={item.orderItemId || index}
-                  >
+                  <div className="summary-row" key={item.orderItemId || index}>
                     <span>
                       {item.itemName || item.menuItemName || "Menu Item"}
                       {" × "}
@@ -216,7 +227,7 @@ function MyOrdersPage() {
                     <strong>
                       ₱
                       {Number(
-                        item.subtotal ?? item.price * item.quantity
+                        item.subtotal ?? item.price * item.quantity,
                       ).toFixed(2)}
                     </strong>
                   </div>
@@ -235,23 +246,17 @@ function MyOrdersPage() {
               <div className="order-card-total">
                 <div className="summary-row">
                   <span>Subtotal</span>
-                  <strong>
-                    ₱{Number(order.subtotal).toFixed(2)}
-                  </strong>
+                  <strong>₱{Number(order.subtotal).toFixed(2)}</strong>
                 </div>
 
                 <div className="summary-row">
                   <span>Delivery Fee</span>
-                  <strong>
-                    ₱{Number(order.deliveryFee).toFixed(2)}
-                  </strong>
+                  <strong>₱{Number(order.deliveryFee).toFixed(2)}</strong>
                 </div>
 
                 <div className="summary-total">
                   <span>Total</span>
-                  <strong>
-                    ₱{Number(order.totalAmount).toFixed(2)}
-                  </strong>
+                  <strong>₱{Number(order.totalAmount).toFixed(2)}</strong>
                 </div>
               </div>
             </div>
