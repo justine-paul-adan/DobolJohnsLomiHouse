@@ -91,6 +91,14 @@ builder.Services.AddScoped<IAuthService, AuthService>();
 var app = builder.Build();
 
 await IdentitySeeder.SeedRolesAsync(app.Services);
+
+if (app.Environment.IsDevelopment())
+{
+    await IdentitySeeder.SeedDevelopmentUsersAsync(
+        app.Services,
+        app.Configuration);
+}
+
 app.UseMiddleware<GlobalExceptionMiddleware>();
 
 // Configure the HTTP request pipeline.
