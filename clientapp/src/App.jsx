@@ -12,6 +12,8 @@ import HomePage from './pages/customer/HomePage';
 import CartPage from './pages/customer/CartPage';
 import CheckoutPage from './pages/customer/CheckoutPage';
 import MyOrdersPage from "./pages/customer/MyOrdersPage";
+import TrackOrderPage from "./pages/customer/TrackOrderPage";
+
 function App() {
   return (
     <BrowserRouter>
@@ -27,6 +29,7 @@ function App() {
             <Route path="cart" element={<CartPage />} />
             <Route path="checkout" element={<CheckoutPage />} />
             <Route path="my-orders" element={<MyOrdersPage />} />
+            <Route path="track-order/:orderNumber" element={<TrackOrderPage />} />
             <Route
               path="profile"
               element={<h1>My Account - Coming Soon</h1>}

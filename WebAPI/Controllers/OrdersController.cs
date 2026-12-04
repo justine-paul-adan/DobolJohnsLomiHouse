@@ -65,7 +65,13 @@ public class OrdersController : ControllerBase
     public async Task<ActionResult<OrderDto>> GetByOrderNumber(
     string orderNumber)
     {
-        var order = await _orderService.GetByOrderNumberAsync(orderNumber);
+        var userId = User.IsInRole("Customer")
+            ? User.FindFirstValue(ClaimTypes.NameIdentifier)
+            : null;
+
+        var order = await _orderService.GetByOrderNumberAsync(
+            orderNumber,
+            userId);
 
         if (order is null)
         {
