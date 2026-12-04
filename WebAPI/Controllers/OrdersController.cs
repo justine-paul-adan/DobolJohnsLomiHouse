@@ -62,10 +62,12 @@ public class OrdersController : ControllerBase
     }
 
     [HttpPost]
-    [Authorize]
+    [Authorize(Roles = "Customer,Teller,Admin")]
     public async Task<ActionResult<OrderDto>> Create(CreateOrderDto dto)
     {
-        var userId = User.FindFirstValue(ClaimTypes.NameIdentifier);
+        var userId = User.IsInRole("Customer")
+            ? User.FindFirstValue(ClaimTypes.NameIdentifier)
+            : null;
 
         var order = await _orderService.CreateAsync(dto, userId);
 
