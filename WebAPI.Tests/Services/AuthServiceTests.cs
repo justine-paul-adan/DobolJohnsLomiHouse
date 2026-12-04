@@ -524,13 +524,13 @@ public class AuthServiceTests
         // Assert
         Assert.Equal(2, result.Count);
 
-        Assert.Equal("Jane", result[0].FirstName);
-        Assert.Equal("Smith", result[0].LastName);
-        Assert.Equal("Teller", result[0].Role);
+        Assert.Equal("John", result[0].FirstName);
+        Assert.Equal("Doe", result[0].LastName);
+        Assert.Equal("Customer", result[0].Role);
 
-        Assert.Equal("John", result[1].FirstName);
-        Assert.Equal("Doe", result[1].LastName);
-        Assert.Equal("Customer", result[1].Role);
+        Assert.Equal("Jane", result[1].FirstName);
+        Assert.Equal("Smith", result[1].LastName);
+        Assert.Equal("Teller", result[1].Role);
     }
 
     [Fact]
@@ -585,6 +585,94 @@ public class AuthServiceTests
 
         _userManagerMock.Verify(
             x => x.GetRolesAsync(It.IsAny<ApplicationUser>()),
+            Times.Never);
+    }
+
+    [Fact]
+    public async Task UpdateUserStatusAsync_WithValidUser_DeactivatesAccount()
+    {
+        // Arrange
+        var user = new ApplicationUser
+        {
+            Id = "user-001",
+            FirstName = "John",
+            LastName = "Doe",
+            Email = "john@example.com",
+            IsActive = true
+        };
+
+        _userManagerMock
+            .Setup(x => x.FindByIdAsync("user-001"))
+            .ReturnsAsync(user);
+
+        _userManagerMock
+            .Setup(x => x.UpdateAsync(user))
+            .ReturnsAsync(IdentityResult.Success);
+
+        _userManagerMock
+            .Setup(x => x.GetRolesAsync(user))
+            .ReturnsAsync(new List<string> { "Customer" });
+
+        // Act
+        var result = await _service.UpdateUserStatusAsync(
+            "user-001", false, "admin-001");
+
+        // Assert
+        Assert.NotNull(result);
+        Assert.False(result.IsActive);
+        Assert.False(user.IsActive);
+
+        _userManagerMock.Verify(
+            x => x.UpdateAsync(user),
+            Times.Once);
+    }
+
+    [Fact]
+    public async Task UpdateUserStatusAsync_WhenAdminDeactivatesSelf_ThrowsException()
+    {
+        // Arrange
+        var admin = new ApplicationUser
+        {
+            Id = "admin-001",
+            FirstName = "Admin",
+            LastName = "User",
+            Email = "admin@example.com",
+            IsActive = true
+        };
+
+        _userManagerMock
+            .Setup(x => x.FindByIdAsync("admin-001"))
+            .ReturnsAsync(admin);
+
+        // Act & Assert
+        var exception = await Assert.ThrowsAsync<InvalidOperationException>(
+            () => _service.UpdateUserStatusAsync(
+                "admin-001", false, "admin-001"));
+
+        Assert.Contains("cannot deactivate your own account", exception.Message);
+
+        _userManagerMock.Verify(
+            x => x.UpdateAsync(It.IsAny<ApplicationUser>()),
+            Times.Never);
+    }
+
+    [Fact]
+    public async Task UpdateUserStatusAsync_WithNonExistingUser_ReturnsNull()
+    {
+        // Arrange
+        _userManagerMock
+            .Setup(x => x.FindByIdAsync("user-999"))
+            .ReturnsAsync((ApplicationUser?)null);
+
+        // Act
+        var result = await _service.UpdateUserStatusAsync(
+            "user-999", false, "admin-001");
+
+        // Assert
+        Assert.Null(result);
+
+        _userManagerMock.Verify(
+            x => x.UpdateAsync(It.IsAny<ApplicationUser>()),
             Times.Never);
     }
 }

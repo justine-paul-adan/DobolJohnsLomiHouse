@@ -109,4 +109,33 @@ public class UsersController : ControllerBase
 
         return Ok(user);
     }
+
+    [HttpPatch("{id}/status")]
+    [Authorize(Roles = "Admin")]
+    public async Task<IActionResult> UpdateUserStatus(
+    string id,
+    [FromBody] UpdateUserStatusDto dto)
+    {
+        var adminId = User.FindFirstValue(ClaimTypes.NameIdentifier);
+
+        if (string.IsNullOrEmpty(adminId))
+            return Unauthorized();
+
+        try
+        {
+            var user = await _authService.UpdateUserStatusAsync(
+                id,
+                dto.IsActive!.Value,
+                adminId);
+
+            if (user is null)
+                return NotFound(new { message = "User not found." });
+
+            return Ok(user);
+        }
+        catch (InvalidOperationException ex)
+        {
+            return BadRequest(new { message = ex.Message });
+        }
+    }
 }

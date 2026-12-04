@@ -263,4 +263,30 @@ public class AuthService : IAuthService
             Role = roles.FirstOrDefault() ?? string.Empty
         };
     }
+
+    public async Task<AdminUserDto?> UpdateUserStatusAsync(
+    string userId,
+    bool isActive,
+    string currentAdminId)
+    {
+        var user = await _userManager.FindByIdAsync(userId);
+
+        if (user is null)
+            return null;
+
+        // Prevent an Admin from deactivating their own account.
+        if (user.Id == currentAdminId && !isActive)
+            throw new InvalidOperationException(
+                "You cannot deactivate your own account.");
+
+        user.IsActive = isActive;
+
+        var result = await _userManager.UpdateAsync(user);
+
+        if (!result.Succeeded)
+            throw new InvalidOperationException(
+                string.Join("; ", result.Errors.Select(e => e.Description)));
+
+        return await GetUserByIdAsync(userId);
+    }
 }

@@ -22,4 +22,8 @@ public interface IAuthService
     Task<IEnumerable<AdminUserDto>> GetAllUsersAsync();
 
     Task<AdminUserDto?> GetUserByIdAsync(string userId);
+    Task<AdminUserDto?> UpdateUserStatusAsync(
+    string userId,
+    bool isActive,
+    string currentAdminId);
 }
