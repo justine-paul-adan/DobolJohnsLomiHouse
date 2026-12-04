@@ -11,4 +11,5 @@ public interface IOrderService
     Task<OrderDto?> CreateAsync(CreateOrderDto dto, string? userId);
     Task<bool> UpdateStatusAsync(int id, string status);
     Task<bool> CancelAsync(int id, string? userId = null);
+    Task<IEnumerable<OrderDto>> GetMyOrdersAsync(string userId);
 }

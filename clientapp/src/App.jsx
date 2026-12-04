@@ -11,7 +11,7 @@ import AdminLayout from './layouts/AdminLayout';
 import HomePage from './pages/customer/HomePage';
 import CartPage from './pages/customer/CartPage';
 import CheckoutPage from './pages/customer/CheckoutPage';
-
+import MyOrdersPage from "./pages/customer/MyOrdersPage";
 function App() {
   return (
     <BrowserRouter>
@@ -26,10 +26,7 @@ function App() {
             <Route index element={<HomePage />} />
             <Route path="cart" element={<CartPage />} />
             <Route path="checkout" element={<CheckoutPage />} />
-            <Route
-              path="my-orders"
-              element={<h1>My Orders - Coming Soon</h1>}
-            />
+            <Route path="my-orders" element={<MyOrdersPage />} />
             <Route
               path="profile"
               element={<h1>My Account - Coming Soon</h1>}

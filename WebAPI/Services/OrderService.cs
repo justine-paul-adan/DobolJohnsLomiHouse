@@ -26,6 +26,17 @@ public class OrderService : IOrderService
             .ToListAsync();
     }
 
+    public async Task<IEnumerable<OrderDto>> GetMyOrdersAsync(string userId)
+    {
+        return await _context.Orders
+            .AsNoTracking()
+            .Where(o => o.UserId == userId)
+            .Include(o => o.OrderItems)
+                .ThenInclude(oi => oi.MenuItem)
+            .Select(o => MapToDto(o))
+            .ToListAsync();
+    }
+
     public async Task<OrderDto?> GetByIdAsync(int id, string? userId = null)
     {
         var query = _context.Orders

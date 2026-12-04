@@ -27,6 +27,22 @@ public class OrdersController : ControllerBase
         return Ok(orders);
     }
 
+    [HttpGet("my-orders")]
+    [Authorize(Roles = "Customer")]
+    public async Task<ActionResult<IEnumerable<OrderDto>>> GetMyOrders()
+    {
+        var userId = User.FindFirstValue(ClaimTypes.NameIdentifier);
+
+        if (string.IsNullOrEmpty(userId))
+        {
+            return Unauthorized();
+        }
+
+        var orders = await _orderService.GetMyOrdersAsync(userId);
+
+        return Ok(orders);
+    }
+
     [HttpGet("{id:int}")]
     [Authorize]
     public async Task<ActionResult<OrderDto>> GetById(int id)
