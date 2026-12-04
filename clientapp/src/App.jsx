@@ -15,6 +15,7 @@ import MyOrdersPage from "./pages/customer/MyOrdersPage";
 import TrackOrderPage from "./pages/customer/TrackOrderPage";
 import ProfilePage from "./pages/customer/ProfilePage";
 import TellerDashboardPage from "./pages/teller/TellerDashboardPage";
+import TellerOrdersPage from "./pages/teller/TellerOrdersPage";
 
 function App() {
   return (
@@ -43,10 +44,7 @@ function App() {
         <Route element={<ProtectedRoute allowedRoles={["Teller"]} />}>
           <Route path="/teller" element={<TellerLayout />}>
             <Route index element={<TellerDashboardPage />} />
-            <Route
-              path="orders"
-              element={<h1>Order Management - Coming Soon</h1>}
-            />
+            <Route path="orders" element={<TellerOrdersPage />} />
             <Route path="pos" element={<h1>Walk-in POS - Coming Soon</h1>} />
             <Route
               path="payments"

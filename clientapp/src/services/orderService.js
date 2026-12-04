@@ -1,4 +1,4 @@
-import { apiGet, apiPost } from "./api";
+import { apiGet, apiPost, apiPatch } from "./api";
 
 export async function createOrder(order) {
   return await apiPost("/api/Orders", order);
@@ -6,6 +6,10 @@ export async function createOrder(order) {
 
 export async function getMyOrders() {
   return await apiGet("/api/Orders/my-orders");
+}
+
+export async function getAllOrders() {
+  return await apiGet("/api/Orders");
 }
 
 export async function getOrderByNumber(orderNumber) {
@@ -16,4 +20,8 @@ export async function getOrderByNumber(orderNumber) {
 
 export async function cancelOrder(orderId) {
   return await apiPost(`/api/Orders/${orderId}/cancel`, {});
+}
+
+export async function updateOrderStatus(orderId, status) {
+  return await apiPatch(`/api/Orders/${orderId}/status`, status);
 }
