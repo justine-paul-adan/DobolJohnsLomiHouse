@@ -152,6 +152,57 @@ public class AuthService : IAuthService
         return true;
     }
 
+    public async Task<IEnumerable<AdminUserDto>> GetAllUsersAsync()
+    {
+        var users = _userManager.Users
+            .OrderBy(u => u.LastName)
+            .ThenBy(u => u.FirstName)
+            .ToList();
+
+        var result = new List<AdminUserDto>();
+
+        foreach (var user in users)
+        {
+            var roles = await _userManager.GetRolesAsync(user);
+
+            result.Add(new AdminUserDto
+            {
+                UserId = user.Id,
+                FirstName = user.FirstName,
+                LastName = user.LastName,
+                Email = user.Email ?? string.Empty,
+                PhoneNumber = user.PhoneNumber ?? string.Empty,
+                Role = roles.FirstOrDefault() ?? string.Empty,
+                IsActive = user.IsActive,
+                CreatedDate = user.CreatedDate
+            });
+        }
+
+        return result;
+    }
+
+    public async Task<AdminUserDto?> GetUserByIdAsync(string userId)
+    {
+        var user = await _userManager.FindByIdAsync(userId);
+
+        if (user is null)
+            return null;
+
+        var roles = await _userManager.GetRolesAsync(user);
+
+        return new AdminUserDto
+        {
+            UserId = user.Id,
+            FirstName = user.FirstName,
+            LastName = user.LastName,
+            Email = user.Email ?? string.Empty,
+            PhoneNumber = user.PhoneNumber ?? string.Empty,
+            Role = roles.FirstOrDefault() ?? string.Empty,
+            IsActive = user.IsActive,
+            CreatedDate = user.CreatedDate
+        };
+    }
+
     private async Task<AuthResponseDto> GenerateAuthResponseAsync(
         ApplicationUser user)
     {

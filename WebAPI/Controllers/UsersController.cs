@@ -88,4 +88,25 @@ public class UsersController : ControllerBase
             return BadRequest(new { message = ex.Message });
         }
     }
+
+    [HttpGet]
+    [Authorize(Roles = "Admin")]
+    public async Task<IActionResult> GetAllUsers()
+    {
+        var users = await _authService.GetAllUsersAsync();
+
+        return Ok(users);
+    }
+
+    [HttpGet("{id}")]
+    [Authorize(Roles = "Admin")]
+    public async Task<IActionResult> GetUserById(string id)
+    {
+        var user = await _authService.GetUserByIdAsync(id);
+
+        if (user is null)
+            return NotFound(new { message = "User not found." });
+
+        return Ok(user);
+    }
 }

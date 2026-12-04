@@ -18,4 +18,8 @@ public interface IAuthService
     Task<bool> ChangePasswordAsync(
         string userId,
         ChangePasswordDto dto);
+
+    Task<IEnumerable<AdminUserDto>> GetAllUsersAsync();
+
+    Task<AdminUserDto?> GetUserByIdAsync(string userId);
 }

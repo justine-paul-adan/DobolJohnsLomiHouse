@@ -477,4 +477,114 @@ public class AuthServiceTests
                 It.IsAny<string>()),
             Times.Never);
     }
+
+    [Fact]
+    public async Task GetAllUsersAsync_WithExistingUsers_ReturnsAdminUsers()
+    {
+        // Arrange
+        var users = new List<ApplicationUser>
+    {
+        new()
+        {
+            Id = "user-001",
+            FirstName = "John",
+            LastName = "Doe",
+            Email = "john@example.com",
+            PhoneNumber = "09171234567",
+            IsActive = true,
+            CreatedDate = DateTime.UtcNow
+        },
+        new()
+        {
+            Id = "user-002",
+            FirstName = "Jane",
+            LastName = "Smith",
+            Email = "jane@example.com",
+            PhoneNumber = "09181234567",
+            IsActive = true,
+            CreatedDate = DateTime.UtcNow
+        }
+    };
+
+        _userManagerMock
+            .Setup(x => x.Users)
+            .Returns(users.AsQueryable());
+
+        _userManagerMock
+            .Setup(x => x.GetRolesAsync(users[0]))
+            .ReturnsAsync(new List<string> { "Customer" });
+
+        _userManagerMock
+            .Setup(x => x.GetRolesAsync(users[1]))
+            .ReturnsAsync(new List<string> { "Teller" });
+
+        // Act
+        var result = (await _service.GetAllUsersAsync()).ToList();
+
+        // Assert
+        Assert.Equal(2, result.Count);
+
+        Assert.Equal("Jane", result[0].FirstName);
+        Assert.Equal("Smith", result[0].LastName);
+        Assert.Equal("Teller", result[0].Role);
+
+        Assert.Equal("John", result[1].FirstName);
+        Assert.Equal("Doe", result[1].LastName);
+        Assert.Equal("Customer", result[1].Role);
+    }
+
+    [Fact]
+    public async Task GetUserByIdAsync_WithExistingUser_ReturnsAdminUser()
+    {
+        // Arrange
+        var user = new ApplicationUser
+        {
+            Id = "user-001",
+            FirstName = "John",
+            LastName = "Doe",
+            Email = "john@example.com",
+            PhoneNumber = "09171234567",
+            IsActive = true,
+            CreatedDate = DateTime.UtcNow
+        };
+
+        _userManagerMock
+            .Setup(x => x.FindByIdAsync("user-001"))
+            .ReturnsAsync(user);
+
+        _userManagerMock
+            .Setup(x => x.GetRolesAsync(user))
+            .ReturnsAsync(new List<string> { "Customer" });
+
+        // Act
+        var result = await _service.GetUserByIdAsync("user-001");
+
+        // Assert
+        Assert.NotNull(result);
+        Assert.Equal("user-001", result.UserId);
+        Assert.Equal("John", result.FirstName);
+        Assert.Equal("Doe", result.LastName);
+        Assert.Equal("john@example.com", result.Email);
+        Assert.Equal("Customer", result.Role);
+        Assert.True(result.IsActive);
+    }
+
+    [Fact]
+    public async Task GetUserByIdAsync_WithNonExistingUser_ReturnsNull()
+    {
+        // Arrange
+        _userManagerMock
+            .Setup(x => x.FindByIdAsync("user-999"))
+            .ReturnsAsync((ApplicationUser?)null);
+
+        // Act
+        var result = await _service.GetUserByIdAsync("user-999");
+
+        // Assert
+        Assert.Null(result);
+
+        _userManagerMock.Verify(
+            x => x.GetRolesAsync(It.IsAny<ApplicationUser>()),
+            Times.Never);
+    }
 }
