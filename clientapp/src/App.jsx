@@ -1,19 +1,20 @@
-import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
+import { BrowserRouter, Routes, Route, Navigate } from "react-router-dom";
 
-import LoginPage from './pages/auth/LoginPage';
-import RegisterPage from './pages/auth/RegisterPage';
+import LoginPage from "./pages/auth/LoginPage";
+import RegisterPage from "./pages/auth/RegisterPage";
 
-import ProtectedRoute from './routes/ProtectedRoute';
+import ProtectedRoute from "./routes/ProtectedRoute";
 
-import CustomerLayout from './layouts/CustomerLayout';
-import TellerLayout from './layouts/TellerLayout';
-import AdminLayout from './layouts/AdminLayout';
-import HomePage from './pages/customer/HomePage';
-import CartPage from './pages/customer/CartPage';
-import CheckoutPage from './pages/customer/CheckoutPage';
+import CustomerLayout from "./layouts/CustomerLayout";
+import TellerLayout from "./layouts/TellerLayout";
+import AdminLayout from "./layouts/AdminLayout";
+import HomePage from "./pages/customer/HomePage";
+import CartPage from "./pages/customer/CartPage";
+import CheckoutPage from "./pages/customer/CheckoutPage";
 import MyOrdersPage from "./pages/customer/MyOrdersPage";
 import TrackOrderPage from "./pages/customer/TrackOrderPage";
 import ProfilePage from "./pages/customer/ProfilePage";
+import TellerDashboardPage from "./pages/teller/TellerDashboardPage";
 
 function App() {
   return (
@@ -24,32 +25,29 @@ function App() {
         <Route path="/register" element={<RegisterPage />} />
 
         {/* Customer Routes */}
-        <Route element={<ProtectedRoute allowedRoles={['Customer']} />}>
+        <Route element={<ProtectedRoute allowedRoles={["Customer"]} />}>
           <Route element={<CustomerLayout />}>
             <Route index element={<HomePage />} />
             <Route path="cart" element={<CartPage />} />
             <Route path="checkout" element={<CheckoutPage />} />
             <Route path="my-orders" element={<MyOrdersPage />} />
-            <Route path="track-order/:orderNumber" element={<TrackOrderPage />} />
+            <Route
+              path="track-order/:orderNumber"
+              element={<TrackOrderPage />}
+            />
             <Route path="profile" element={<ProfilePage />} />
           </Route>
         </Route>
 
         {/* Teller Routes */}
-        <Route element={<ProtectedRoute allowedRoles={['Teller']} />}>
+        <Route element={<ProtectedRoute allowedRoles={["Teller"]} />}>
           <Route path="/teller" element={<TellerLayout />}>
-            <Route
-              index
-              element={<h1>Teller Dashboard - Coming Soon</h1>}
-            />
+            <Route index element={<TellerDashboardPage />} />
             <Route
               path="orders"
               element={<h1>Order Management - Coming Soon</h1>}
             />
-            <Route
-              path="pos"
-              element={<h1>Walk-in POS - Coming Soon</h1>}
-            />
+            <Route path="pos" element={<h1>Walk-in POS - Coming Soon</h1>} />
             <Route
               path="payments"
               element={<h1>Payment Management - Coming Soon</h1>}
@@ -58,12 +56,9 @@ function App() {
         </Route>
 
         {/* Admin Routes */}
-        <Route element={<ProtectedRoute allowedRoles={['Admin']} />}>
+        <Route element={<ProtectedRoute allowedRoles={["Admin"]} />}>
           <Route path="/admin" element={<AdminLayout />}>
-            <Route
-              index
-              element={<h1>Admin Dashboard - Coming Soon</h1>}
-            />
+            <Route index element={<h1>Admin Dashboard - Coming Soon</h1>} />
             <Route
               path="menu"
               element={<h1>Menu Management - Coming Soon</h1>}
