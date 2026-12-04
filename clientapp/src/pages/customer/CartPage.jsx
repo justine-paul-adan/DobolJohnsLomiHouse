@@ -1,7 +1,7 @@
-
-import { useCart } from '../../context/CartContext';
-import PageHeader from '../../components/common/PageHeader';
-import Button from '../../components/common/Button';
+import { useCart } from "../../context/CartContext";
+import PageHeader from "../../components/common/PageHeader";
+import Button from "../../components/common/Button";
+import { useNavigate } from "react-router-dom";
 
 function CartPage() {
   const {
@@ -12,6 +12,8 @@ function CartPage() {
     subtotal,
     totalItems,
   } = useCart();
+
+  const navigate = useNavigate();
 
   return (
     <div className="page-container">
@@ -33,9 +35,7 @@ function CartPage() {
                 <div className="cart-item-details">
                   <h3>{item.itemName}</h3>
                   <p>₱{Number(item.price).toFixed(2)} each</p>
-                  <strong>
-                    ₱{(item.price * item.quantity).toFixed(2)}
-                  </strong>
+                  <strong>₱{(item.price * item.quantity).toFixed(2)}</strong>
                 </div>
 
                 <div className="cart-item-actions">
@@ -80,7 +80,7 @@ function CartPage() {
               <strong>₱{subtotal.toFixed(2)}</strong>
             </div>
 
-            <Button disabled>
+            <Button onClick={() => navigate("/checkout")}>
               Proceed to Checkout
             </Button>
           </aside>

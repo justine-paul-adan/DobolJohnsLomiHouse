@@ -10,6 +10,7 @@ import TellerLayout from './layouts/TellerLayout';
 import AdminLayout from './layouts/AdminLayout';
 import HomePage from './pages/customer/HomePage';
 import CartPage from './pages/customer/CartPage';
+import CheckoutPage from './pages/customer/CheckoutPage';
 
 function App() {
   return (
@@ -24,6 +25,7 @@ function App() {
           <Route element={<CustomerLayout />}>
             <Route index element={<HomePage />} />
             <Route path="cart" element={<CartPage />} />
+            <Route path="checkout" element={<CheckoutPage />} />
             <Route
               path="my-orders"
               element={<h1>My Orders - Coming Soon</h1>}
