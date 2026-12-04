@@ -1436,6 +1436,123 @@
   font-size: 13px;
 }
 
+/* Admin Order Management */
+.admin-orders-filters {
+  display: grid;
+  grid-template-columns: 2fr 1fr 1fr;
+  gap: 16px;
+  margin-bottom: 24px;
+}
+
+.admin-orders-filters label,
+.admin-order-status-control label {
+  display: block;
+  margin-bottom: 8px;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.admin-orders-count {
+  margin-bottom: 16px;
+  color: var(--color-muted);
+  font-size: 13px;
+}
+
+.admin-order-actions {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 16px;
+  margin-top: 20px;
+}
+
+.admin-order-status-control {
+  width: 220px;
+}
+
+.admin-order-details {
+  margin-top: 24px;
+  padding-top: 20px;
+  border-top: 1px solid var(--color-border);
+}
+
+.admin-order-details h3 {
+  margin: 20px 0 12px;
+  color: var(--color-primary);
+  font-size: 17px;
+}
+
+.admin-order-details > p {
+  margin: 8px 0;
+  font-size: 14px;
+}
+
+.admin-order-items {
+  border-top: 1px solid var(--color-border);
+}
+
+.admin-order-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 16px;
+  padding: 12px 0;
+  border-bottom: 1px solid var(--color-border);
+  font-size: 14px;
+}
+
+.admin-order-item > div {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.admin-order-item span {
+  color: var(--color-muted);
+  font-size: 12px;
+}
+
+.admin-order-totals {
+  max-width: 360px;
+  margin: 20px 0 0 auto;
+}
+
+.admin-order-totals p {
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+  margin: 10px 0;
+  font-size: 14px;
+}
+
+.admin-order-grand-total {
+  padding-top: 12px;
+  border-top: 1px solid var(--color-border);
+  color: var(--color-primary);
+  font-size: 17px !important;
+}
+
+.admin-order-date {
+  margin-top: 20px !important;
+  color: var(--color-muted);
+  font-size: 12px !important;
+}
+
+@media (max-width: 768px) {
+  .admin-orders-filters {
+    grid-template-columns: 1fr;
+  }
+
+  .admin-order-actions {
+    align-items: stretch;
+    flex-direction: column;
+  }
+
+  .admin-order-status-control {
+    width: 100%;
+  }
+}
+
 @media (max-width: 600px) {
   .admin-users-filters {
     grid-template-columns: 1fr;
