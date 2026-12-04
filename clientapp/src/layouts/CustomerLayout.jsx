@@ -1,10 +1,13 @@
-import { Link, Outlet } from "react-router-dom";
+
+import { Link, NavLink, Outlet } from "react-router-dom";
 import { useAuth } from "../context/AuthContext";
+import { useCart } from "../context/CartContext";
 import LogoutButton from "../components/common/LogoutButton";
 import restaurantLogo from "../assets/dobol-johns-logo.webp";
 
 function CustomerLayout() {
   const { user } = useAuth();
+  const { totalItems } = useCart();
 
   return (
     <div className="customer-layout">
@@ -18,9 +21,17 @@ function CustomerLayout() {
         </Link>
 
         <nav className="customer-navigation">
-          <Link to="/">Menu</Link>
-          <Link to="/my-orders">My Orders</Link>
-          <Link to="/profile">My Account</Link>
+          <NavLink to="/">Menu</NavLink>
+
+          <NavLink to="/cart">
+            Cart
+            {totalItems > 0 && (
+              <span className="cart-count">{totalItems}</span>
+            )}
+          </NavLink>
+
+          <NavLink to="/my-orders">My Orders</NavLink>
+          <NavLink to="/profile">My Account</NavLink>
         </nav>
 
         <div className="customer-user">

@@ -8,6 +8,8 @@ import ProtectedRoute from './routes/ProtectedRoute';
 import CustomerLayout from './layouts/CustomerLayout';
 import TellerLayout from './layouts/TellerLayout';
 import AdminLayout from './layouts/AdminLayout';
+import HomePage from './pages/customer/HomePage';
+import CartPage from './pages/customer/CartPage';
 
 function App() {
   return (
@@ -20,10 +22,8 @@ function App() {
         {/* Customer Routes */}
         <Route element={<ProtectedRoute allowedRoles={['Customer']} />}>
           <Route element={<CustomerLayout />}>
-            <Route
-              index
-              element={<h1>Customer Home - Coming Soon</h1>}
-            />
+            <Route index element={<HomePage />} />
+            <Route path="cart" element={<CartPage />} />
             <Route
               path="my-orders"
               element={<h1>My Orders - Coming Soon</h1>}
