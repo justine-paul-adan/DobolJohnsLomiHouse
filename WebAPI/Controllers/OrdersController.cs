@@ -2,6 +2,7 @@
 using Microsoft.AspNetCore.Mvc;
 using System.Security.Claims;
 using WebAPI.DTOs.Orders;
+using WebAPI.Models.Enums;
 using WebAPI.Services.Interfaces;
 
 namespace WebAPI.Controllers;
@@ -68,6 +69,15 @@ public class OrdersController : ControllerBase
         var userId = User.IsInRole("Customer")
             ? User.FindFirstValue(ClaimTypes.NameIdentifier)
             : null;
+
+        if (User.IsInRole("Customer") &&
+    !Enum.IsDefined(typeof(OrderType), dto.OrderType))
+        {
+            return BadRequest(new
+            {
+                message = "Invalid order type."
+            });
+        }
 
         var order = await _orderService.CreateAsync(dto, userId);
 

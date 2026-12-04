@@ -167,6 +167,82 @@ public class OrderServiceTests
     }
 
     [Fact]
+    public async Task GetByIdAsync_WithMatchingUserId_ReturnsOrder()
+    {
+        using var context = CreateContext();
+
+        var menuItem = await CreateMenuItemAsync(context);
+
+        var order = new Order
+        {
+            OrderNumber = "ORD-OWN-001",
+            CustomerName = "Juan Dela Cruz",
+            CustomerPhone = "09171234567",
+            UserId = "customer-1",
+            OrderType = OrderType.DineIn,
+            OrderItems = new List<OrderItem>
+        {
+            new()
+            {
+                MenuItemId = menuItem.MenuItemId,
+                Quantity = 1,
+                UnitPrice = 99,
+                Subtotal = 99
+            }
+        }
+        };
+
+        context.Orders.Add(order);
+        await context.SaveChangesAsync();
+
+        var service = new OrderService(context);
+
+        var result = await service.GetByIdAsync(
+            order.OrderId,
+            "customer-1");
+
+        Assert.NotNull(result);
+        Assert.Equal("Juan Dela Cruz", result.CustomerName);
+    }
+
+    [Fact]
+    public async Task GetByIdAsync_WithDifferentUserId_ReturnsNull()
+    {
+        using var context = CreateContext();
+
+        var menuItem = await CreateMenuItemAsync(context);
+
+        var order = new Order
+        {
+            OrderNumber = "ORD-OWN-002",
+            CustomerName = "Juan Dela Cruz",
+            CustomerPhone = "09171234567",
+            UserId = "customer-1",
+            OrderType = OrderType.DineIn,
+            OrderItems = new List<OrderItem>
+        {
+            new()
+            {
+                MenuItemId = menuItem.MenuItemId,
+                Quantity = 1,
+                UnitPrice = 99,
+                Subtotal = 99
+            }
+        }
+        };
+
+        context.Orders.Add(order);
+        await context.SaveChangesAsync();
+
+        var service = new OrderService(context);
+
+        var result = await service.GetByIdAsync(
+            order.OrderId,
+            "customer-2");
+
+        Assert.Null(result);
+    }
+    [Fact]
     public async Task GetByOderNumberAsync_WithExistingOrderNumber_ReturnsOrder()
     {
         // Arrange
@@ -619,5 +695,136 @@ public class OrderServiceTests
             validateAllProperties: true);
 
         return results;
+    }
+
+    [Fact]
+    public async Task GetByOrderNumberAsync_WithMatchingUserId_ReturnsOrder()
+    {
+        using var context = CreateContext();
+        var menuItem = await CreateMenuItemAsync(context);
+
+        var order = new Order
+        {
+            OrderNumber = "ORD-OWN-002",
+            CustomerName = "Juan Dela Cruz",
+            CustomerPhone = "09171234567",
+            UserId = "customer-1",
+            OrderType = OrderType.DineIn,
+            OrderItems = new List<OrderItem>
+        {
+            new()
+            {
+                MenuItemId = menuItem.MenuItemId,
+                Quantity = 1,
+                UnitPrice = 99,
+                Subtotal = 99
+            }
+        }
+        };
+
+        context.Orders.Add(order);
+        await context.SaveChangesAsync();
+
+        var service = new OrderService(context);
+
+        var result = await service.GetByOrderNumberAsync(
+            "ORD-OWN-002",
+            "customer-1");
+
+        Assert.NotNull(result);
+        Assert.Equal("ORD-OWN-002", result.OrderNumber);
+    }
+
+    [Fact]
+    public async Task GetByOrderNumberAsync_WithDifferentUserId_ReturnsNull()
+    {
+        using var context = CreateContext();
+        var menuItem = await CreateMenuItemAsync(context);
+
+        var order = new Order
+        {
+            OrderNumber = "ORD-OWN-003",
+            CustomerName = "Juan Dela Cruz",
+            CustomerPhone = "09171234567",
+            UserId = "customer-1",
+            OrderType = OrderType.DineIn,
+            OrderItems = new List<OrderItem>
+        {
+            new()
+            {
+                MenuItemId = menuItem.MenuItemId,
+                Quantity = 1,
+                UnitPrice = 99,
+                Subtotal = 99
+            }
+        }
+        };
+
+        context.Orders.Add(order);
+        await context.SaveChangesAsync();
+
+        var service = new OrderService(context);
+
+        var result = await service.GetByOrderNumberAsync(
+            "ORD-OWN-003",
+            "customer-2");
+
+        Assert.Null(result);
+    }
+
+    [Fact]
+    public async Task CancelAsync_WithMatchingUserId_CancelsOrder()
+    {
+        using var context = CreateContext();
+
+        var order = new Order
+        {
+            OrderNumber = "ORD-CANCEL-001",
+            CustomerName = "Juan Dela Cruz",
+            CustomerPhone = "09171234567",
+            UserId = "customer-1",
+            OrderType = OrderType.DineIn,
+            Status = OrderStatus.Pending
+        };
+
+        context.Orders.Add(order);
+        await context.SaveChangesAsync();
+
+        var service = new OrderService(context);
+
+        var result = await service.CancelAsync(order.OrderId, "customer-1");
+
+        Assert.True(result);
+
+        var updatedOrder = await context.Orders.FindAsync(order.OrderId);
+        Assert.Equal(OrderStatus.Cancelled, updatedOrder!.Status);
+    }
+
+    [Fact]
+    public async Task CancelAsync_WithDifferentUserId_ReturnsFalse()
+    {
+        using var context = CreateContext();
+
+        var order = new Order
+        {
+            OrderNumber = "ORD-CANCEL-002",
+            CustomerName = "Juan Dela Cruz",
+            CustomerPhone = "09171234567",
+            UserId = "customer-1",
+            OrderType = OrderType.DineIn,
+            Status = OrderStatus.Pending
+        };
+
+        context.Orders.Add(order);
+        await context.SaveChangesAsync();
+
+        var service = new OrderService(context);
+
+        var result = await service.CancelAsync(order.OrderId, "customer-2");
+
+        Assert.False(result);
+
+        var unchangedOrder = await context.Orders.FindAsync(order.OrderId);
+        Assert.Equal(OrderStatus.Pending, unchangedOrder!.Status);
     }
 }
