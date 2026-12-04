@@ -27,6 +27,7 @@ function AdminLayout() {
           <NavLink to="/admin/users">User Management</NavLink>
           <NavLink to="/admin/orders">Order Monitoring</NavLink>
           <NavLink to="/admin/payments">Payment Monitoring</NavLink>
+          <NavLink to="/admin/reports">Reports</NavLink>
         </nav>
 
         <div className="staff-sidebar-footer">
