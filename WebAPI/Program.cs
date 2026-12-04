@@ -36,12 +36,26 @@ builder.Services
 
 builder.Services.AddOpenApi();
 
+var frontendUrl = builder.Configuration["FrontendUrl"];
+
 builder.Services.AddCors(options =>
 {
     options.AddPolicy("clientapp", policy =>
     {
+        var allowedOrigins = new List<string>();
+
+        if (builder.Environment.IsDevelopment())
+        {
+            allowedOrigins.Add("http://localhost:5173");
+        }
+
+        if (!string.IsNullOrWhiteSpace(frontendUrl))
+        {
+            allowedOrigins.Add(frontendUrl);
+        }
+
         policy
-            .WithOrigins("http://localhost:5173")
+            .WithOrigins(allowedOrigins.ToArray())
             .AllowAnyHeader()
             .AllowAnyMethod();
     });
@@ -97,6 +111,13 @@ await IdentitySeeder.SeedRolesAsync(app.Services);
 if (app.Environment.IsDevelopment())
 {
     await IdentitySeeder.SeedDevelopmentUsersAsync(
+        app.Services,
+        app.Configuration);
+}
+
+if (app.Environment.IsProduction())
+{
+    await IdentitySeeder.SeedProductionAdminAsync(
         app.Services,
         app.Configuration);
 }
