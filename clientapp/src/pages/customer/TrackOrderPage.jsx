@@ -24,9 +24,7 @@ function TrackOrderPage() {
         }
       } catch (error) {
         if (isMounted) {
-          setErrorMessage(
-            error.message || "Unable to retrieve your order."
-          );
+          setErrorMessage(error.message || "Unable to retrieve your order.");
         }
       } finally {
         if (isMounted) {
@@ -45,28 +43,47 @@ function TrackOrderPage() {
     };
   }, [orderNumber]);
 
-  const statuses = [
-    "Pending",
-    "Confirmed",
-    "Preparing",
-    "Ready",
-    "Completed",
-  ];
+  const statuses = ["Pending", "Confirmed", "Preparing", "Ready", "Completed"];
 
   function formatStatus(status) {
     if (typeof status === "number") {
-      return [
-        "Unknown",
-        "Pending",
-        "Confirmed",
-        "Preparing",
-        "Ready",
-        "Completed",
-        "Cancelled",
-      ][status] || "Unknown";
+      return (
+        [
+          "Unknown",
+          "Pending",
+          "Confirmed",
+          "Preparing",
+          "Ready",
+          "Completed",
+          "Cancelled",
+        ][status] || "Unknown"
+      );
     }
 
     return status;
+  }
+
+  function formatOrderType(type) {
+    if (typeof type === "number") {
+      return (
+        {
+          1: "Dine-in",
+          2: "Pickup",
+          3: "Delivery",
+        }[type] || "Unknown"
+      );
+    }
+
+    return type;
+  }
+
+  function formatDate(date) {
+    return date
+      ? new Date(date).toLocaleString("en-PH", {
+          dateStyle: "medium",
+          timeStyle: "short",
+        })
+      : "Not available";
   }
 
   const currentStatus = order ? formatStatus(order.status) : "";
@@ -95,17 +112,12 @@ function TrackOrderPage() {
           </p>
 
           {currentStatus === "Cancelled" ? (
-            <div className="error-message">
-              This order has been cancelled.
-            </div>
+            <div className="error-message">This order has been cancelled.</div>
           ) : (
             <div>
               {statuses.map((status, index) => (
                 <div key={status}>
-                  <span>
-                    {index <= currentIndex ? "✓" : "○"}
-                  </span>
-                  {" "}
+                  <span>{index <= currentIndex ? "✓" : "○"}</span>{" "}
                   <strong>{status}</strong>
                 </div>
               ))}
@@ -115,22 +127,57 @@ function TrackOrderPage() {
           <hr />
 
           <p>
-            Order Type: <strong>{order.orderType}</strong>
+            Order Type: <strong>{formatOrderType(order.orderType)}</strong>
           </p>
 
-          <p>
-            Total Amount:{" "}
-            <strong>
-              ₱{Number(order.totalAmount).toFixed(2)}
-            </strong>
-          </p>
+          <hr />
+
+          <h3>Ordered Items</h3>
+
+          {order.items?.length > 0 ? (
+            order.items.map((item, index) => (
+              <div className="summary-row" key={item.orderItemId || index}>
+                <span>
+                  {item.itemName || item.menuItemName || "Menu Item"}
+                  {" × "}
+                  {item.quantity}
+                </span>
+
+                <strong>
+                  ₱
+                  {Number(item.subtotal ?? item.price * item.quantity).toFixed(
+                    2,
+                  )}
+                </strong>
+              </div>
+            ))
+          ) : (
+            <p>No order items available.</p>
+          )}
+
+          <hr />
+
+          <h3>Order Summary</h3>
+
+          <div className="summary-row">
+            <span>Subtotal</span>
+            <strong>₱{Number(order.subtotal).toFixed(2)}</strong>
+          </div>
+
+          <div className="summary-row">
+            <span>Delivery Fee</span>
+            <strong>₱{Number(order.deliveryFee).toFixed(2)}</strong>
+          </div>
+
+          <div className="summary-total">
+            <span>Total Amount</span>
+            <strong>₱{Number(order.totalAmount).toFixed(2)}</strong>
+          </div>
 
           <p>
             Last Updated:{" "}
             <strong>
-              {order.updatedDate
-                ? new Date(order.updatedDate).toLocaleString("en-PH")
-                : new Date(order.createdDate).toLocaleString("en-PH")}
+              {formatDate(order.updatedDate || order.createdDate)}
             </strong>
           </p>
 
