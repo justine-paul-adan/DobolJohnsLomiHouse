@@ -1,6 +1,7 @@
-import { NavLink, Outlet } from 'react-router-dom';
-import { useAuth } from '../context/AuthContext';
-import LogoutButton from '../components/common/LogoutButton';
+import { NavLink, Outlet } from "react-router-dom";
+import { useAuth } from "../context/AuthContext";
+import LogoutButton from "../components/common/LogoutButton";
+import restaurantLogo from "../assets/dobol-johns-logo.webp";
 
 function AdminLayout() {
   const { user } = useAuth();
@@ -9,7 +10,13 @@ function AdminLayout() {
     <div className="staff-layout">
       <aside className="staff-sidebar">
         <div className="staff-brand">
-          <h2>Dobol John's</h2>
+          <div className="staff-logo-container">
+            <img
+              src={restaurantLogo}
+              alt="Dobol John's Lomi House"
+              className="staff-logo"
+            />
+          </div>
           <span>Administration</span>
         </div>
 
@@ -31,9 +38,7 @@ function AdminLayout() {
       <div className="staff-main">
         <header className="staff-header">
           <h3>Admin Portal</h3>
-          <span>
-            Welcome, {user?.firstName || 'Admin'}
-          </span>
+          <span>Welcome, {user?.firstName || "Admin"}</span>
         </header>
 
         <main className="staff-content">

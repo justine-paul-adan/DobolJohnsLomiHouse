@@ -247,9 +247,12 @@
   font-size: 21px;
 }
 
-.staff-brand span {
-  color: #f5b46f;
-  font-size: 13px;
+.staff-brand > span {
+  display: block;
+  width: 100%;
+  text-align: center;
+  font-weight: 600;
+  color: var(--color-highlight);
 }
 
 .staff-navigation {
@@ -352,6 +355,37 @@
   .staff-header {
     flex-wrap: wrap;
   }
+}
+
+.restaurant-brand {
+  display: flex;
+  align-items: center;
+  flex-shrink: 0;
+}
+
+.restaurant-logo {
+  display: block;
+  width: 100px;
+  height: 65px;
+  object-fit: contain;
+}
+
+.staff-logo-container {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  margin-bottom: 16px;
+  background: transparent;
+  border-radius: 0;
+}
+
+.staff-logo {
+  display: block;
+  width: 100%;
+  max-width: 190px;
+  height: 160px;
+  object-fit: contain;
 }
 
 @media (max-width: 850px) {

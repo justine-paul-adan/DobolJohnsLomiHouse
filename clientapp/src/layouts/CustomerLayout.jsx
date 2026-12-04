@@ -1,6 +1,7 @@
-import { Link, Outlet } from 'react-router-dom';
-import { useAuth } from '../context/AuthContext';
-import LogoutButton from '../components/common/LogoutButton';
+import { Link, Outlet } from "react-router-dom";
+import { useAuth } from "../context/AuthContext";
+import LogoutButton from "../components/common/LogoutButton";
+import restaurantLogo from "../assets/dobol-johns-logo.webp";
 
 function CustomerLayout() {
   const { user } = useAuth();
@@ -9,8 +10,11 @@ function CustomerLayout() {
     <div className="customer-layout">
       <header className="customer-navbar">
         <Link to="/" className="restaurant-brand">
-          <span className="brand-name">Dobol John's</span>
-          <span className="brand-subtitle">Lomi House</span>
+          <img
+            src={restaurantLogo}
+            alt="Dobol John's Lomi House"
+            className="restaurant-logo"
+          />
         </Link>
 
         <nav className="customer-navigation">
@@ -20,9 +24,7 @@ function CustomerLayout() {
         </nav>
 
         <div className="customer-user">
-          <span>
-            Hello, {user?.firstName || 'Customer'}!
-          </span>
+          <span>Hello, {user?.firstName || "Customer"}!</span>
           <LogoutButton />
         </div>
       </header>
