@@ -13,6 +13,7 @@ import CartPage from './pages/customer/CartPage';
 import CheckoutPage from './pages/customer/CheckoutPage';
 import MyOrdersPage from "./pages/customer/MyOrdersPage";
 import TrackOrderPage from "./pages/customer/TrackOrderPage";
+import ProfilePage from "./pages/customer/ProfilePage";
 
 function App() {
   return (
@@ -30,10 +31,7 @@ function App() {
             <Route path="checkout" element={<CheckoutPage />} />
             <Route path="my-orders" element={<MyOrdersPage />} />
             <Route path="track-order/:orderNumber" element={<TrackOrderPage />} />
-            <Route
-              path="profile"
-              element={<h1>My Account - Coming Soon</h1>}
-            />
+            <Route path="profile" element={<ProfilePage />} />
           </Route>
         </Route>
 
