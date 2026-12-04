@@ -19,6 +19,7 @@ import TellerOrdersPage from "./pages/teller/TellerOrdersPage";
 import PosPage from "./pages/teller/PosPage";
 import TellerPaymentsPage from "./pages/teller/TellerPaymentsPage";
 import AdminDashboardPage from "./pages/admin/AdminDashboardPage";
+import AdminMenuPage from "./pages/admin/AdminMenuPage";
 
 function App() {
   return (
@@ -57,10 +58,7 @@ function App() {
         <Route element={<ProtectedRoute allowedRoles={["Admin"]} />}>
           <Route path="/admin" element={<AdminLayout />}>
             <Route index element={<AdminDashboardPage />} />
-            <Route
-              path="menu"
-              element={<h1>Menu Management - Coming Soon</h1>}
-            />
+            <Route path="menu" element={<AdminMenuPage />} />
             <Route
               path="categories"
               element={<h1>Category Management - Coming Soon</h1>}
