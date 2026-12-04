@@ -6,7 +6,7 @@ using System.Text;
 using WebAPI.DTOs.Auth;
 using WebAPI.Models.Identity;
 using WebAPI.Services.Interfaces;
-
+using WebAPI.DTOs.Users;
 namespace WebAPI.Services;
 
 public class AuthService : IAuthService
@@ -85,6 +85,71 @@ public class AuthService : IAuthService
         }
 
         return await GenerateAuthResponseAsync(user);
+    }
+
+    public async Task<UserProfileDto?> GetProfileAsync(string userId)
+    {
+        var user = await _userManager.FindByIdAsync(userId);
+
+        if (user is null)
+            return null;
+
+        return new UserProfileDto
+        {
+            UserId = user.Id,
+            FirstName = user.FirstName,
+            LastName = user.LastName,
+            Email = user.Email ?? string.Empty,
+            PhoneNumber = user.PhoneNumber ?? string.Empty,
+            CreatedDate = user.CreatedDate
+        };
+    }
+
+    public async Task<UserProfileDto?> UpdateProfileAsync(
+        string userId,
+        UpdateUserProfileDto dto)
+    {
+        var user = await _userManager.FindByIdAsync(userId);
+
+        if (user is null)
+            return null;
+
+        user.FirstName = dto.FirstName.Trim();
+        user.LastName = dto.LastName.Trim();
+        user.PhoneNumber = dto.PhoneNumber.Trim();
+
+        var result = await _userManager.UpdateAsync(user);
+
+        if (!result.Succeeded)
+        {
+            throw new InvalidOperationException(
+                string.Join("; ", result.Errors.Select(e => e.Description)));
+        }
+
+        return await GetProfileAsync(userId);
+    }
+
+    public async Task<bool> ChangePasswordAsync(
+        string userId,
+        ChangePasswordDto dto)
+    {
+        var user = await _userManager.FindByIdAsync(userId);
+
+        if (user is null)
+            return false;
+
+        var result = await _userManager.ChangePasswordAsync(
+            user,
+            dto.CurrentPassword,
+            dto.NewPassword);
+
+        if (!result.Succeeded)
+        {
+            throw new InvalidOperationException(
+                string.Join("; ", result.Errors.Select(e => e.Description)));
+        }
+
+        return true;
     }
 
     private async Task<AuthResponseDto> GenerateAuthResponseAsync(

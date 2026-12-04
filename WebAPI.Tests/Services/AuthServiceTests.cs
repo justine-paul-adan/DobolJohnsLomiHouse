@@ -2,6 +2,7 @@
 using Microsoft.Extensions.Configuration;
 using Moq;
 using WebAPI.DTOs.Auth;
+using WebAPI.DTOs.Users;
 using WebAPI.Models.Identity;
 using WebAPI.Services;
 
@@ -249,6 +250,230 @@ public class AuthServiceTests
         _userManagerMock.Verify(
             x => x.CheckPasswordAsync(
                 It.IsAny<ApplicationUser>(),
+                It.IsAny<string>()),
+            Times.Never);
+    }
+
+    [Fact]
+    public async Task GetProfileAsync_WithExistingUser_ReturnsProfile()
+    {
+        // Arrange
+        var user = new ApplicationUser
+        {
+            Id = "user-001",
+            FirstName = "John",
+            LastName = "Doe",
+            Email = "john@example.com",
+            PhoneNumber = "09171234567",
+            CreatedDate = DateTime.UtcNow
+        };
+
+        _userManagerMock
+            .Setup(x => x.FindByIdAsync("user-001"))
+            .ReturnsAsync(user);
+
+        // Act
+        var result = await _service.GetProfileAsync("user-001");
+
+        // Assert
+        Assert.NotNull(result);
+        Assert.Equal("user-001", result.UserId);
+        Assert.Equal("John", result.FirstName);
+        Assert.Equal("Doe", result.LastName);
+        Assert.Equal("john@example.com", result.Email);
+        Assert.Equal("09171234567", result.PhoneNumber);
+    }
+
+    [Fact]
+    public async Task GetProfileAsync_WithNonExistingUser_ReturnsNull()
+    {
+        // Arrange
+        _userManagerMock
+            .Setup(x => x.FindByIdAsync("user-999"))
+            .ReturnsAsync((ApplicationUser?)null);
+
+        // Act
+        var result = await _service.GetProfileAsync("user-999");
+
+        // Assert
+        Assert.Null(result);
+    }
+
+    [Fact]
+    public async Task UpdateProfileAsync_WithValidData_UpdatesProfile()
+    {
+        // Arrange
+        var user = new ApplicationUser
+        {
+            Id = "user-001",
+            FirstName = "John",
+            LastName = "Doe",
+            Email = "john@example.com",
+            PhoneNumber = "09170000000"
+        };
+
+        var dto = new UpdateUserProfileDto
+        {
+            FirstName = "Jonathan",
+            LastName = "Smith",
+            PhoneNumber = "09171234567"
+        };
+
+        _userManagerMock
+            .Setup(x => x.FindByIdAsync("user-001"))
+            .ReturnsAsync(user);
+
+        _userManagerMock
+            .Setup(x => x.UpdateAsync(user))
+            .ReturnsAsync(IdentityResult.Success);
+
+        // Act
+        var result = await _service.UpdateProfileAsync("user-001", dto);
+
+        // Assert
+        Assert.NotNull(result);
+        Assert.Equal("Jonathan", result.FirstName);
+        Assert.Equal("Smith", result.LastName);
+        Assert.Equal("09171234567", result.PhoneNumber);
+        Assert.Equal("john@example.com", result.Email);
+
+        _userManagerMock.Verify(
+            x => x.UpdateAsync(user),
+            Times.Once);
+    }
+
+    [Fact]
+    public async Task UpdateProfileAsync_WithNonExistingUser_ReturnsNull()
+    {
+        // Arrange
+        var dto = new UpdateUserProfileDto
+        {
+            FirstName = "Jonathan",
+            LastName = "Smith",
+            PhoneNumber = "09171234567"
+        };
+
+        _userManagerMock
+            .Setup(x => x.FindByIdAsync("user-999"))
+            .ReturnsAsync((ApplicationUser?)null);
+
+        // Act
+        var result = await _service.UpdateProfileAsync("user-999", dto);
+
+        // Assert
+        Assert.Null(result);
+
+        _userManagerMock.Verify(
+            x => x.UpdateAsync(It.IsAny<ApplicationUser>()),
+            Times.Never);
+    }
+
+    [Fact]
+    public async Task ChangePasswordAsync_WithValidData_ReturnsTrue()
+    {
+        // Arrange
+        var user = new ApplicationUser
+        {
+            Id = "user-001",
+            Email = "john@example.com"
+        };
+
+        var dto = new ChangePasswordDto
+        {
+            CurrentPassword = "OldPassword@123",
+            NewPassword = "NewPassword@123",
+            ConfirmNewPassword = "NewPassword@123"
+        };
+
+        _userManagerMock
+            .Setup(x => x.FindByIdAsync("user-001"))
+            .ReturnsAsync(user);
+
+        _userManagerMock
+            .Setup(x => x.ChangePasswordAsync(
+                user,
+                dto.CurrentPassword,
+                dto.NewPassword))
+            .ReturnsAsync(IdentityResult.Success);
+
+        // Act
+        var result = await _service.ChangePasswordAsync("user-001", dto);
+
+        // Assert
+        Assert.True(result);
+
+        _userManagerMock.Verify(
+            x => x.ChangePasswordAsync(
+                user,
+                dto.CurrentPassword,
+                dto.NewPassword),
+            Times.Once);
+    }
+
+    [Fact]
+    public async Task ChangePasswordAsync_WithIncorrectCurrentPassword_ThrowsException()
+    {
+        // Arrange
+        var user = new ApplicationUser
+        {
+            Id = "user-001",
+            Email = "john@example.com"
+        };
+
+        var dto = new ChangePasswordDto
+        {
+            CurrentPassword = "WrongPassword@123",
+            NewPassword = "NewPassword@123",
+            ConfirmNewPassword = "NewPassword@123"
+        };
+
+        _userManagerMock
+            .Setup(x => x.FindByIdAsync("user-001"))
+            .ReturnsAsync(user);
+
+        _userManagerMock
+            .Setup(x => x.ChangePasswordAsync(
+                user,
+                dto.CurrentPassword,
+                dto.NewPassword))
+            .ReturnsAsync(IdentityResult.Failed(
+                new IdentityError
+                {
+                    Description = "Incorrect password."
+                }));
+
+        // Act & Assert
+        var exception = await Assert.ThrowsAsync<InvalidOperationException>(
+            () => _service.ChangePasswordAsync("user-001", dto));
+
+        Assert.Contains("Incorrect password.", exception.Message);
+    }
+
+    [Fact]
+    public async Task ChangePasswordAsync_WithNonExistingUser_ReturnsFalse()
+    {
+        // Arrange
+        var dto = new ChangePasswordDto
+        {
+            CurrentPassword = "OldPassword@123",
+            NewPassword = "NewPassword@123",
+            ConfirmNewPassword = "NewPassword@123"
+        };
+
+        _userManagerMock
+            .Setup(x => x.FindByIdAsync("user-999"))
+            .ReturnsAsync((ApplicationUser?)null);
+
+        // Act
+        var result = await _service.ChangePasswordAsync("user-999", dto);
+
+        // Assert
+        Assert.False(result);
+
+        _userManagerMock.Verify(
+            x => x.ChangePasswordAsync(
+                It.IsAny<ApplicationUser>(),
+                It.IsAny<string>(),
                 It.IsAny<string>()),
             Times.Never);
     }
