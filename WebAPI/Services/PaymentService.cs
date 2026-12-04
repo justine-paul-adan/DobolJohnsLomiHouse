@@ -25,32 +25,57 @@ public class PaymentService : IPaymentService
             .ToListAsync();
     }
 
-    public async Task<PaymentDto?> GetByIdAsync(int id)
+    public async Task<PaymentDto?> GetByIdAsync(
+    int id,
+    string? userId = null)
     {
-        var payment = await _context.Payments
+        var query = _context.Payments
             .AsNoTracking()
             .Include(p => p.Order)
-            .FirstOrDefaultAsync(p => p.PaymentId == id);
+            .Where(p => p.PaymentId == id);
+
+        if (userId is not null)
+        {
+            query = query.Where(p => p.Order.UserId == userId);
+        }
+
+        var payment = await query.FirstOrDefaultAsync();
 
         return payment is null ? null : MapToDto(payment);
     }
 
-    public async Task<PaymentDto?> GetByOrderIdAsync(int orderId)
+    public async Task<PaymentDto?> GetByOrderIdAsync(
+    int orderId,
+    string? userId = null)
     {
-        var payment = await _context.Payments
+        var query = _context.Payments
             .AsNoTracking()
             .Include(p => p.Order)
-            .FirstOrDefaultAsync(p => p.OrderId == orderId);
+            .Where(p => p.OrderId == orderId);
+
+        if (userId is not null)
+        {
+            query = query.Where(p => p.Order.UserId == userId);
+        }
+
+        var payment = await query.FirstOrDefaultAsync();
 
         return payment is null ? null : MapToDto(payment);
     }
 
-    public async Task<PaymentDto?> CreateAsync(CreatePaymentDto dto)
+    public async Task<PaymentDto?> CreateAsync(
+        CreatePaymentDto dto,
+        string? userId = null)
     {
         var order = await _context.Orders
-            .FirstOrDefaultAsync(o => o.OrderId == dto.OrderId);
+    .FirstOrDefaultAsync(o => o.OrderId == dto.OrderId);
 
         if (order is null)
+        {
+            return null;
+        }
+
+        if (userId is not null && order.UserId != userId)
         {
             return null;
         }
