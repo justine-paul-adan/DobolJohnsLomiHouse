@@ -976,6 +976,102 @@
   color: var(--color-primary);
 }
 
+/* Teller Payment Management */
+
+.payment-filters {
+  display: grid;
+  grid-template-columns: 2fr 1fr;
+  gap: 16px;
+}
+
+.payment-list {
+  display: grid;
+  gap: 16px;
+  margin-top: 20px;
+}
+
+.payment-card {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.payment-card-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 16px;
+}
+
+.payment-card-header h2 {
+  margin: 0 0 6px;
+  color: var(--color-primary);
+  font-size: 19px;
+}
+
+.payment-card-header p {
+  margin: 0;
+  color: var(--color-muted);
+  font-size: 13px;
+}
+
+.payment-card-info {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 18px;
+}
+
+.payment-card-info > div {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.payment-card-info span {
+  color: var(--color-muted);
+  font-size: 13px;
+}
+
+.payment-card-info strong {
+  overflow-wrap: anywhere;
+}
+
+.payment-card-actions {
+  display: grid;
+  grid-template-columns: 1fr 220px;
+  align-items: center;
+  gap: 16px;
+  padding-top: 16px;
+  border-top: 1px solid var(--color-border);
+}
+
+.payment-card-actions label {
+  font-weight: 600;
+}
+
+@media (max-width: 768px) {
+  .payment-filters,
+  .payment-card-info {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .payment-card-actions {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 480px) {
+  .payment-filters,
+  .payment-card-info {
+    grid-template-columns: 1fr;
+  }
+
+  .payment-card-header {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+}
+
 @media print {
   body * {
     visibility: hidden;

@@ -17,6 +17,7 @@ import ProfilePage from "./pages/customer/ProfilePage";
 import TellerDashboardPage from "./pages/teller/TellerDashboardPage";
 import TellerOrdersPage from "./pages/teller/TellerOrdersPage";
 import PosPage from "./pages/teller/PosPage";
+import TellerPaymentsPage from "./pages/teller/TellerPaymentsPage";
 
 function App() {
   return (
@@ -47,10 +48,7 @@ function App() {
             <Route index element={<TellerDashboardPage />} />
             <Route path="orders" element={<TellerOrdersPage />} />
             <Route path="pos" element={<PosPage />} />{" "}
-            <Route
-              path="payments"
-              element={<h1>Payment Management - Coming Soon</h1>}
-            />
+            <Route path="payments" element={<TellerPaymentsPage />} />
           </Route>
         </Route>
 
