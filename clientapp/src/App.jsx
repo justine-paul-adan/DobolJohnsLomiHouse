@@ -1,8 +1,13 @@
-import { BrowserRouter, Routes, Route } from 'react-router-dom';
+import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
 
 import LoginPage from './pages/auth/LoginPage';
 import RegisterPage from './pages/auth/RegisterPage';
+
 import ProtectedRoute from './routes/ProtectedRoute';
+
+import CustomerLayout from './layouts/CustomerLayout';
+import TellerLayout from './layouts/TellerLayout';
+import AdminLayout from './layouts/AdminLayout';
 
 function App() {
   return (
@@ -14,18 +19,76 @@ function App() {
 
         {/* Customer Routes */}
         <Route element={<ProtectedRoute allowedRoles={['Customer']} />}>
-          <Route path="/" element={<h1>Customer Dashboard - Coming Soon</h1>} />
+          <Route element={<CustomerLayout />}>
+            <Route
+              index
+              element={<h1>Customer Home - Coming Soon</h1>}
+            />
+            <Route
+              path="my-orders"
+              element={<h1>My Orders - Coming Soon</h1>}
+            />
+            <Route
+              path="profile"
+              element={<h1>My Account - Coming Soon</h1>}
+            />
+          </Route>
         </Route>
 
         {/* Teller Routes */}
         <Route element={<ProtectedRoute allowedRoles={['Teller']} />}>
-          <Route path="/teller" element={<h1>Teller Dashboard - Coming Soon</h1>} />
+          <Route path="/teller" element={<TellerLayout />}>
+            <Route
+              index
+              element={<h1>Teller Dashboard - Coming Soon</h1>}
+            />
+            <Route
+              path="orders"
+              element={<h1>Order Management - Coming Soon</h1>}
+            />
+            <Route
+              path="pos"
+              element={<h1>Walk-in POS - Coming Soon</h1>}
+            />
+            <Route
+              path="payments"
+              element={<h1>Payment Management - Coming Soon</h1>}
+            />
+          </Route>
         </Route>
 
         {/* Admin Routes */}
         <Route element={<ProtectedRoute allowedRoles={['Admin']} />}>
-          <Route path="/admin" element={<h1>Admin Dashboard - Coming Soon</h1>} />
+          <Route path="/admin" element={<AdminLayout />}>
+            <Route
+              index
+              element={<h1>Admin Dashboard - Coming Soon</h1>}
+            />
+            <Route
+              path="menu"
+              element={<h1>Menu Management - Coming Soon</h1>}
+            />
+            <Route
+              path="categories"
+              element={<h1>Category Management - Coming Soon</h1>}
+            />
+            <Route
+              path="users"
+              element={<h1>User Management - Coming Soon</h1>}
+            />
+            <Route
+              path="orders"
+              element={<h1>Order Monitoring - Coming Soon</h1>}
+            />
+            <Route
+              path="payments"
+              element={<h1>Payment Monitoring - Coming Soon</h1>}
+            />
+          </Route>
         </Route>
+
+        {/* Unknown Routes */}
+        <Route path="*" element={<Navigate to="/login" replace />} />
       </Routes>
     </BrowserRouter>
   );
