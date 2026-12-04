@@ -33,6 +33,45 @@ function TellerOrdersPage() {
     }
   }
 
+  function formatOrderType(orderType) {
+    const orderTypes = {
+      1: "Dine-in",
+      2: "Pickup",
+      3: "Delivery",
+    };
+
+    if (typeof orderType === "number") {
+      return orderTypes[orderType] || "Unknown";
+    }
+
+    return (
+      {
+        DineIn: "Dine-in",
+        Pickup: "Pickup",
+        Delivery: "Delivery",
+      }[orderType] ||
+      orderType ||
+      "Unknown"
+    );
+  }
+
+  function formatStatus(status) {
+    const statuses = {
+      1: "Pending",
+      2: "Confirmed",
+      3: "Preparing",
+      4: "Ready",
+      5: "Completed",
+      6: "Cancelled",
+    };
+
+    if (typeof status === "number") {
+      return statuses[status] || "Unknown";
+    }
+
+    return status || "Unknown";
+  }
+
   return (
     <div className="page-container">
       <PageHeader
@@ -61,13 +100,15 @@ function TellerOrdersPage() {
                   <p>Customer: {order.customerName}</p>
                 </div>
 
-                <span className="order-status">{order.status}</span>
+                <span className="order-status">
+                  {formatStatus(order.status)}
+                </span>
               </div>
 
               <div className="order-card-info">
                 <div>
                   <span>Order Type</span>
-                  <strong>{order.orderType}</strong>
+                  <strong>{formatOrderType(order.orderType)}</strong>{" "}
                 </div>
 
                 <div>
