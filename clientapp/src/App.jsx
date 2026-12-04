@@ -23,6 +23,7 @@ import AdminMenuPage from "./pages/admin/AdminMenuPage";
 import AdminCategoriesPage from "./pages/admin/AdminCategoriesPage";
 import AdminUsersPage from "./pages/admin/AdminUsersPage";
 import AdminOrdersPage from "./pages/admin/AdminOrdersPage";
+import AdminPaymentsPage from "./pages/admin/AdminPaymentsPage";
 
 function App() {
   return (
@@ -65,10 +66,7 @@ function App() {
             <Route path="categories" element={<AdminCategoriesPage />} />
             <Route path="users" element={<AdminUsersPage />} />
             <Route path="orders" element={<AdminOrdersPage />} />
-            <Route
-              path="payments"
-              element={<h1>Payment Monitoring - Coming Soon</h1>}
-            />
+            <Route path="payments" element={<AdminPaymentsPage />} />
           </Route>
         </Route>
 

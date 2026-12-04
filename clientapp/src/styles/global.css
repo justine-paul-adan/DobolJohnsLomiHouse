@@ -1538,6 +1538,40 @@
   font-size: 12px !important;
 }
 
+/* Admin Payment Management */
+.admin-payments-count {
+  margin: 16px 0;
+  color: var(--color-muted);
+  font-size: 13px;
+}
+
+.payment-card-actions {
+  margin-top: 20px;
+}
+
+.payment-card-actions label {
+  display: block;
+  margin-bottom: 8px;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.payment-card-actions select {
+  max-width: 300px;
+}
+
+.payment-card-actions p {
+  margin-top: 8px;
+  color: var(--color-muted);
+  font-size: 12px;
+}
+
+@media (max-width: 600px) {
+  .payment-card-actions select {
+    max-width: 100%;
+  }
+}
+
 @media (max-width: 768px) {
   .admin-orders-filters {
     grid-template-columns: 1fr;
