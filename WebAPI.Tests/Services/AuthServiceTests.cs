@@ -675,4 +675,179 @@ public class AuthServiceTests
             x => x.UpdateAsync(It.IsAny<ApplicationUser>()),
             Times.Never);
     }
+
+    [Fact]
+    public async Task UpdateUserRoleAsync_WithValidRole_UpdatesUserRole()
+    {
+        // Arrange
+        var user = new ApplicationUser
+        {
+            Id = "user-001",
+            FirstName = "John",
+            LastName = "Doe",
+            Email = "john@example.com",
+            PhoneNumber = "09171234567",
+            IsActive = true,
+            CreatedDate = DateTime.UtcNow
+        };
+
+        _userManagerMock
+            .Setup(x => x.FindByIdAsync("user-001"))
+            .ReturnsAsync(user);
+
+        _userManagerMock
+            .Setup(x => x.GetRolesAsync(user))
+            .ReturnsAsync(new List<string> { "Customer" });
+
+        _userManagerMock
+            .Setup(x => x.RemoveFromRolesAsync(
+                user,
+                It.Is<IList<string>>(roles =>
+                    roles.Contains("Customer"))))
+            .ReturnsAsync(IdentityResult.Success);
+
+        _userManagerMock
+            .Setup(x => x.AddToRoleAsync(user, "Teller"))
+            .ReturnsAsync(IdentityResult.Success);
+
+        _userManagerMock
+            .SetupSequence(x => x.GetRolesAsync(user))
+            .ReturnsAsync(new List<string> { "Customer" })
+            .ReturnsAsync(new List<string> { "Teller" });
+
+        // Act
+        var result = await _service.UpdateUserRoleAsync(
+            "user-001",
+            "Teller",
+            "admin-001");
+
+        // Assert
+        Assert.NotNull(result);
+        Assert.Equal("Teller", result.Role);
+
+        _userManagerMock.Verify(
+            x => x.RemoveFromRolesAsync(
+                user,
+                It.IsAny<IList<string>>()),
+            Times.Once);
+
+        _userManagerMock.Verify(
+            x => x.AddToRoleAsync(user, "Teller"),
+            Times.Once);
+    }
+
+    [Fact]
+    public async Task UpdateUserRoleAsync_WithInvalidRole_ThrowsException()
+    {
+        // Arrange
+        var user = new ApplicationUser
+        {
+            Id = "user-001",
+            Email = "john@example.com"
+        };
+
+        _userManagerMock
+            .Setup(x => x.FindByIdAsync("user-001"))
+            .ReturnsAsync(user);
+
+        // Act
+        var exception = await Assert.ThrowsAsync<InvalidOperationException>(
+            () => _service.UpdateUserRoleAsync(
+                "user-001",
+                "SuperAdmin",
+                "admin-001"));
+
+        // Assert
+        Assert.Equal("Invalid role.", exception.Message);
+
+        _userManagerMock.Verify(
+            x => x.RemoveFromRolesAsync(
+                It.IsAny<ApplicationUser>(),
+                It.IsAny<IEnumerable<string>>()),
+            Times.Never);
+
+        _userManagerMock.Verify(
+            x => x.AddToRoleAsync(
+                It.IsAny<ApplicationUser>(),
+                It.IsAny<string>()),
+            Times.Never);
+    }
+
+    [Fact]
+    public async Task UpdateUserRoleAsync_WhenAdminDemotesSelf_ThrowsException()
+    {
+        // Arrange
+        var admin = new ApplicationUser
+        {
+            Id = "admin-001",
+            FirstName = "Admin",
+            LastName = "User",
+            Email = "admin@example.com"
+        };
+
+        _userManagerMock
+            .Setup(x => x.FindByIdAsync("admin-001"))
+            .ReturnsAsync(admin);
+
+        _userManagerMock
+            .Setup(x => x.GetRolesAsync(admin))
+            .ReturnsAsync(new List<string> { "Admin" });
+
+        // Act
+        var exception = await Assert.ThrowsAsync<InvalidOperationException>(
+            () => _service.UpdateUserRoleAsync(
+                "admin-001",
+                "Customer",
+                "admin-001"));
+
+        // Assert
+        Assert.Contains("cannot remove your own Admin role", exception.Message);
+
+        _userManagerMock.Verify(
+            x => x.RemoveFromRolesAsync(
+                It.IsAny<ApplicationUser>(),
+                It.IsAny<IEnumerable<string>>()),
+            Times.Never);
+    }
+
+    [Fact]
+    public async Task UpdateUserRoleAsync_WhenRemovingLastAdmin_ThrowsException()
+    {
+        // Arrange
+        var admin = new ApplicationUser
+        {
+            Id = "admin-001",
+            FirstName = "Admin",
+            LastName = "User",
+            Email = "admin@example.com"
+        };
+
+        _userManagerMock
+            .Setup(x => x.FindByIdAsync("admin-001"))
+            .ReturnsAsync(admin);
+
+        _userManagerMock
+            .Setup(x => x.GetRolesAsync(admin))
+            .ReturnsAsync(new List<string> { "Admin" });
+
+        _userManagerMock
+            .Setup(x => x.GetUsersInRoleAsync("Admin"))
+            .ReturnsAsync(new List<ApplicationUser> { admin });
+
+        // Act
+        var exception = await Assert.ThrowsAsync<InvalidOperationException>(
+            () => _service.UpdateUserRoleAsync(
+                "admin-001",
+                "Teller",
+                "another-admin-001"));
+
+        // Assert
+        Assert.Contains("last remaining Admin", exception.Message);
+
+        _userManagerMock.Verify(
+            x => x.RemoveFromRolesAsync(
+                It.IsAny<ApplicationUser>(),
+                It.IsAny<IEnumerable<string>>()),
+            Times.Never);
+    }
 }

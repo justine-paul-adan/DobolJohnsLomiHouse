@@ -138,4 +138,34 @@ public class UsersController : ControllerBase
             return BadRequest(new { message = ex.Message });
         }
     }
+
+    [HttpPatch("{id}/role")]
+    [Authorize(Roles = "Admin")]
+    public async Task<IActionResult> UpdateUserRole(
+    string id,
+    [FromBody] UpdateUserRoleDto dto)
+    {
+        var currentAdminId = User.FindFirstValue(
+            ClaimTypes.NameIdentifier);
+
+        if (string.IsNullOrEmpty(currentAdminId))
+            return Unauthorized();
+
+        try
+        {
+            var user = await _authService.UpdateUserRoleAsync(
+                id,
+                dto.Role,
+                currentAdminId);
+
+            if (user is null)
+                return NotFound();
+
+            return Ok(user);
+        }
+        catch (InvalidOperationException ex)
+        {
+            return BadRequest(new { message = ex.Message });
+        }
+    }
 }

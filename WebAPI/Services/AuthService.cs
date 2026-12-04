@@ -289,4 +289,78 @@ public class AuthService : IAuthService
 
         return await GetUserByIdAsync(userId);
     }
+
+    public async Task<AdminUserDto?> UpdateUserRoleAsync(
+    string userId,
+    string newRole,
+    string currentAdminId)
+    {
+        // 1. Validate the requested role.
+        var allowedRoles = new[] { "Customer", "Teller", "Admin" };
+
+        if (!allowedRoles.Contains(newRole))
+            throw new InvalidOperationException("Invalid role.");
+
+        // 2. Find the target user.
+        var user = await _userManager.FindByIdAsync(userId);
+
+        if (user is null)
+            return null;
+
+        // 3. Retrieve the user's current roles.
+        var currentRoles = await _userManager.GetRolesAsync(user);
+
+        // 4. Prevent an Admin from demoting themselves.
+        if (user.Id == currentAdminId &&
+            currentRoles.Contains("Admin") &&
+            newRole != "Admin")
+        {
+            throw new InvalidOperationException(
+                "You cannot remove your own Admin role.");
+        }
+
+        // 5. Prevent removing the last Admin.
+        if (currentRoles.Contains("Admin") && newRole != "Admin")
+        {
+            var admins = await _userManager.GetUsersInRoleAsync("Admin");
+
+            if (admins.Count <= 1)
+            {
+                throw new InvalidOperationException(
+                    "Cannot remove the last remaining Admin.");
+            }
+        }
+
+        // 6. Remove existing roles.
+        if (currentRoles.Any())
+        {
+            var removeResult = await _userManager.RemoveFromRolesAsync(
+                user,
+                currentRoles);
+
+            if (!removeResult.Succeeded)
+            {
+                throw new InvalidOperationException(
+                    string.Join("; ", removeResult.Errors.Select(e => e.Description)));
+            }
+        }
+
+        // 7. Assign the new role.
+        var addResult = await _userManager.AddToRoleAsync(user, newRole);
+
+        if (!addResult.Succeeded)
+        {
+            // Restore the previous roles if assigning the new role fails.
+            if (currentRoles.Any())
+            {
+                await _userManager.AddToRolesAsync(user, currentRoles);
+            }
+
+            throw new InvalidOperationException(
+                string.Join("; ", addResult.Errors.Select(e => e.Description)));
+        }
+
+        // 8. Return the updated user.
+        return await GetUserByIdAsync(userId);
+    }
 }

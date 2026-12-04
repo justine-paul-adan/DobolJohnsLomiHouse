@@ -26,4 +26,8 @@ public interface IAuthService
     string userId,
     bool isActive,
     string currentAdminId);
+    Task<AdminUserDto?> UpdateUserRoleAsync(
+    string userId,
+    string newRole,
+    string currentAdminId);
 }
