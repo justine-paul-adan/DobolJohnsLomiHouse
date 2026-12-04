@@ -1,4 +1,5 @@
-﻿using Microsoft.AspNetCore.Mvc;
+﻿using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Mvc;
 using WebAPI.DTOs.MenuItems;
 using WebAPI.Services.Interfaces;
 
@@ -47,6 +48,7 @@ public class MenuItemsController : ControllerBase
         return Ok(menuItem);
     }
 
+    [Authorize(Roles = "Admin")]
     [HttpPost]
     public async Task<ActionResult<MenuItemDto>> Create(
         CreateMenuItemDto dto)
@@ -67,6 +69,7 @@ public class MenuItemsController : ControllerBase
             menuItem);
     }
 
+    [Authorize(Roles = "Admin")]
     [HttpPut("{id:int}")]
     public async Task<IActionResult> Update(
         int id,
@@ -85,6 +88,7 @@ public class MenuItemsController : ControllerBase
         return NoContent();
     }
 
+    [Authorize(Roles = "Admin")]
     [HttpDelete("{id:int}")]
     public async Task<IActionResult> Delete(int id)
     {
