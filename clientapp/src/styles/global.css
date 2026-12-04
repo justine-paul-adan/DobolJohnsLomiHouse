@@ -896,6 +896,33 @@
   min-width: auto;
 }
 
+/* POS Customer Information */
+.pos-customer-form {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin: 20px 0;
+  padding-bottom: 20px;
+  border-bottom: 1px solid var(--color-border);
+}
+
+.pos-customer-form h3 {
+  margin: 0 0 8px;
+  color: var(--color-primary);
+  font-size: 16px;
+}
+
+.pos-customer-form label {
+  margin-top: 6px;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.pos-customer-form textarea {
+  min-height: 75px;
+  resize: vertical;
+}
+
 @media (max-width: 1000px) {
   .pos-layout {
     grid-template-columns: minmax(0, 1fr) 320px;
