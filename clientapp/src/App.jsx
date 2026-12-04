@@ -21,6 +21,7 @@ import TellerPaymentsPage from "./pages/teller/TellerPaymentsPage";
 import AdminDashboardPage from "./pages/admin/AdminDashboardPage";
 import AdminMenuPage from "./pages/admin/AdminMenuPage";
 import AdminCategoriesPage from "./pages/admin/AdminCategoriesPage";
+import AdminUsersPage from "./pages/admin/AdminUsersPage";
 
 function App() {
   return (
@@ -61,10 +62,7 @@ function App() {
             <Route index element={<AdminDashboardPage />} />
             <Route path="menu" element={<AdminMenuPage />} />
            <Route path="categories" element={<AdminCategoriesPage />} />
-            <Route
-              path="users"
-              element={<h1>User Management - Coming Soon</h1>}
-            />
+           <Route path="users" element={<AdminUsersPage />} />
             <Route
               path="orders"
               element={<h1>Order Monitoring - Coming Soon</h1>}
