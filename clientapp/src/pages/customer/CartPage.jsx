@@ -39,7 +39,7 @@ function CartPage() {
             <h2>Your cart is empty</h2>
             <p>You haven't added any menu items yet.</p>
 
-            <Link to="/#menu" className="customer-cart-continue">
+            <Link to="/#order-menu" className="customer-cart-continue">
               Continue Ordering
             </Link>
           </div>

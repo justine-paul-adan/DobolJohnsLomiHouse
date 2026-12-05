@@ -1,8 +1,9 @@
-
 /* Customer Header */
 .customer-header {
-  position: relative;
-  z-index: 100;
+  top: 0;
+
+  position: sticky;
+  z-index: 1000;
   width: 100%;
   color: var(--color-white);
   background:
@@ -203,6 +204,8 @@
     padding: 13px;
   }
 }
+
+
 
 @media (max-width: 480px) {
   .customer-brand-name {

@@ -1,5 +1,6 @@
 
-import { Routes, Route } from 'react-router-dom';
+import { useEffect } from 'react';
+import { Routes, Route, useLocation } from 'react-router-dom';
 
 import CustomerHeader from './components/customer/CustomerHeader.jsx';
 import CustomerHero from './components/customer/CustomerHero.jsx';
@@ -14,6 +15,25 @@ import OrderSuccessPage from './pages/customer/OrderSuccessPage.jsx';
 import LoginPage from './pages/customer/LoginPage.jsx';
 import RegisterPage from './pages/customer/RegisterPage.jsx';
 
+function ScrollToTop() {
+  const location = useLocation();
+
+  useEffect(() => {
+    // Let CustomerMenu handle navigation to the Order Menu section.
+    if (location.hash === '#order-menu') {
+      return;
+    }
+
+    window.scrollTo({
+      top: 0,
+      left: 0,
+      behavior: 'instant',
+    });
+  }, [location.pathname, location.hash]);
+
+  return null;
+}
+
 function HomePage() {
   return (
     <>
@@ -27,6 +47,8 @@ function HomePage() {
 function App() {
   return (
     <div className="app">
+      <ScrollToTop />
+
       <CustomerHeader />
 
       <main>

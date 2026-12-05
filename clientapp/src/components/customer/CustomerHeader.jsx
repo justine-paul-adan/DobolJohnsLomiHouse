@@ -1,5 +1,5 @@
-import { useState } from "react";
-import { Link, useNavigate } from "react-router-dom";
+import { useEffect, useState } from "react";
+import { Link, NavLink, useLocation, useNavigate } from "react-router-dom";
 import {
   Home,
   UtensilsCrossed,
@@ -17,11 +17,13 @@ import restaurantLogo from "../../assets/logo.webp";
 
 function CustomerHeader() {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
+  const [activeSection, setActiveSection] = useState("home");
 
   const { totalItems } = useCart();
   const { user, isAuthenticated, loading, logout } = useAuth();
 
   const navigate = useNavigate();
+  const location = useLocation();
 
   const closeMenu = () => setIsMenuOpen(false);
 
@@ -30,6 +32,54 @@ function CustomerHeader() {
     closeMenu();
     navigate("/");
   }
+
+  useEffect(() => {
+    if (location.pathname !== "/") {
+      setActiveSection("");
+      return;
+    }
+
+    function updateActiveSection() {
+      const menuSection = document.getElementById("order-menu");
+      const header = document.querySelector(".customer-header");
+
+      if (!menuSection) {
+        setActiveSection("home");
+        return;
+      }
+
+      const headerHeight = header?.offsetHeight || 0;
+      const menuPosition =
+        menuSection.getBoundingClientRect().top + window.scrollY;
+
+     if (window.scrollY + headerHeight >= menuPosition - 20) {
+  setActiveSection("menu");
+} else {
+  setActiveSection("home");
+
+  if (window.location.hash === "#order-menu") {
+    window.history.replaceState(
+      null,
+      "",
+      window.location.pathname + window.location.search
+    );
+  }
+}
+    }
+
+    updateActiveSection();
+
+    window.addEventListener("scroll", updateActiveSection, {
+      passive: true,
+    });
+
+    window.addEventListener("resize", updateActiveSection);
+
+    return () => {
+      window.removeEventListener("scroll", updateActiveSection);
+      window.removeEventListener("resize", updateActiveSection);
+    };
+  }, [location.pathname, location.hash]);
 
   return (
     <header className="customer-header">
@@ -58,17 +108,35 @@ function CustomerHeader() {
         </button>
 
         <nav className={`customer-navigation ${isMenuOpen ? "is-open" : ""}`}>
-          <Link to="/" className="active" onClick={closeMenu}>
+          <Link
+            to="/"
+            className={activeSection === "home" ? "active" : ""}
+            onClick={closeMenu}
+          >
             <Home size={17} />
             <span>Home</span>
           </Link>
 
-          <Link to="/#menu" onClick={closeMenu}>
+          <Link
+            to="/#order-menu"
+            className={activeSection === "menu" ? "active" : ""}
+            onClick={closeMenu}
+          >
             <UtensilsCrossed size={17} />
             <span>Menu</span>
           </Link>
 
-          <Link to="/cart" className="customer-cart-link" onClick={closeMenu}>
+          <NavLink
+            to="/cart"
+            className={({ isActive }) =>
+              isActive ||
+              location.pathname === "/checkout" ||
+              location.pathname === "/order-success"
+                ? "active customer-cart-link"
+                : "customer-cart-link"
+            }
+            onClick={closeMenu}
+          >
             <span className="customer-cart-icon">
               <ShoppingCart size={19} />
               {totalItems > 0 && (
@@ -78,7 +146,7 @@ function CustomerHeader() {
               )}
             </span>
             <span>Cart</span>
-          </Link>
+          </NavLink>
 
           {!loading && (
             <>

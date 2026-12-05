@@ -100,8 +100,23 @@ function CustomerMenu() {
     addToCart(item);
   }
 
+  useEffect(() => {
+  if (location.pathname === "/" && location.hash === "#order-menu") {
+    requestAnimationFrame(() => {
+      document.getElementById("order-menu")?.scrollIntoView({
+        behavior: "smooth",
+        block: "start",
+      });
+    });
+  }
+}, [location.pathname, location.hash]);
+
   return (
-    <section className="customer-menu" id="menu">
+    <section
+      className="customer-menu"
+      id="order-menu"
+      style={{ scrollMarginTop: "110px" }}
+    >
       <div className="container">
         <div className="customer-menu-header">
           <div className="customer-menu-heading">

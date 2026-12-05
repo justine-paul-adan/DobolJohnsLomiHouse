@@ -52,12 +52,7 @@ function CustomerFooter() {
 
             <p>
               <Phone size={17} />
-              <span>Contact details to be added</span>
-            </p>
-
-            <p>
-              <FaFacebookF size={17} />
-              <span>Facebook page to be added</span>
+              <span>0949 826 1098</span>
             </p>
           </div>
 
