@@ -62,7 +62,7 @@ function CustomerFooter() {
 
             <p>
               <MapPin size={19} />
-              <span>Restaurant address to be added</span>
+              <span>Dominador West Alitagtag, Batangas</span>
             </p>
           </div>
 
@@ -72,7 +72,7 @@ function CustomerFooter() {
 
             <p>
               <Clock size={19} />
-              <span>Business hours to be added</span>
+              <span>9:00 AM - 9:00 PM <br></br>Every Day Except Tuesday</span>
             </p>
           </div>
 
@@ -81,7 +81,7 @@ function CustomerFooter() {
             <h4>Follow Us</h4>
 
             <div className="customer-footer-socials">
-              <a href="#facebook" aria-label="Facebook">
+              <a href="https://www.facebook.com/people/Dobol-Johns-Lomi-House/61581489420607/" aria-label="Facebook">
                 <FaFacebookF />
               </a>
 
