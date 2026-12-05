@@ -11,4 +11,5 @@
 @import './customer/customer-benefits.css';
 @import './customer/customer-cart.css';
 @import './customer/customer-checkout.css';
+@import './customer/customer-order-success.css';
 @import './customer/customer-footer.css';

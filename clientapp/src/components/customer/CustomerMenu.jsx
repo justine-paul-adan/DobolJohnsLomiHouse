@@ -1,4 +1,6 @@
+
 import { useEffect, useMemo, useState } from "react";
+import { useLocation, useNavigate } from "react-router-dom";
 import {
   AlertCircle,
   ChefHat,
@@ -12,6 +14,7 @@ import {
 import { getAvailableMenuItems } from "../../services/menuService.js";
 import { getCategories } from "../../services/categoryService.js";
 import { useCart } from "../../context/CartContext.jsx";
+import { useAuth } from "../../context/AuthContext.jsx";
 
 function CustomerMenu() {
   const [menuItems, setMenuItems] = useState([]);
@@ -22,6 +25,10 @@ function CustomerMenu() {
   const [error, setError] = useState("");
 
   const { addToCart } = useCart();
+  const { isAuthenticated } = useAuth();
+
+  const navigate = useNavigate();
+  const location = useLocation();
 
   async function loadMenuData() {
     try {
@@ -78,10 +85,24 @@ function CustomerMenu() {
     return <Star size={19} fill="currentColor" />;
   }
 
+  function handleAddToCart(item) {
+    if (!isAuthenticated) {
+      navigate("/login", {
+        state: {
+          from: location,
+          pendingCartItem: item,
+        },
+      });
+
+      return;
+    }
+
+    addToCart(item);
+  }
+
   return (
     <section className="customer-menu" id="menu">
       <div className="container">
-        {/* Menu Heading and Category Filters */}
         <div className="customer-menu-header">
           <div className="customer-menu-heading">
             <ChefHat className="customer-menu-heading-icon" size={45} />
@@ -124,7 +145,6 @@ function CustomerMenu() {
           )}
         </div>
 
-        {/* Loading State */}
         {isLoading && (
           <div className="customer-menu-status">
             <div className="customer-menu-loader" />
@@ -132,7 +152,6 @@ function CustomerMenu() {
           </div>
         )}
 
-        {/* Error State */}
         {!isLoading && error && (
           <div className="customer-menu-status customer-menu-error">
             <AlertCircle size={32} />
@@ -146,7 +165,6 @@ function CustomerMenu() {
           </div>
         )}
 
-        {/* Empty State */}
         {!isLoading && !error && filteredMenuItems.length === 0 && (
           <div className="customer-menu-status">
             <Utensils size={34} />
@@ -155,7 +173,6 @@ function CustomerMenu() {
           </div>
         )}
 
-        {/* Menu Cards */}
         {!isLoading && !error && filteredMenuItems.length > 0 && (
           <div className="customer-menu-grid">
             {filteredMenuItems.map((item) => (
@@ -198,7 +215,7 @@ function CustomerMenu() {
                   <button
                     type="button"
                     className="customer-menu-add-button"
-                    onClick={() => addToCart(item)}
+                    onClick={() => handleAddToCart(item)}
                   >
                     <ShoppingCart size={18} />
                     <span>Add to Cart</span>

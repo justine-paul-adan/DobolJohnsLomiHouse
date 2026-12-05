@@ -1,3 +1,4 @@
+
 import {
   createContext,
   useContext,
@@ -25,7 +26,10 @@ export function AuthProvider({ children }) {
         new Date(storedUser.expiration).getTime() <= Date.now();
 
       if (!isExpired) {
-        setUser(storedUser);
+        setUser({
+          ...storedUser,
+          phoneNumber: storedUser.phoneNumber || '',
+        });
       } else {
         logoutService();
       }
@@ -44,6 +48,7 @@ export function AuthProvider({ children }) {
       firstName: response.firstName,
       lastName: response.lastName,
       email: response.email,
+      phoneNumber: response.phoneNumber || '',
       role: response.role,
       expiration: response.expiration,
     };

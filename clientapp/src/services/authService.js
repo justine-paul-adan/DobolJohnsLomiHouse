@@ -1,9 +1,11 @@
+
 import { apiPost } from './api';
 
 export async function login(credentials) {
   const response = await apiPost('/api/Auth/login', credentials);
 
   localStorage.setItem('token', response.token);
+
   localStorage.setItem(
     'user',
     JSON.stringify({
@@ -11,6 +13,7 @@ export async function login(credentials) {
       firstName: response.firstName,
       lastName: response.lastName,
       email: response.email,
+      phoneNumber: response.phoneNumber,
       role: response.role,
       expiration: response.expiration,
     })

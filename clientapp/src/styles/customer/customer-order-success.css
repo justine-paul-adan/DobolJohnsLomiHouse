@@ -1,0 +1,272 @@
+
+/* =========================================
+   CUSTOMER ORDER SUCCESS PAGE
+========================================= */
+
+.customer-order-success {
+  min-height: 65vh;
+  padding: 55px 0 75px;
+  background-color: #fff8ed;
+  background-image:
+    radial-gradient(circle at 10% 15%, rgba(241, 90, 0, 0.045) 0 2px, transparent 3px),
+    radial-gradient(circle at 90% 80%, rgba(217, 0, 0, 0.04) 0 2px, transparent 3px);
+  background-size: 35px 35px;
+}
+
+.customer-order-success .container {
+  width: 100%;
+  max-width: 1450px;
+}
+
+/* =========================================
+   SUCCESS BANNER
+========================================= */
+
+.customer-order-success-banner {
+  display: grid;
+  grid-template-columns: minmax(0, 1.5fr) minmax(260px, 1fr) minmax(160px, 0.65fr);
+  align-items: center;
+  gap: 25px;
+  width: 100%;
+    min-height: 340px;
+  padding: 40px 35px;
+  box-sizing: border-box;
+  overflow: hidden;
+  border: 1px solid #f2e5d2;
+  border-radius: 18px;
+  background: #fffaf0;
+  box-shadow: 0 8px 25px rgba(80, 45, 15, 0.07);
+}
+
+/* =========================================
+   SUCCESS MESSAGE
+========================================= */
+
+.customer-order-success-message-section {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  min-width: 0;
+}
+
+.customer-order-success-icon {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  width: 82px;
+  height: 82px;
+  border-radius: 50%;
+  background: #65b82e;
+  color: #fff;
+}
+
+.customer-order-success-message-content {
+  min-width: 0;
+}
+
+.customer-order-success-message-content h1 {
+  margin: 0 0 7px;
+  color: #c90000;
+  font-size: clamp(20px, 2.2vw, 27px);
+  font-style: italic;
+  font-weight: 900;
+  line-height: 1.2;
+}
+
+.customer-order-success-message-content p {
+  margin: 0;
+  color: #292929;
+  font-size: 13px;
+  line-height: 1.6;
+}
+
+/* =========================================
+   BACK TO HOME
+========================================= */
+
+.customer-order-success-home {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 36px;
+  padding: 0 20px;
+  margin-top: 13px;
+  border-radius: 25px;
+  background: #d90000;
+  color: #fff;
+  font-size: 12px;
+  font-weight: 800;
+  text-decoration: none;
+  transition: background 0.2s ease, transform 0.2s ease;
+}
+
+.customer-order-success-home:hover {
+  background: #a90000;
+  color: #fff;
+  transform: translateY(-2px);
+}
+
+/* =========================================
+   ORDER DETAILS
+========================================= */
+
+.customer-order-success-details {
+  min-width: 0;
+  padding: 15px 25px;
+  border-right: 1px solid #d9c9b9;
+  border-left: 1px solid #d9c9b9;
+}
+
+.customer-order-success-details-heading {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 17px;
+  color: #252525;
+  font-size: 13px;
+}
+
+.customer-order-success-details-heading svg {
+  flex-shrink: 0;
+  color: #c90000;
+}
+
+.customer-order-success-detail-row {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 5px;
+  margin-top: 9px;
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+.customer-order-success-detail-row span {
+  color: #555;
+}
+
+.customer-order-success-detail-row strong {
+  color: #292929;
+  overflow-wrap: anywhere;
+}
+
+.customer-order-success-detail-row .customer-order-success-order-number {
+  color: #d90000;
+  font-weight: 800;
+}
+
+/* =========================================
+   TOTAL AMOUNT
+========================================= */
+
+.customer-order-success-total {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 9px;
+  min-width: 0;
+  padding: 15px;
+}
+
+.customer-order-success-total span {
+  color: #292929;
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.customer-order-success-total strong {
+  color: #d90000;
+  font-size: clamp(23px, 2.5vw, 30px);
+  font-weight: 900;
+  white-space: nowrap;
+}
+
+/* =========================================
+   TABLET
+========================================= */
+
+@media (max-width: 900px) {
+  .customer-order-success-banner {
+    grid-template-columns: minmax(0, 1fr) minmax(220px, 0.8fr);
+    gap: 20px;
+    padding: 25px;
+  }
+
+  .customer-order-success-message-section {
+    grid-column: 1 / -1;
+  }
+
+  .customer-order-success-details {
+    padding: 15px 0;
+    border-left: none;
+  }
+
+  .customer-order-success-total {
+    padding-left: 25px;
+    border-left: 1px solid #d9c9b9;
+  }
+}
+
+/* =========================================
+   MOBILE
+========================================= */
+
+@media (max-width: 600px) {
+  .customer-order-success {
+    padding: 30px 0 50px;
+  }
+
+  .customer-order-success-banner {
+    grid-template-columns: 1fr;
+    gap: 15px;
+    padding: 22px 18px;
+  }
+
+  .customer-order-success-message-section {
+    grid-column: auto;
+    align-items: flex-start;
+    gap: 13px;
+  }
+
+  .customer-order-success-icon {
+    width: 58px;
+    height: 58px;
+  }
+
+  .customer-order-success-icon svg {
+    width: 42px;
+    height: 42px;
+  }
+
+  .customer-order-success-message-content h1 {
+    font-size: 21px;
+  }
+
+  .customer-order-success-message-content p {
+    font-size: 12px;
+  }
+
+  .customer-order-success-details {
+    padding: 16px 0;
+    border-top: 1px solid #e8d9c9;
+    border-right: none;
+    border-bottom: 1px solid #e8d9c9;
+  }
+
+  .customer-order-success-total {
+    padding: 5px 0;
+    border-left: none;
+  }
+}
+
+@media (max-width: 380px) {
+  .customer-order-success-message-section {
+    flex-direction: column;
+  }
+
+  .customer-order-success-message-content h1 {
+    font-size: 20px;
+  }
+}
