@@ -8,6 +8,7 @@ import CustomerBenefits from './components/customer/CustomerBenefits.jsx';
 import CustomerFooter from './components/customer/CustomerFooter.jsx';
 
 import CartPage from './pages/customer/CartPage.jsx';
+import CheckoutPage from './pages/customer/CheckoutPage.jsx';
 
 function HomePage() {
   return (
@@ -28,6 +29,7 @@ function App() {
         <Routes>
           <Route path="/" element={<HomePage />} />
           <Route path="/cart" element={<CartPage />} />
+          <Route path="/checkout" element={<CheckoutPage />} />
         </Routes>
       </main>
 

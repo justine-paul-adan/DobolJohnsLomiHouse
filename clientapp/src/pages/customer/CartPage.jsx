@@ -143,19 +143,14 @@ function CartPage() {
                 <strong>{formatPrice(subtotal)}</strong>
               </div>
 
-              <div className="customer-cart-summary-row">
-                <span>Delivery Fee</span>
-                <strong>{formatPrice(0)}</strong>
-              </div>
-
               <div className="customer-cart-summary-total">
                 <span>Total Amount</span>
                 <strong>{formatPrice(subtotal)}</strong>
               </div>
 
-              <button type="button" className="customer-cart-checkout" disabled>
+              <Link to="/checkout" className="customer-cart-checkout">
                 Proceed to Checkout →
-              </button>
+              </Link>
 
               <p className="customer-cart-checkout-note">
                 Checkout will be available in a later step.
