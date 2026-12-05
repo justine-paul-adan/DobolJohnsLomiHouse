@@ -1,0 +1,216 @@
+
+/* Customer Header */
+.customer-header {
+  position: relative;
+  z-index: 100;
+  width: 100%;
+  color: var(--color-white);
+  background:
+    linear-gradient(
+      rgba(15, 12, 10, 0.82),
+      rgba(15, 12, 10, 0.88)
+    ),
+    url('../../assets/header-background.webp') center / cover no-repeat;
+  box-shadow: 0 4px 18px rgba(0, 0, 0, 0.2);
+}
+
+.customer-header-inner {
+  width: min(100% - 48px, 1400px);
+  min-height: 105px;
+  margin: 0 auto;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 32px;
+}
+
+/* Restaurant Brand */
+.customer-brand {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  flex-shrink: 0;
+}
+
+.customer-brand-logo {
+  width: 68px;
+  height: 68px;
+  object-fit: contain;
+}
+
+.customer-brand-text {
+  display: flex;
+  flex-direction: column;
+  line-height: 1.1;
+}
+
+.customer-brand-name {
+  color: var(--color-highlight);
+  font-size: 21px;
+  font-weight: 900;
+  letter-spacing: 1px;
+}
+
+.customer-brand-subtitle {
+  margin-top: 6px;
+  color: var(--color-white);
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: 4px;
+}
+
+/* Desktop Navigation */
+.customer-navigation {
+  display: flex;
+  align-items: center;
+  gap: 28px;
+}
+
+.customer-navigation > a {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--color-white);
+  font-size: 14px;
+  font-weight: 700;
+  transition: color 0.2s ease;
+}
+
+.customer-navigation > a:hover,
+.customer-navigation > a.active {
+  color: var(--color-highlight);
+}
+
+.customer-navigation > a.active {
+  position: relative;
+}
+
+.customer-navigation > a.active::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -12px;
+  height: 2px;
+  background: var(--color-highlight);
+}
+
+/* Cart */
+.customer-cart-icon {
+  position: relative;
+  display: inline-flex;
+}
+
+.customer-cart-count {
+  position: absolute;
+  top: -9px;
+  right: -10px;
+  min-width: 17px;
+  height: 17px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0 4px;
+  color: var(--color-white);
+  background: var(--color-primary);
+  border-radius: var(--radius-full);
+  font-size: 10px;
+  font-weight: 800;
+}
+
+/* Register Button */
+.customer-navigation > .customer-register-link {
+  padding: 12px 19px;
+  color: var(--color-white);
+  background: var(--color-primary);
+  border-radius: var(--radius-sm);
+  transition: background 0.2s ease;
+}
+
+.customer-navigation > .customer-register-link:hover {
+  color: var(--color-white);
+  background: var(--color-primary-hover);
+}
+
+/* Mobile Menu Toggle */
+.customer-menu-toggle {
+  display: none;
+  color: var(--color-white);
+  background: transparent;
+}
+
+/* Header Accent */
+.customer-header-accent {
+  height: 4px;
+  background: linear-gradient(
+    90deg,
+    var(--color-primary),
+    var(--color-secondary),
+    var(--color-highlight)
+  );
+}
+
+/* Responsive Navigation */
+@media (max-width: 850px) {
+  .customer-header-inner {
+    min-height: 85px;
+    width: min(100% - 32px, 1400px);
+  }
+
+  .customer-brand-logo {
+    width: 55px;
+    height: 55px;
+  }
+
+  .customer-menu-toggle {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 8px;
+  }
+
+  .customer-navigation {
+    position: absolute;
+    top: 100%;
+    left: 0;
+    right: 0;
+    display: none;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 0;
+    padding: 12px 24px 20px;
+    background:
+      linear-gradient(rgba(15, 12, 10, 0.95), rgba(15, 12, 10, 0.98)),
+      url('../../assets/header-background.webp') center / cover no-repeat;
+  }
+
+  .customer-navigation.is-open {
+    display: flex;
+  }
+
+  .customer-navigation > a {
+    padding: 15px 0;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+  }
+
+  .customer-navigation > a.active::after {
+    display: none;
+  }
+
+  .customer-navigation > .customer-register-link {
+    justify-content: center;
+    margin-top: 15px;
+    padding: 13px;
+  }
+}
+
+@media (max-width: 480px) {
+  .customer-brand-name {
+    font-size: 17px;
+  }
+
+  .customer-brand-subtitle {
+    font-size: 10px;
+    letter-spacing: 3px;
+  }
+}

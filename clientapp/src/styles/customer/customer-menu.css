@@ -1,0 +1,401 @@
+
+/* ========================================
+   CUSTOMER MENU SECTION
+   Dobol John's Lomi House
+======================================== */
+
+.customer-menu {
+  position: relative;
+  overflow: hidden;
+  padding: 25px 0 35px;
+  background-color: #fff7e9;
+  background-image:
+    radial-gradient(ellipse at 0% 20%, rgba(217, 0, 0, 0.045), transparent 25%),
+    radial-gradient(ellipse at 100% 70%, rgba(241, 90, 0, 0.045), transparent 25%);
+}
+
+.customer-menu .container {
+  width: min(100% - 48px, 1305px);
+  margin: 0 auto;
+}
+
+/* ========================================
+   MENU HEADING AND CATEGORY FILTERS
+======================================== */
+
+.customer-menu-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 25px;
+  margin-bottom: 17px;
+}
+
+.customer-menu-heading {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-shrink: 0;
+}
+
+.customer-menu-heading-icon {
+  flex-shrink: 0;
+  color: var(--color-primary);
+  stroke-width: 2;
+}
+
+.customer-menu-heading h2 {
+  color: var(--color-primary);
+  font-size: 32px;
+  font-weight: 900;
+  line-height: 1.1;
+}
+
+.customer-menu-heading p {
+  margin-top: 5px;
+  color: #39302b;
+  font-size: 13px;
+}
+
+/* ========================================
+   CATEGORY FILTERS
+======================================== */
+
+.customer-menu-categories {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.customer-menu-categories button {
+  min-height: 40px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  padding: 9px 19px;
+  color: #29221e;
+  background: #f8f0e5;
+  border: 1px solid #e9dfd2;
+  border-radius: 25px;
+  font-size: 13px;
+  font-weight: 800;
+  white-space: nowrap;
+  transition: all 0.2s ease;
+}
+
+.customer-menu-categories button:hover {
+  color: var(--color-primary);
+  border-color: var(--color-primary);
+}
+
+.customer-menu-categories button.active {
+  color: var(--color-white);
+  background: var(--color-primary);
+  border-color: var(--color-primary);
+  box-shadow: 0 3px 8px rgba(217, 0, 0, 0.18);
+}
+
+/* ========================================
+   MENU GRID
+======================================== */
+
+.customer-menu-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 20px;
+}
+
+.customer-menu-card {
+  min-width: 0;
+  overflow: hidden;
+  background: #ffffff;
+  border: 1px solid rgba(100, 65, 35, 0.12);
+  border-radius: 16px;
+  box-shadow: 0 3px 8px rgba(60, 35, 15, 0.09);
+  transition: transform 0.25s ease, box-shadow 0.25s ease;
+}
+
+.customer-menu-card:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 7px 18px rgba(60, 35, 15, 0.15);
+}
+
+/* ========================================
+   MENU FOOD IMAGE
+======================================== */
+
+.customer-menu-card-image {
+  position: relative;
+  width: 100%;
+  height: 105px;
+  overflow: hidden;
+  background: #eee2d3;
+}
+
+.customer-menu-card-image img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center;
+  transition: transform 0.35s ease;
+}
+
+.customer-menu-card:hover .customer-menu-card-image img {
+  transform: scale(1.06);
+}
+
+.customer-menu-image-placeholder {
+  width: 100%;
+  height: 100%;
+  align-items: center;
+  justify-content: center;
+  color: var(--color-primary);
+  background: #fff0e8;
+}
+
+/* ========================================
+   MENU CARD CONTENT
+======================================== */
+
+.customer-menu-card-content {
+  display: flex;
+  flex-direction: column;
+  padding: 10px 12px 12px;
+}
+
+.customer-menu-card-content h3 {
+  overflow: hidden;
+  margin-bottom: 3px;
+  color: #30241f;
+  font-size: 18px;
+  font-weight: 900;
+  line-height: 1.25;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.customer-menu-card-content p {
+  min-height: 19px;
+  overflow: hidden;
+  margin-bottom: 5px;
+  color: #514943;
+  font-size: 12px;
+  line-height: 1.45;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.customer-menu-card-price {
+  display: block;
+  margin-bottom: 8px;
+  color: var(--color-primary);
+  font-size: 19px;
+  font-weight: 900;
+}
+
+/* ========================================
+   ADD TO CART BUTTON
+   Visual only for now
+======================================== */
+
+.customer-menu-add-button {
+  width: 100%;
+  min-height: 36px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  color: #ffffff;
+  background: var(--color-primary);
+  border-radius: 25px;
+  font-size: 13px;
+  font-weight: 800;
+  transition: background 0.2s ease;
+}
+
+.customer-menu-add-button:hover {
+  background: var(--color-primary-hover);
+}
+
+/* ========================================
+   LOADING AND EMPTY STATES
+======================================== */
+
+.customer-menu-status {
+  min-height: 200px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  padding: 30px 20px;
+  color: var(--color-muted);
+  text-align: center;
+}
+
+.customer-menu-status h3 {
+  color: var(--color-black);
+  font-size: 20px;
+}
+
+.customer-menu-status p {
+  max-width: 450px;
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+.customer-menu-loader {
+  width: 38px;
+  height: 38px;
+  border: 4px solid #f0dada;
+  border-top-color: var(--color-primary);
+  border-radius: 50%;
+  animation: customer-menu-spin 0.8s linear infinite;
+}
+
+@keyframes customer-menu-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.customer-menu-error > svg {
+  color: var(--color-danger);
+}
+
+.customer-menu-error button {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 8px;
+  padding: 11px 20px;
+  color: var(--color-white);
+  background: var(--color-primary);
+  border-radius: var(--radius-full);
+  font-weight: 700;
+}
+
+.customer-menu-error button:hover {
+  background: var(--color-primary-hover);
+}
+
+/* ========================================
+   LARGE TABLETS
+======================================== */
+
+@media (max-width: 1050px) {
+  .customer-menu-header {
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 17px;
+  }
+
+  .customer-menu-categories {
+    justify-content: flex-start;
+  }
+
+  .customer-menu-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+/* ========================================
+   TABLETS
+======================================== */
+
+@media (max-width: 760px) {
+  .customer-menu-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 16px;
+  }
+
+  .customer-menu-card-image {
+    height: 125px;
+  }
+}
+
+/* ========================================
+   MOBILE
+======================================== */
+
+@media (max-width: 520px) {
+  .customer-menu {
+    padding: 30px 0 40px;
+  }
+
+  .customer-menu .container {
+    width: min(100% - 28px, 1305px);
+  }
+
+  .customer-menu-heading h2 {
+    font-size: 27px;
+  }
+
+  .customer-menu-heading p {
+    font-size: 11px;
+  }
+
+  .customer-menu-heading-icon {
+    width: 38px;
+    height: 38px;
+  }
+
+  .customer-menu-categories {
+    width: 100%;
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    justify-content: flex-start;
+    padding-bottom: 9px;
+    scrollbar-width: thin;
+  }
+
+  .customer-menu-categories button {
+    flex-shrink: 0;
+    padding: 9px 15px;
+  }
+
+  .customer-menu-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+  }
+
+  .customer-menu-card-image {
+    height: 105px;
+  }
+
+  .customer-menu-card-content {
+    padding: 9px;
+  }
+
+  .customer-menu-card-content h3 {
+    font-size: 15px;
+  }
+
+  .customer-menu-card-content p {
+    font-size: 11px;
+  }
+
+  .customer-menu-card-price {
+    font-size: 16px;
+  }
+
+  .customer-menu-add-button {
+    min-height: 34px;
+    gap: 5px;
+    font-size: 11px;
+  }
+}
+
+@media (max-width: 360px) {
+  .customer-menu-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .customer-menu-card-image {
+    height: 160px;
+  }
+}

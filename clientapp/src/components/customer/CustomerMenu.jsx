@@ -1,0 +1,234 @@
+
+import { useEffect, useMemo, useState } from 'react';
+import {
+  AlertCircle,
+  ChefHat,
+  Utensils,
+  Soup,
+  Star,
+  ShoppingCart,
+  RefreshCw,
+} from 'lucide-react';
+
+import { getAvailableMenuItems } from '../../services/menuService.js';
+import { getCategories } from '../../services/categoryService.js';
+
+function CustomerMenu() {
+  const [menuItems, setMenuItems] = useState([]);
+  const [categories, setCategories] = useState([]);
+  const [selectedCategory, setSelectedCategory] = useState('all');
+
+  const [isLoading, setIsLoading] = useState(true);
+  const [error, setError] = useState('');
+
+  async function loadMenuData() {
+    try {
+      setIsLoading(true);
+      setError('');
+
+      const [menuResponse, categoryResponse] = await Promise.all([
+        getAvailableMenuItems(),
+        getCategories(),
+      ]);
+
+      setMenuItems(Array.isArray(menuResponse) ? menuResponse : []);
+      setCategories(
+        Array.isArray(categoryResponse)
+          ? categoryResponse.filter((category) => category.isActive)
+          : []
+      );
+    } catch (err) {
+      setError(err.message || 'Unable to load the menu. Please try again.');
+    } finally {
+      setIsLoading(false);
+    }
+  }
+
+  useEffect(() => {
+    loadMenuData();
+  }, []);
+
+  const filteredMenuItems = useMemo(() => {
+    if (selectedCategory === 'all') {
+      return menuItems;
+    }
+
+    return menuItems.filter(
+      (item) => item.categoryId === Number(selectedCategory)
+    );
+  }, [menuItems, selectedCategory]);
+
+  function formatPrice(price) {
+    return new Intl.NumberFormat('en-PH', {
+      style: 'currency',
+      currency: 'PHP',
+      minimumFractionDigits: 2,
+    }).format(price);
+  }
+
+  function getCategoryIcon(categoryName) {
+    const name = categoryName.toLowerCase();
+
+    if (name.includes('lomi') || name.includes('pancit')) {
+      return <Soup size={20} />;
+    }
+
+    return <Star size={19} fill="currentColor" />;
+  }
+
+  return (
+    <section className="customer-menu" id="menu">
+      <div className="container">
+
+        {/* Menu Heading and Category Filters */}
+        <div className="customer-menu-header">
+
+          <div className="customer-menu-heading">
+            <ChefHat className="customer-menu-heading-icon" size={45} />
+
+            <div>
+              <h2>Our Menu</h2>
+              <p>
+                Discover your favorite dishes from Dobol John's Lomi House.
+              </p>
+            </div>
+          </div>
+
+          {!isLoading && !error && (
+            <div className="customer-menu-categories">
+
+              <button
+                type="button"
+                className={
+                  selectedCategory === 'all' ? 'active' : ''
+                }
+                onClick={() => setSelectedCategory('all')}
+              >
+                <Utensils size={19} />
+                <span>All</span>
+              </button>
+
+              {categories.map((category) => (
+                <button
+                  type="button"
+                  key={category.categoryId}
+                  className={
+                    selectedCategory === String(category.categoryId)
+                      ? 'active'
+                      : ''
+                  }
+                  onClick={() =>
+                    setSelectedCategory(String(category.categoryId))
+                  }
+                >
+                  {getCategoryIcon(category.categoryName)}
+                  <span>{category.categoryName}</span>
+                </button>
+              ))}
+
+            </div>
+          )}
+
+        </div>
+
+        {/* Loading State */}
+        {isLoading && (
+          <div className="customer-menu-status">
+            <div className="customer-menu-loader" />
+            <p>Loading our menu...</p>
+          </div>
+        )}
+
+        {/* Error State */}
+        {!isLoading && error && (
+          <div className="customer-menu-status customer-menu-error">
+            <AlertCircle size={32} />
+            <h3>Unable to load the menu</h3>
+            <p>{error}</p>
+
+            <button type="button" onClick={loadMenuData}>
+              <RefreshCw size={17} />
+              Try Again
+            </button>
+          </div>
+        )}
+
+        {/* Empty State */}
+        {!isLoading && !error && filteredMenuItems.length === 0 && (
+          <div className="customer-menu-status">
+            <Utensils size={34} />
+            <h3>No menu items found</h3>
+            <p>
+              There are currently no available items in this category.
+            </p>
+          </div>
+        )}
+
+        {/* Menu Cards */}
+        {!isLoading && !error && filteredMenuItems.length > 0 && (
+          <div className="customer-menu-grid">
+
+            {filteredMenuItems.map((item) => (
+              <article
+                className="customer-menu-card"
+                key={item.menuItemId}
+              >
+
+                <div className="customer-menu-card-image">
+
+                  {item.imageUrl ? (
+                    <img
+                      src={item.imageUrl}
+                      alt={item.itemName}
+                      loading="lazy"
+                      onError={(event) => {
+                        event.currentTarget.style.display = 'none';
+                        event.currentTarget.nextElementSibling.style.display =
+                          'flex';
+                      }}
+                    />
+                  ) : null}
+
+                  <div
+                    className="customer-menu-image-placeholder"
+                    style={{
+                      display: item.imageUrl ? 'none' : 'flex',
+                    }}
+                  >
+                    <Utensils size={42} />
+                  </div>
+
+                </div>
+
+                <div className="customer-menu-card-content">
+
+                  <h3>{item.itemName}</h3>
+
+                  <p>
+                    {item.description ||
+                      'Prepared fresh and served with care.'}
+                  </p>
+
+                  <span className="customer-menu-card-price">
+                    {formatPrice(item.price)}
+                  </span>
+
+                  <div className="customer-menu-add-button">
+                    <ShoppingCart size={18} />
+                    <span>Add to Cart</span>
+                  </div>
+
+                </div>
+
+              </article>
+            ))}
+
+          </div>
+        )}
+
+      </div>
+    </section>
+  );
+}
+
+export default CustomerMenu;
