@@ -58,6 +58,21 @@ export function AuthProvider({ children }) {
     return loggedInUser;
   };
 
+  const updateUser = (updatedData) => {
+    setUser((currentUser) => {
+      if (!currentUser) return currentUser;
+
+      const updatedUser = {
+        ...currentUser,
+        ...updatedData,
+      };
+
+      localStorage.setItem('user', JSON.stringify(updatedUser));
+
+      return updatedUser;
+    });
+  };
+
   const logout = () => {
     logoutService();
     setUser(null);
@@ -71,6 +86,7 @@ export function AuthProvider({ children }) {
         isAuthenticated: Boolean(user),
         login,
         logout,
+        updateUser,
       }}
     >
       {children}

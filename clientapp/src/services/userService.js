@@ -1,35 +1,25 @@
-import { apiGet, apiPut, apiPatch } from "./api";
 
+import { apiGet, apiPut } from './api';
+
+// Retrieve the currently authenticated user's profile.
 export async function getMyProfile() {
-  return await apiGet("/api/Users/me");
+  return await apiGet('/api/Users/me');
 }
 
+// Update first name, last name, and mobile number.
 export async function updateMyProfile(profileData) {
-  return await apiPut("/api/Users/me", profileData);
+  return await apiPut('/api/Users/me', {
+    firstName: profileData.firstName,
+    lastName: profileData.lastName,
+    phoneNumber: profileData.phoneNumber,
+  });
 }
 
+// Change the currently authenticated user's password.
 export async function changeMyPassword(passwordData) {
-  return await apiPut("/api/Users/me/password", passwordData);
-}
-
-export async function getAllUsers() {
-  return await apiGet("/api/Users");
-}
-
-export async function getUserById(userId) {
-  return await apiGet(`/api/Users/${encodeURIComponent(userId)}`);
-}
-
-export async function updateUserStatus(userId, isActive) {
-  return await apiPatch(
-    `/api/Users/${encodeURIComponent(userId)}/status`,
-    { isActive }
-  );
-}
-
-export async function updateUserRole(userId, role) {
-  return await apiPatch(
-    `/api/Users/${encodeURIComponent(userId)}/role`,
-    { role }
-  );
+  return await apiPut('/api/Users/me/password', {
+    currentPassword: passwordData.currentPassword,
+    newPassword: passwordData.newPassword,
+    confirmNewPassword: passwordData.confirmNewPassword,
+  });
 }

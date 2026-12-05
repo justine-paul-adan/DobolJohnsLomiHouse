@@ -14,12 +14,13 @@ import CheckoutPage from './pages/customer/CheckoutPage.jsx';
 import OrderSuccessPage from './pages/customer/OrderSuccessPage.jsx';
 import LoginPage from './pages/customer/LoginPage.jsx';
 import RegisterPage from './pages/customer/RegisterPage.jsx';
+import MyAccountPage from './pages/customer/MyAccountPage.jsx';
 
 function ScrollToTop() {
   const location = useLocation();
 
+  // Let CustomerMenu handle navigation to the Order Menu section.
   useEffect(() => {
-    // Let CustomerMenu handle navigation to the Order Menu section.
     if (location.hash === '#order-menu') {
       return;
     }
@@ -65,6 +66,10 @@ function App() {
             <Route
               path="/order-success"
               element={<OrderSuccessPage />}
+            />
+            <Route
+              path="/my-account"
+              element={<MyAccountPage />}
             />
           </Route>
         </Routes>

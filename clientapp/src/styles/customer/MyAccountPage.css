@@ -1,0 +1,565 @@
+
+/* =========================================
+   MY ACCOUNT PAGE
+========================================= */
+
+.my-account-page {
+  min-height: 75vh;
+  padding: 55px 25px 80px;
+  background-color: #fffaf2;
+}
+
+.my-account-container {
+  width: 100%;
+  max-width: 1100px;
+  margin: 0 auto;
+}
+
+/* =========================================
+   PAGE HEADING
+========================================= */
+
+.my-account-heading {
+  margin-bottom: 35px;
+}
+
+.my-account-eyebrow {
+  display: inline-block;
+  margin-bottom: 10px;
+  color: #f15a00;
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: 2px;
+}
+
+.my-account-heading h1 {
+  margin: 0 0 10px;
+  color: #171717;
+  font-size: 36px;
+  font-weight: 800;
+}
+
+.my-account-heading p {
+  margin: 0;
+  color: #777;
+  font-size: 15px;
+  line-height: 1.6;
+}
+
+/* =========================================
+   ACCOUNT CONTENT
+========================================= */
+
+.my-account-content {
+  display: flex;
+  flex-direction: column;
+  gap: 25px;
+}
+
+.my-account-card {
+  width: 100%;
+  padding: 32px;
+  background-color: #fff;
+  border: 1px solid #f0e7dc;
+  border-radius: 14px;
+  box-shadow: 0 5px 20px rgba(0, 0, 0, 0.045);
+}
+
+/* =========================================
+   CARD HEADING
+========================================= */
+
+.my-account-card-heading {
+  display: flex;
+  align-items: center;
+  gap: 15px;
+  margin-bottom: 28px;
+  padding-bottom: 22px;
+  border-bottom: 1px solid #eee7df;
+}
+
+.my-account-card-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  width: 48px;
+  height: 48px;
+  color: #d90000;
+  background-color: #fff0e9;
+  border-radius: 12px;
+}
+
+.my-account-card-heading h2 {
+  margin: 0 0 5px;
+  color: #222;
+  font-size: 20px;
+  font-weight: 750;
+}
+
+.my-account-card-heading p {
+  margin: 0;
+  color: #888;
+  font-size: 13px;
+}
+
+/* =========================================
+   FORM GRID
+========================================= */
+
+.my-account-form-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 22px 25px;
+}
+
+.my-account-field {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.my-account-field.full-width {
+  grid-column: 1 / -1;
+}
+
+.my-account-field label {
+  margin-bottom: 9px;
+  color: #333;
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.my-account-field input {
+  width: 100%;
+  height: 48px;
+  padding: 0 14px;
+  color: #333;
+  background-color: #fff;
+  border: 1px solid #ded8d1;
+  border-radius: 7px;
+  outline: none;
+  font-family: inherit;
+  font-size: 14px;
+  transition: border-color 0.2s, box-shadow 0.2s;
+}
+
+.my-account-field input:focus {
+  border-color: #f15a00;
+  box-shadow: 0 0 0 3px rgba(241, 90, 0, 0.09);
+}
+
+.my-account-field input:disabled,
+.my-account-field input[readonly] {
+  color: #777;
+  background-color: #f5f3f0;
+  cursor: not-allowed;
+}
+
+.my-account-field small {
+  margin-top: 7px;
+  color: #999;
+  font-size: 12px;
+}
+
+/* =========================================
+   INPUT WITH ICON
+========================================= */
+
+.my-account-input-icon {
+  position: relative;
+}
+
+.my-account-input-icon > svg {
+  position: absolute;
+  top: 50%;
+  left: 14px;
+  color: #999;
+  transform: translateY(-50%);
+  pointer-events: none;
+}
+
+.my-account-input-icon input {
+  padding-left: 43px;
+}
+
+/* =========================================
+   PASSWORD INPUT
+========================================= */
+
+.my-account-password-fields {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.my-account-password-input {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+
+.my-account-password-input input {
+  padding-right: 48px;
+}
+
+.my-account-password-input button {
+  position: absolute;
+  top: 50%;
+  right: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 5px;
+  color: #888;
+  background: transparent;
+  border: none;
+  cursor: pointer;
+  transform: translateY(-50%);
+}
+
+.my-account-password-input button:hover {
+  color: #d90000;
+}
+
+/* =========================================
+   ACCOUNT SECURITY
+========================================= */
+
+.my-account-security-content {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+}
+
+.my-account-security-content h3 {
+  margin: 0 0 6px;
+  color: #333;
+  font-size: 16px;
+  font-weight: 700;
+}
+
+.my-account-security-content p {
+  margin: 0;
+  color: #888;
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+.my-account-password-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  gap: 9px;
+  min-height: 44px;
+  padding: 0 18px;
+  color: #d90000;
+  background: #fff;
+  border: 1px solid #d90000;
+  border-radius: 7px;
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+
+.my-account-password-button:hover {
+  color: #fff;
+  background: #d90000;
+}
+
+/* =========================================
+   MESSAGES
+========================================= */
+
+.my-account-message {
+  margin-top: 22px;
+  padding: 13px 15px;
+  border-radius: 7px;
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+.my-account-message.error {
+  color: #b00020;
+  background-color: #fff0f0;
+  border: 1px solid #ffd2d2;
+}
+
+.my-account-message.success {
+  color: #247a3c;
+  background-color: #effaf1;
+  border: 1px solid #ccebd2;
+}
+
+/* =========================================
+   SUBMIT BUTTON
+========================================= */
+
+.my-account-submit {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  min-height: 46px;
+  margin-top: 25px;
+  padding: 0 23px;
+  color: #fff;
+  background-color: #d90000;
+  border: none;
+  border-radius: 7px;
+  font-family: inherit;
+  font-size: 14px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background-color 0.2s, transform 0.2s;
+}
+
+.my-account-submit:hover:not(:disabled) {
+  background-color: #a90000;
+  transform: translateY(-1px);
+}
+
+.my-account-submit:disabled {
+  opacity: 0.65;
+  cursor: not-allowed;
+}
+
+/* =========================================
+   CHANGE PASSWORD MODAL
+========================================= */
+
+.my-account-modal-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 2000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  background: rgba(0, 0, 0, 0.58);
+  backdrop-filter: blur(3px);
+  animation: myAccountFadeIn 0.2s ease;
+}
+
+.my-account-modal {
+  width: 100%;
+  max-width: 520px;
+  max-height: calc(100vh - 40px);
+  padding: 30px;
+  overflow-y: auto;
+  background: #fff;
+  border-radius: 15px;
+  box-shadow: 0 20px 65px rgba(0, 0, 0, 0.25);
+  animation: myAccountModalIn 0.25s ease;
+}
+
+.my-account-modal-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 15px;
+  margin-bottom: 28px;
+  padding-bottom: 22px;
+  border-bottom: 1px solid #eee7df;
+}
+
+.my-account-modal-title {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.my-account-modal-title h2 {
+  margin: 0 0 6px;
+  color: #222;
+  font-size: 21px;
+  font-weight: 800;
+}
+
+.my-account-modal-title p {
+  margin: 0;
+  color: #888;
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+.my-account-modal-close {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  width: 36px;
+  height: 36px;
+  color: #777;
+  background: #f5f3f0;
+  border: none;
+  border-radius: 50%;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+
+.my-account-modal-close:hover:not(:disabled) {
+  color: #d90000;
+  background: #fff0e9;
+}
+
+.my-account-modal-close:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.my-account-modal .modal-fields {
+  gap: 20px;
+}
+
+.my-account-modal-actions {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 12px;
+  margin-top: 28px;
+}
+
+.my-account-modal-actions .my-account-submit {
+  margin-top: 0;
+}
+
+.my-account-cancel-button {
+  min-height: 46px;
+  padding: 0 20px;
+  color: #555;
+  background: #f5f3f0;
+  border: 1px solid #e5dfd7;
+  border-radius: 7px;
+  font-family: inherit;
+  font-size: 14px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+
+.my-account-cancel-button:hover:not(:disabled) {
+  background: #eae5de;
+}
+
+.my-account-cancel-button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+/* =========================================
+   MODAL ANIMATIONS
+========================================= */
+
+@keyframes myAccountFadeIn {
+  from {
+    opacity: 0;
+  }
+
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes myAccountModalIn {
+  from {
+    opacity: 0;
+    transform: translateY(15px) scale(0.98);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+/* =========================================
+   LOADING
+========================================= */
+
+.my-account-loading {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 400px;
+  color: #777;
+  font-size: 16px;
+}
+
+/* =========================================
+   RESPONSIVE DESIGN
+========================================= */
+
+@media (max-width: 700px) {
+  .my-account-page {
+    padding: 40px 18px 60px;
+  }
+
+  .my-account-heading h1 {
+    font-size: 30px;
+  }
+
+  .my-account-card {
+    padding: 24px 20px;
+  }
+
+  .my-account-form-grid {
+    grid-template-columns: 1fr;
+    gap: 19px;
+  }
+
+  .my-account-field.full-width {
+    grid-column: auto;
+  }
+
+  .my-account-modal {
+    padding: 24px 20px;
+  }
+}
+
+@media (max-width: 480px) {
+  .my-account-page {
+    padding: 30px 14px 50px;
+  }
+
+  .my-account-card {
+    padding: 20px 16px;
+  }
+
+  .my-account-card-heading h2 {
+    font-size: 18px;
+  }
+
+  .my-account-card-heading p {
+    font-size: 12px;
+  }
+
+  .my-account-security-content {
+    align-items: stretch;
+    flex-direction: column;
+  }
+
+  .my-account-password-button {
+    width: 100%;
+  }
+
+  .my-account-modal {
+    padding: 21px 17px;
+  }
+
+  .my-account-modal-title h2 {
+    font-size: 18px;
+  }
+
+  .my-account-modal-actions {
+    flex-direction: column-reverse;
+  }
+
+  .my-account-modal-actions button {
+    width: 100%;
+  }
+}
