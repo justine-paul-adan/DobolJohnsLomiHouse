@@ -11,10 +11,12 @@ import {
   X,
 } from 'lucide-react';
 
+import { useCart } from '../../context/CartContext.jsx';
 import restaurantLogo from '../../assets/logo.webp';
 
 function CustomerHeader() {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
+  const { totalItems } = useCart();
 
   const closeMenu = () => setIsMenuOpen(false);
 
@@ -59,7 +61,11 @@ function CustomerHeader() {
           <Link to="/cart" className="customer-cart-link" onClick={closeMenu}>
             <span className="customer-cart-icon">
               <ShoppingCart size={19} />
-              <span className="customer-cart-count">0</span>
+              {totalItems > 0 && (
+                <span className="customer-cart-count">
+                  {totalItems > 99 ? '99+' : totalItems}
+                </span>
+              )}
             </span>
             <span>Cart</span>
           </Link>

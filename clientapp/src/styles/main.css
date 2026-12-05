@@ -8,5 +8,6 @@
 @import './customer/customer-header.css';
 @import './customer/customer-hero.css';
 @import './customer/customer-menu.css';
-@import './customer/customer-footer.css';
 @import './customer/customer-benefits.css';
+@import './customer/customer-cart.css';
+@import './customer/customer-footer.css';
