@@ -7,7 +7,11 @@ import CustomerHero from './components/customer/CustomerHero.jsx';
 import CustomerMenu from './components/customer/CustomerMenu.jsx';
 import CustomerBenefits from './components/customer/CustomerBenefits.jsx';
 import CustomerFooter from './components/customer/CustomerFooter.jsx';
+
 import ProtectedRoute from './components/common/ProtectedRoute.jsx';
+
+import AdminLayout from './layouts/AdminLayout.jsx';
+import AdminDashboard from './pages/admin/AdminDashboard.jsx';
 
 import CartPage from './pages/customer/CartPage.jsx';
 import CheckoutPage from './pages/customer/CheckoutPage.jsx';
@@ -19,7 +23,6 @@ import MyAccountPage from './pages/customer/MyAccountPage.jsx';
 function ScrollToTop() {
   const location = useLocation();
 
-  // Let CustomerMenu handle navigation to the Order Menu section.
   useEffect(() => {
     if (location.hash === '#order-menu') {
       return;
@@ -45,38 +48,105 @@ function HomePage() {
   );
 }
 
-function App() {
+function CustomerLayout({ children }) {
   return (
     <div className="app">
-      <ScrollToTop />
-
       <CustomerHeader />
 
       <main>
-        <Routes>
-          {/* Public pages */}
-          <Route path="/" element={<HomePage />} />
-          <Route path="/login" element={<LoginPage />} />
-          <Route path="/register" element={<RegisterPage />} />
-
-          {/* Protected customer pages */}
-          <Route element={<ProtectedRoute />}>
-            <Route path="/cart" element={<CartPage />} />
-            <Route path="/checkout" element={<CheckoutPage />} />
-            <Route
-              path="/order-success"
-              element={<OrderSuccessPage />}
-            />
-            <Route
-              path="/my-account"
-              element={<MyAccountPage />}
-            />
-          </Route>
-        </Routes>
+        {children}
       </main>
 
       <CustomerFooter />
     </div>
+  );
+}
+
+function App() {
+  return (
+    <>
+      <ScrollToTop />
+
+      <Routes>
+        {/* Admin Portal */}
+        <Route
+          element={
+            <ProtectedRoute allowedRoles={['Admin']} />
+          }
+        >
+          <Route path="/admin" element={<AdminLayout />}>
+            <Route index element={<AdminDashboard />} />
+          </Route>
+        </Route>
+
+        {/* Customer Portal */}
+        <Route
+          path="/"
+          element={
+            <CustomerLayout>
+              <HomePage />
+            </CustomerLayout>
+          }
+        />
+
+        <Route
+          path="/login"
+          element={
+            <CustomerLayout>
+              <LoginPage />
+            </CustomerLayout>
+          }
+        />
+
+        <Route
+          path="/register"
+          element={
+            <CustomerLayout>
+              <RegisterPage />
+            </CustomerLayout>
+          }
+        />
+
+        {/* Protected Customer Pages */}
+        <Route element={<ProtectedRoute />}>
+          <Route
+            path="/cart"
+            element={
+              <CustomerLayout>
+                <CartPage />
+              </CustomerLayout>
+            }
+          />
+
+          <Route
+            path="/checkout"
+            element={
+              <CustomerLayout>
+                <CheckoutPage />
+              </CustomerLayout>
+            }
+          />
+
+          <Route
+            path="/order-success"
+            element={
+              <CustomerLayout>
+                <OrderSuccessPage />
+              </CustomerLayout>
+            }
+          />
+
+          <Route
+            path="/my-account"
+            element={
+              <CustomerLayout>
+                <MyAccountPage />
+              </CustomerLayout>
+            }
+          />
+        </Route>
+      </Routes>
+    </>
   );
 }
 

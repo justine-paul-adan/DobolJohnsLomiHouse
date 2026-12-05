@@ -14,3 +14,9 @@
 @import './customer/customer-order-success.css';
 @import './customer/customer-footer.css';
 @import './customer/MyAccountPage.css';
+
+/* Admin */
+@import './admin/admin-layout.css';
+@import './admin/admin-sidebar.css';
+@import './admin/admin-header.css';
+@import './admin/admin-dashboard.css';

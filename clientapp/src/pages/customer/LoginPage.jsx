@@ -17,7 +17,7 @@ function LoginPage() {
   const navigate = useNavigate();
   const location = useLocation();
 
-  const { login } = useAuth();
+  const { login, logout } = useAuth();
   const { addToCart } = useCart();
 
   const [credentials, setCredentials] = useState({
@@ -47,23 +47,39 @@ function LoginPage() {
       setIsSubmitting(true);
 
       const user = await login(credentials);
+      const role = user.role?.toLowerCase();
 
-      if (user.role !== 'Customer') {
-        setError('This login page is for customer accounts only.');
+      // Admin account
+      if (role === 'admin') {
+        navigate('/admin', { replace: true });
         return;
       }
 
-      const pendingCartItem = location.state?.pendingCartItem;
-
-      if (pendingCartItem) {
-        addToCart(pendingCartItem);
-        navigate('/cart', { replace: true });
+      // Teller account
+      if (role === 'teller') {
+        navigate('/teller', { replace: true });
         return;
       }
 
-      const destination = location.state?.from || '/';
+      // Customer account
+      if (role === 'customer') {
+        const pendingCartItem = location.state?.pendingCartItem;
 
-      navigate(destination, { replace: true });
+        if (pendingCartItem) {
+          addToCart(pendingCartItem);
+          navigate('/cart', { replace: true });
+          return;
+        }
+
+        const destination = location.state?.from || '/';
+
+        navigate(destination, { replace: true });
+        return;
+      }
+
+      // Unsupported role
+      logout();
+      setError('Your account does not have a recognized role.');
     } catch (err) {
       setError(err.message || 'Unable to log in. Please try again.');
     } finally {
