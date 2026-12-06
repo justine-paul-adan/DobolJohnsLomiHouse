@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
+import { useLocation } from "react-router-dom";
 import {
   Search,
   RefreshCw,
@@ -10,10 +11,20 @@ import {
   Wallet,
   X,
   Save,
+  Receipt,
+  UserRound,
+  Phone,
+  MapPin,
+  ShoppingBag,
+  Plus,
 } from "lucide-react";
-import { apiGet, apiPatch } from "../../services/api";
+
+import { apiGet, apiPost, apiPatch } from "../../services/api";
 
 function TellerPaymentsPage() {
+  const location = useLocation();
+  const newOrder = location.state?.newOrder || null;
+
   const [payments, setPayments] = useState([]);
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
@@ -27,6 +38,17 @@ function TellerPaymentsPage() {
   const [selectedPayment, setSelectedPayment] = useState(null);
   const [editingStatus, setEditingStatus] = useState("");
   const [savingStatus, setSavingStatus] = useState(false);
+
+  // New order payment
+  const [orderPayment, setOrderPayment] = useState(null);
+  const [paymentMethod, setPaymentMethod] = useState("1");
+  const [referenceNumber, setReferenceNumber] = useState("");
+  const [creatingPayment, setCreatingPayment] = useState(false);
+  const [checkingOrderPayment, setCheckingOrderPayment] = useState(
+    Boolean(newOrder?.orderId),
+  );
+  const [orderPaymentError, setOrderPaymentError] = useState("");
+  const [orderPaymentSuccess, setOrderPaymentSuccess] = useState("");
 
   const paymentStatuses = {
     1: "Pending",
@@ -116,6 +138,60 @@ function TellerPaymentsPage() {
     loadPayments();
   }, []);
 
+  // Check whether the newly created order already has a payment.
+  useEffect(() => {
+    let active = true;
+
+    async function checkExistingPayment() {
+      if (!newOrder?.orderId) {
+        setCheckingOrderPayment(false);
+        return;
+      }
+
+      try {
+        setCheckingOrderPayment(true);
+
+        const existingPayment = await apiGet(
+          `/api/Payments/order/${newOrder.orderId}`,
+        );
+
+        if (active) {
+          setOrderPayment(existingPayment);
+        }
+      } catch (err) {
+        if (!active) return;
+
+        const status = err.response?.status;
+        const message = err.response?.data?.message || err.message || "";
+
+        console.error("Existing payment lookup failed:", err);
+
+        if (
+          status === 404 ||
+          message.toLowerCase().includes("payment not found")
+        ) {
+          // No existing payment. Allow the teller to create one.
+          setOrderPayment(null);
+          setOrderPaymentError("");
+        } else {
+          setOrderPaymentError(
+            "Unable to check the existing payment. Please refresh and try again.",
+          );
+        }
+      } finally {
+        if (active) {
+          setCheckingOrderPayment(false);
+        }
+      }
+    }
+
+    checkExistingPayment();
+
+    return () => {
+      active = false;
+    };
+  }, [newOrder?.orderId]);
+
   const summary = useMemo(() => {
     return {
       total: payments.length,
@@ -152,6 +228,51 @@ function TellerPaymentsPage() {
     });
   }, [payments, searchTerm, statusFilter, methodFilter]);
 
+  const handleCreatePayment = async () => {
+    if (!newOrder?.orderId || orderPayment) return;
+
+    try {
+      setCreatingPayment(true);
+      setOrderPaymentError("");
+      setOrderPaymentSuccess("");
+
+      const payload = {
+        orderId: newOrder.orderId,
+        method: Number(paymentMethod),
+        referenceNumber: referenceNumber.trim() || null,
+      };
+
+      const response = await apiPost("/api/Payments", payload);
+
+      setOrderPayment(response);
+
+      setPayments((previous) => {
+        const updated = [
+          response,
+          ...previous.filter(
+            (payment) => payment.paymentId !== response.paymentId,
+          ),
+        ];
+
+        return updated.sort(
+          (a, b) => new Date(b.createdDate || 0) - new Date(a.createdDate || 0),
+        );
+      });
+
+      setOrderPaymentSuccess(
+        "Payment record created successfully. The payment is currently Pending.",
+      );
+      setReferenceNumber("");
+    } catch (err) {
+      setOrderPaymentError(
+        err.response?.data?.message ||
+          "Unable to create payment. Please try again.",
+      );
+    } finally {
+      setCreatingPayment(false);
+    }
+  };
+
   const openPaymentDetails = (payment) => {
     setSelectedPayment(payment);
     setEditingStatus(String(payment.status));
@@ -185,6 +306,8 @@ function TellerPaymentsPage() {
       const updatedPayment = {
         ...selectedPayment,
         status: newStatus,
+        paidDate:
+          newStatus === 2 ? new Date().toISOString() : selectedPayment.paidDate,
       };
 
       setPayments((previous) =>
@@ -228,6 +351,19 @@ function TellerPaymentsPage() {
     }
   };
 
+  const getOrderTypeName = (type) => {
+    switch (Number(type)) {
+      case 1:
+        return "Dine In";
+      case 2:
+        return "Pickup";
+      case 3:
+        return "Delivery";
+      default:
+        return "Unknown";
+    }
+  };
+
   return (
     <div className="teller-orders-page teller-payments-page">
       <div className="teller-orders-heading">
@@ -260,6 +396,180 @@ function TellerPaymentsPage() {
         <div className="teller-orders-alert teller-orders-success">
           {success}
         </div>
+      )}
+
+      {/* NEW ORDER PAYMENT */}
+      {newOrder && (
+        <section className="teller-new-payment-card">
+          <div className="teller-new-payment-heading">
+            <div>
+              <span className="teller-new-payment-icon">
+                <Receipt size={22} />
+              </span>
+              <div>
+                <h2>New Order Payment</h2>
+                <p>Complete the payment for the order just created.</p>
+              </div>
+            </div>
+
+            <span className="teller-new-payment-order-number">
+              {newOrder.orderNumber || `Order #${newOrder.orderId}`}
+            </span>
+          </div>
+
+          <div className="teller-new-payment-content">
+            <div className="teller-new-payment-order-details">
+              <h3>Order Information</h3>
+
+              <div className="teller-new-payment-info-grid">
+                <div>
+                  <span>
+                    <UserRound size={14} /> Customer
+                  </span>
+                  <strong>{newOrder.customerName || "—"}</strong>
+                </div>
+
+                <div>
+                  <span>
+                    <Phone size={14} /> Phone Number
+                  </span>
+                  <strong>{newOrder.customerPhone || "—"}</strong>
+                </div>
+
+                <div>
+                  <span>
+                    <ShoppingBag size={14} /> Order Type
+                  </span>
+                  <strong>{getOrderTypeName(newOrder.orderType)}</strong>
+                </div>
+
+                {newOrder.customerAddress && (
+                  <div>
+                    <span>
+                      <MapPin size={14} /> Delivery Address
+                    </span>
+                    <strong>{newOrder.customerAddress}</strong>
+                  </div>
+                )}
+              </div>
+
+              <h3 className="teller-new-payment-items-title">Ordered Items</h3>
+
+              <div className="teller-new-payment-items">
+                {(newOrder.items || []).map((item, index) => (
+                  <div
+                    className="teller-new-payment-item"
+                    key={item.orderItemId || item.menuItemId || index}
+                  >
+                    <div>
+                      <strong>{item.itemName}</strong>
+                      <span>
+                        {item.quantity} × {formatCurrency(item.unitPrice)}
+                      </span>
+                    </div>
+                    <strong>
+                      {formatCurrency(
+                        item.subtotal ?? item.quantity * item.unitPrice,
+                      )}
+                    </strong>
+                  </div>
+                ))}
+              </div>
+            </div>
+
+            <div className="teller-new-payment-checkout">
+              <h3>Payment Summary</h3>
+
+              <div className="teller-new-payment-total-row">
+                <span>Subtotal</span>
+                <strong>{formatCurrency(newOrder.subtotal)}</strong>
+              </div>
+
+              <div className="teller-new-payment-total-row">
+                <span>Delivery Fee</span>
+                <strong>{formatCurrency(newOrder.deliveryFee)}</strong>
+              </div>
+
+              <div className="teller-new-payment-grand-total">
+                <span>Total Amount</span>
+                <strong>{formatCurrency(newOrder.totalAmount)}</strong>
+              </div>
+
+              {checkingOrderPayment ? (
+                <p className="teller-new-payment-checking">
+                  Checking existing payment...
+                </p>
+              ) : orderPayment ? (
+                <div className="teller-new-payment-existing">
+                  <CheckCircle size={20} />
+                  <div>
+                    <strong>Payment record already exists</strong>
+                    <span>
+                      Payment #{orderPayment.paymentId} ·{" "}
+                      {getMethodName(orderPayment.method)} ·{" "}
+                      {getStatusName(orderPayment.status)}
+                    </span>
+                  </div>
+                </div>
+              ) : (
+                <>
+                  <label className="teller-new-payment-label">
+                    Payment Method
+                    <select
+                      value={paymentMethod}
+                      onChange={(event) => setPaymentMethod(event.target.value)}
+                    >
+                      <option value="1">Cash</option>
+                      <option value="2">GCash</option>
+                      <option value="3">Bank Transfer</option>
+                    </select>
+                  </label>
+
+                  <label className="teller-new-payment-label">
+                    Reference Number (Optional)
+                    <input
+                      type="text"
+                      value={referenceNumber}
+                      onChange={(event) =>
+                        setReferenceNumber(event.target.value)
+                      }
+                      placeholder="Enter reference number"
+                      maxLength={100}
+                    />
+                  </label>
+
+                  {orderPaymentError && (
+                    <div className="teller-orders-alert teller-orders-error">
+                      {orderPaymentError}
+                    </div>
+                  )}
+
+                  <button
+                    type="button"
+                    className="teller-new-payment-submit"
+                    onClick={handleCreatePayment}
+                    disabled={creatingPayment || checkingOrderPayment}
+                  >
+                    <Plus size={17} />
+                    {creatingPayment ? "Creating Payment..." : "Create Payment"}
+                  </button>
+                </>
+              )}
+
+              {orderPaymentSuccess && (
+                <div className="teller-orders-alert teller-orders-success">
+                  {orderPaymentSuccess}
+                </div>
+              )}
+
+              {orderPaymentError && orderPayment && (
+                <div className="teller-orders-alert teller-orders-error">
+                  {orderPaymentError}
+                </div>
+              )}
+            </div>
+          </div>
+        </section>
       )}
 
       <div className="teller-orders-summary">
@@ -416,7 +726,6 @@ function TellerPaymentsPage() {
             className="teller-order-modal teller-payment-modal"
             onClick={(event) => event.stopPropagation()}
           >
-            {/* MODAL HEADER */}
             <div className="teller-order-modal-header">
               <div>
                 <h2>Payment Details</h2>
@@ -432,7 +741,6 @@ function TellerPaymentsPage() {
               </button>
             </div>
 
-            {/* MODAL BODY */}
             <div className="teller-order-modal-body">
               {error && (
                 <div className="teller-orders-alert teller-orders-error">
@@ -516,7 +824,6 @@ function TellerPaymentsPage() {
               </div>
             </div>
 
-            {/* MODAL FOOTER */}
             <div className="teller-order-modal-footer teller-payment-modal-footer">
               <button
                 className="teller-payment-cancel-button"

@@ -19,6 +19,7 @@ import {
 import { getAvailableMenuItems } from "../../services/menuService";
 import { getCategories } from "../../services/categoryService";
 import { apiPost } from "../../services/api";
+import { useNavigate } from "react-router-dom";
 
 function TellerPOSPage() {
   const [menuItems, setMenuItems] = useState([]);
@@ -38,6 +39,8 @@ function TellerPOSPage() {
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState("");
   const [successOrder, setSuccessOrder] = useState(null);
+
+  const navigate = useNavigate();
 
   useEffect(() => {
     loadPOSData();
@@ -186,18 +189,23 @@ function TellerPOSPage() {
 
       const response = await apiPost("/api/Orders", payload);
 
-      setSuccessOrder(response);
-      setCart([]);
-      setCustomerName("");
-      setCustomerPhone("");
-      setCustomerAddress("");
-      setOrderType("1");
-      setNotes("");
+      if (!response?.orderId) {
+        throw new Error(
+          "Order was created, but its details could not be retrieved.",
+        );
+      }
+
+      navigate("/teller/payments", {
+        state: {
+          newOrder: response,
+        },
+      });
     } catch (err) {
       console.error("Failed to create order:", err);
 
       setError(
         err.response?.data?.message ||
+          err.message ||
           "Unable to place the order. Please check the details and try again.",
       );
     } finally {
