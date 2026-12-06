@@ -1,10 +1,10 @@
 
 import { NavLink, useNavigate } from "react-router-dom";
 import {
-  LayoutDashboard,
   ClipboardList,
   ShoppingBasket,
   CreditCard,
+  UserRound,
   LogOut,
 } from "lucide-react";
 
@@ -16,7 +16,6 @@ const navigationItems = [
     label: "Order Management",
     path: "/teller/orders",
     icon: ClipboardList,
-    end: true,
   },
   {
     label: "Walk-in POS",
@@ -27,6 +26,11 @@ const navigationItems = [
     label: "Payments",
     path: "/teller/payments",
     icon: CreditCard,
+  },
+  {
+    label: "Account",
+    path: "/teller/account",
+    icon: UserRound,
   },
 ];
 
@@ -61,7 +65,6 @@ function TellerSidebar() {
             <NavLink
               key={item.path}
               to={item.path}
-              end={item.end}
               className={({ isActive }) =>
                 `teller-sidebar-link ${isActive ? "active" : ""}`
               }
