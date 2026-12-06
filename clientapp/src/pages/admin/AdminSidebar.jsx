@@ -8,6 +8,7 @@ import {
   ShoppingCart,
   CreditCard,
   ChartColumn,
+  UserRound,
   LogOut,
 } from 'lucide-react';
 
@@ -50,6 +51,11 @@ const navigationItems = [
     label: 'Reports',
     path: '/admin/reports',
     icon: ChartColumn,
+  },
+  {
+    label: 'Account',
+    path: '/admin/account',
+    icon: UserRound,
   },
 ];
 

@@ -1,0 +1,515 @@
+
+/* =========================================
+   ADMIN REPORTS & ANALYTICS
+========================================= */
+
+.admin-reports-page {
+  width: 100%;
+  min-width: 0;
+  padding: 0;
+  color: #29221d;
+}
+
+/* =========================================
+   DATE FILTER
+========================================= */
+
+.admin-reports-filter {
+  display: flex;
+  align-items: flex-end;
+  gap: 15px;
+  margin: 25px 0 15px;
+  padding: 18px;
+  background: #fff;
+  border: 1px solid #eee5da;
+  border-radius: 12px;
+  box-shadow: 0 3px 12px rgba(40, 25, 10, 0.04);
+}
+
+.admin-reports-date-field {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  min-width: 180px;
+}
+
+.admin-reports-date-field label {
+  color: #75665a;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.admin-reports-date-field > div {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  height: 42px;
+  padding: 0 11px;
+  color: #d90000;
+  background: #fffaf5;
+  border: 1px solid #e7ddd2;
+  border-radius: 8px;
+}
+
+.admin-reports-date-field input {
+  width: 100%;
+  min-width: 0;
+  color: #51473f;
+  background: transparent;
+  border: none;
+  outline: none;
+  font-family: inherit;
+  font-size: 12px;
+}
+
+.admin-reports-date-field input::-webkit-calendar-picker-indicator {
+  cursor: pointer;
+}
+
+.admin-reports-generate-button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  height: 42px;
+  padding: 0 18px;
+  color: #fff;
+  background: #d90000;
+  border: 1px solid #d90000;
+  border-radius: 8px;
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: 0.2s ease;
+}
+
+.admin-reports-generate-button:hover {
+  background: #a90000;
+  border-color: #a90000;
+}
+
+.admin-reports-generate-button:disabled {
+  opacity: 0.65;
+  cursor: not-allowed;
+}
+
+/* =========================================
+   SELECTED REPORT PERIOD
+========================================= */
+
+.admin-reports-period {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 25px;
+  color: #887b70;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+/* =========================================
+   REPORT SECTIONS
+========================================= */
+
+.admin-reports-section {
+  margin-bottom: 28px;
+}
+
+.admin-reports-section-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 15px;
+}
+
+.admin-reports-section-heading h2 {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  margin: 0;
+  color: #d90000;
+  font-size: 17px;
+  font-weight: 800;
+}
+
+.admin-reports-section-heading h2 svg {
+  flex-shrink: 0;
+}
+
+/* =========================================
+   SALES SUMMARY CARDS
+========================================= */
+
+.admin-reports-summary {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 15px;
+}
+
+.admin-reports-summary-card {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+  padding: 18px 15px;
+  background: #fff;
+  border: 1px solid #eee5da;
+  border-radius: 12px;
+  box-shadow: 0 3px 12px rgba(40, 25, 10, 0.04);
+}
+
+.admin-reports-summary-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  width: 42px;
+  height: 42px;
+  border-radius: 10px;
+}
+
+.admin-reports-summary-icon.orders {
+  color: #d90000;
+  background: #fff0ed;
+}
+
+.admin-reports-summary-icon.revenue {
+  color: #16834a;
+  background: #e8f7ed;
+}
+
+.admin-reports-summary-icon.sales {
+  color: #bd6b00;
+  background: #fff3dc;
+}
+
+.admin-reports-summary-icon.delivery {
+  color: #2873b9;
+  background: #eaf3ff;
+}
+
+.admin-reports-summary-icon.average {
+  color: #7951a1;
+  background: #f3edfa;
+}
+
+.admin-reports-summary-card > div:last-child {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+}
+
+.admin-reports-summary-card span {
+  color: #81766d;
+  font-size: 11px;
+  font-weight: 600;
+}
+
+.admin-reports-summary-card strong {
+  overflow-wrap: anywhere;
+  color: #29221d;
+  font-size: 18px;
+  font-weight: 800;
+}
+
+/* =========================================
+   REPORT PANELS
+========================================= */
+
+.admin-reports-panel {
+  padding: 20px;
+  background: #fff;
+  border: 1px solid #eee5da;
+  border-radius: 12px;
+  box-shadow: 0 3px 12px rgba(40, 25, 10, 0.04);
+}
+
+/* =========================================
+   SALES TREND
+========================================= */
+
+.admin-reports-trend-list {
+  display: flex;
+  flex-direction: column;
+}
+
+.admin-reports-trend-row {
+  display: grid;
+  grid-template-columns: 1.2fr 0.8fr 1fr;
+  align-items: center;
+  gap: 15px;
+  padding: 14px 8px;
+  border-bottom: 1px solid #f1ece6;
+}
+
+.admin-reports-trend-row:last-child {
+  border-bottom: none;
+}
+
+.admin-reports-trend-row strong {
+  color: #51473f;
+  font-size: 13px;
+}
+
+.admin-reports-trend-row span {
+  color: #887b70;
+  font-size: 12px;
+}
+
+.admin-reports-trend-row b {
+  color: #16834a;
+  font-size: 13px;
+  font-weight: 800;
+  text-align: right;
+}
+
+/* =========================================
+   ORDER SUMMARY
+========================================= */
+
+.admin-reports-order-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 14px;
+}
+
+.admin-reports-order-grid > div,
+.admin-reports-order-types > div {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 15px;
+  background: #fffaf5;
+  border: 1px solid #f0e7de;
+  border-radius: 9px;
+}
+
+.admin-reports-order-grid span,
+.admin-reports-order-types span {
+  color: #887b70;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.admin-reports-order-grid strong,
+.admin-reports-order-types strong {
+  color: #29221d;
+  font-size: 21px;
+  font-weight: 800;
+}
+
+.admin-reports-divider {
+  height: 1px;
+  margin: 22px 0;
+  background: #f0e7de;
+}
+
+.admin-reports-panel h3 {
+  margin: 0 0 14px;
+  color: #51473f;
+  font-size: 14px;
+  font-weight: 800;
+}
+
+.admin-reports-order-types {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 14px;
+}
+
+/* =========================================
+   POPULAR MENU ITEMS
+========================================= */
+
+.admin-reports-popular-list {
+  display: flex;
+  flex-direction: column;
+}
+
+.admin-reports-popular-row {
+  display: flex;
+  align-items: center;
+  gap: 15px;
+  padding: 15px 5px;
+  border-bottom: 1px solid #f1ece6;
+}
+
+.admin-reports-popular-row:last-child {
+  border-bottom: none;
+}
+
+.admin-reports-rank {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  width: 34px;
+  height: 34px;
+  color: #d90000;
+  background: #fff0ed;
+  border-radius: 9px;
+  font-size: 14px;
+  font-weight: 800;
+}
+
+.admin-reports-popular-info {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 5px;
+  min-width: 0;
+}
+
+.admin-reports-popular-info strong {
+  overflow-wrap: anywhere;
+  color: #332b25;
+  font-size: 13px;
+  font-weight: 800;
+}
+
+.admin-reports-popular-info span {
+  color: #887b70;
+  font-size: 11px;
+}
+
+.admin-reports-popular-sales {
+  color: #16834a;
+  font-size: 13px;
+  font-weight: 800;
+  white-space: nowrap;
+}
+
+.admin-reports-export-button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  height: 42px;
+  padding: 0 18px;
+  color: #fff;
+  background: #16834a;
+  border: 1px solid #16834a;
+  border-radius: 8px;
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: 0.2s ease;
+}
+
+.admin-reports-export-button:hover {
+  background: #116b3c;
+  border-color: #116b3c;
+}
+
+.admin-reports-export-button:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+/* =========================================
+   EMPTY / LOADING STATES
+========================================= */
+
+.admin-reports-empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  min-height: 150px;
+  color: #a3978b;
+  text-align: center;
+}
+
+.admin-reports-empty p {
+  margin: 0;
+  font-size: 13px;
+}
+
+.admin-reports-spinner {
+  animation: adminReportsSpin 1s linear infinite;
+}
+
+@keyframes adminReportsSpin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* =========================================
+   RESPONSIVE
+========================================= */
+
+@media (max-width: 1200px) {
+  .admin-reports-summary {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 900px) {
+  .admin-reports-summary {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .admin-reports-order-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .admin-reports-filter {
+    flex-wrap: wrap;
+  }
+
+  .admin-reports-generate-button {
+    flex: 1;
+  }
+}
+
+@media (max-width: 600px) {
+  .admin-reports-summary {
+    grid-template-columns: 1fr;
+  }
+
+  .admin-reports-filter {
+    align-items: stretch;
+    flex-direction: column;
+  }
+
+  .admin-reports-date-field {
+    width: 100%;
+  }
+
+  .admin-reports-generate-button {
+    width: 100%;
+    flex: none;
+  }
+
+  .admin-reports-order-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .admin-reports-order-types {
+    grid-template-columns: 1fr;
+  }
+
+  .admin-reports-trend-row {
+    grid-template-columns: 1fr auto;
+    gap: 6px 12px;
+  }
+
+  .admin-reports-trend-row span {
+    grid-column: 1;
+  }
+
+  .admin-reports-trend-row b {
+    grid-column: 2;
+    grid-row: 1 / span 2;
+  }
+
+  .admin-reports-popular-row {
+    gap: 10px;
+  }
+
+  .admin-reports-popular-sales {
+    font-size: 12px;
+  }
+}

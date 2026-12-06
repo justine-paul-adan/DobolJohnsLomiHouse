@@ -1,3 +1,4 @@
+
 import { useEffect } from "react";
 import { Routes, Route, useLocation } from "react-router-dom";
 
@@ -16,6 +17,8 @@ import AdminCategoriesPage from "./pages/admin/AdminCategoriesPage.jsx";
 import AdminUsersPage from "./pages/admin/AdminUsersPage";
 import AdminOrdersPage from "./pages/admin/AdminOrdersPage";
 import AdminPaymentsPage from "./pages/admin/AdminPaymentsPage";
+import AdminReportsPage from "./pages/admin/AdminReportsPage";
+import AdminAccountPage from "./pages/admin/AdminAccountPage.jsx";
 
 import CartPage from "./pages/customer/CartPage.jsx";
 import CheckoutPage from "./pages/customer/CheckoutPage.jsx";
@@ -79,6 +82,8 @@ function App() {
             <Route path="users" element={<AdminUsersPage />} />
             <Route path="orders" element={<AdminOrdersPage />} />
             <Route path="payments" element={<AdminPaymentsPage />} />
+            <Route path="reports" element={<AdminReportsPage />} />
+            <Route path="account" element={<AdminAccountPage />} />
           </Route>
         </Route>
 
