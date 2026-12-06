@@ -1,0 +1,484 @@
+
+/* =========================================
+   ADMIN USER MANAGEMENT
+========================================= */
+
+.admin-users-page {
+  width: 100%;
+  min-width: 0;
+  padding: 0;
+  color: #29221d;
+}
+
+/* =========================================
+   PAGE HEADING
+========================================= */
+
+.admin-users-page .admin-menu-page-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+  margin-bottom: 20px;
+}
+
+.admin-users-page .admin-menu-page-title {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 0;
+  color: #c90000;
+  font-size: 27px;
+  font-weight: 800;
+  line-height: 1.2;
+}
+
+.admin-users-page .admin-menu-page-title svg {
+  flex-shrink: 0;
+  color: #d90000;
+  stroke-width: 2.8;
+}
+
+.admin-users-page .admin-menu-page-subtitle {
+  margin: 5px 0 0;
+  color: #766b61;
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+/* =========================================
+   USER SUMMARY CARDS
+========================================= */
+
+.admin-users-page .admin-category-summary {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+  margin-bottom: 18px;
+}
+
+.admin-users-page .admin-category-summary-card {
+  display: flex;
+  align-items: center;
+  gap: 13px;
+  min-width: 0;
+  padding: 15px;
+  border: 1px solid #eee6db;
+  border-radius: 12px;
+  background: #fff;
+  box-shadow: 0 3px 10px rgba(70, 48, 24, 0.06);
+}
+
+.admin-users-page .admin-category-summary-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  width: 43px;
+  height: 43px;
+  border-radius: 10px;
+  background: #fff0e8;
+  color: #d90000;
+}
+
+.admin-users-page .admin-category-summary-card > div:last-child {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+}
+
+.admin-users-page .admin-category-summary-card span {
+  color: #81766b;
+  font-size: 11px;
+  font-weight: 600;
+}
+
+.admin-users-page .admin-category-summary-card strong {
+  color: #29221d;
+  font-size: 22px;
+  font-weight: 800;
+  line-height: 1.2;
+}
+
+/* =========================================
+   SEARCH AND FILTER TOOLBAR
+========================================= */
+
+.admin-users-page .admin-menu-toolbar {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 150px auto;
+  gap: 10px;
+  margin-bottom: 15px;
+}
+
+.admin-users-page .admin-users-role-filter {
+  width: 100%;
+  height: 39px;
+  padding: 0 12px;
+  border: 1px solid #eee5d9;
+  border-radius: 9px;
+  outline: none;
+  background: #fff;
+  color: #29221d;
+  font-size: 12px;
+  cursor: pointer;
+  box-shadow: 0 2px 7px rgba(65, 43, 20, 0.05);
+}
+
+.admin-users-page .admin-users-role-filter:focus {
+  border-color: #e3a09a;
+  box-shadow: 0 0 0 3px rgba(217, 0, 0, 0.07);
+}
+
+.admin-users-page .admin-users-refresh-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  min-height: 39px;
+  padding: 0 14px;
+  border: 1px solid #eee5d9;
+  border-radius: 9px;
+  background: #fff;
+  color: #51473e;
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+  box-shadow: 0 2px 7px rgba(65, 43, 20, 0.05);
+  transition: background 0.2s ease;
+}
+
+.admin-users-page .admin-users-refresh-button:hover:not(:disabled) {
+  background: #fff0e8;
+  color: #c90000;
+}
+
+.admin-users-page .admin-users-refresh-button:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+/* =========================================
+   USER TABLE
+========================================= */
+
+.admin-users-table-wrapper {
+  width: 100%;
+  overflow-x: auto;
+  border: 1px solid #eee6db;
+  border-radius: 12px;
+  background: #fff;
+  box-shadow: 0 3px 10px rgba(70, 48, 24, 0.06);
+}
+
+.admin-users-table {
+  width: 100%;
+  min-width: 760px;
+  border-collapse: collapse;
+  text-align: left;
+}
+
+.admin-users-table thead {
+  background: #fff4eb;
+}
+
+.admin-users-table th {
+  padding: 14px 15px;
+  border-bottom: 1px solid #eee5d9;
+  color: #59483b;
+  font-size: 11px;
+  font-weight: 800;
+  white-space: nowrap;
+}
+
+.admin-users-table td {
+  padding: 13px 15px;
+  border-bottom: 1px solid #f1ebe3;
+  color: #62574d;
+  font-size: 12px;
+  vertical-align: middle;
+}
+
+.admin-users-table tbody tr:last-child td {
+  border-bottom: 0;
+}
+
+.admin-users-table tbody tr {
+  transition: background 0.2s ease;
+}
+
+.admin-users-table tbody tr:hover {
+  background: #fffaf5;
+}
+
+/* =========================================
+   USER NAME AND AVATAR
+========================================= */
+
+.admin-users-name {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 190px;
+}
+
+.admin-users-avatar {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  width: 37px;
+  height: 37px;
+  border-radius: 50%;
+  background: #ffe8dc;
+  color: #c90000;
+  font-size: 14px;
+  font-weight: 800;
+}
+
+.admin-users-name > div:last-child {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+}
+
+.admin-users-name strong {
+  overflow: hidden;
+  color: #29221d;
+  font-size: 12px;
+  font-weight: 800;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.admin-users-name span {
+  overflow: hidden;
+  color: #8b8075;
+  font-size: 11px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* =========================================
+   USER ROLE
+========================================= */
+
+.admin-users-role {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 6px 10px;
+  border-radius: 20px;
+  background: #f1eee9;
+  color: #62574d;
+  font-size: 10px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.admin-users-role-admin {
+  background: #ffe5e5;
+  color: #b00000;
+}
+
+.admin-users-role-teller {
+  background: #fff0d7;
+  color: #9a5900;
+}
+
+.admin-users-role-customer {
+  background: #e5f1ff;
+  color: #245d9c;
+}
+
+/* =========================================
+   USER ACCOUNT STATUS
+========================================= */
+
+.admin-users-status {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 65px;
+  padding: 6px 10px;
+  border-radius: 20px;
+  font-size: 10px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.admin-users-status.active {
+  background: #d9f3dc;
+  color: #216c30;
+}
+
+.admin-users-status.inactive {
+  background: #ffe0e0;
+  color: #b00000;
+}
+
+/* =========================================
+   REGISTRATION DATE
+========================================= */
+
+.admin-users-date {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: #81766b;
+  font-size: 11px;
+  white-space: nowrap;
+}
+
+.admin-users-date svg {
+  color: #a99b89;
+}
+
+/* =========================================
+   RESULTS COUNT
+========================================= */
+
+.admin-users-results {
+  margin-top: 12px;
+  color: #887d72;
+  font-size: 11px;
+  text-align: right;
+}
+
+/* =========================================
+   LOADING SPINNER
+========================================= */
+
+.admin-users-spinner {
+  animation: adminUsersSpin 1s linear infinite;
+}
+
+
+/* =========================================
+   USER ACTION BUTTONS
+========================================= */
+
+.admin-users-actions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  white-space: nowrap;
+}
+
+.admin-users-actions button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  min-height: 30px;
+  padding: 6px 9px;
+  border: 0;
+  border-radius: 7px;
+  font-size: 10px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background 0.2s ease;
+}
+
+.admin-users-edit-button {
+  background: #d90000;
+  color: #fff;
+}
+
+.admin-users-edit-button:hover {
+  background: #ad0000;
+}
+
+.admin-users-status-button.deactivate {
+  background: #f1f1f1;
+  color: #b00000;
+}
+
+.admin-users-status-button.deactivate:hover {
+  background: #ffe0e0;
+}
+
+.admin-users-status-button.activate {
+  background: #d9f3dc;
+  color: #216c30;
+}
+
+.admin-users-status-button.activate:hover {
+  background: #c4eac9;
+}
+
+
+@keyframes adminUsersSpin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* =========================================
+   RESPONSIVE DESIGN
+========================================= */
+
+@media (max-width: 1000px) {
+  .admin-users-page .admin-menu-toolbar {
+    grid-template-columns: minmax(0, 1fr) 140px;
+  }
+
+  .admin-users-page .admin-users-refresh-button {
+    grid-column: 1 / -1;
+    justify-self: end;
+  }
+}
+
+@media (max-width: 768px) {
+  .admin-users-page .admin-menu-page-title {
+    font-size: 23px;
+  }
+
+  .admin-users-page .admin-category-summary {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .admin-users-page .admin-category-summary-card {
+    padding: 12px;
+    gap: 9px;
+  }
+
+  .admin-users-page .admin-category-summary-icon {
+    width: 36px;
+    height: 36px;
+  }
+
+  .admin-users-page .admin-category-summary-card strong {
+    font-size: 19px;
+  }
+}
+
+@media (max-width: 560px) {
+  .admin-users-page .admin-menu-page-title {
+    font-size: 21px;
+  }
+
+  .admin-users-page .admin-category-summary {
+    grid-template-columns: 1fr;
+  }
+
+  .admin-users-page .admin-category-summary-card {
+    padding: 13px;
+  }
+
+  .admin-users-page .admin-menu-toolbar {
+    grid-template-columns: 1fr;
+  }
+
+  .admin-users-page .admin-users-refresh-button {
+    grid-column: auto;
+    width: 100%;
+  }
+
+  .admin-users-results {
+    text-align: left;
+  }
+}

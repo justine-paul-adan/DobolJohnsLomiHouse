@@ -13,6 +13,7 @@ import AdminLayout from "./layouts/AdminLayout.jsx";
 import AdminDashboard from "./pages/admin/AdminDashboard.jsx";
 import AdminMenuPage from "./pages/admin/AdminMenuPage.jsx";
 import AdminCategoriesPage from "./pages/admin/AdminCategoriesPage.jsx";
+import AdminUsersPage from './pages/admin/AdminUsersPage';
 
 import CartPage from "./pages/customer/CartPage.jsx";
 import CheckoutPage from "./pages/customer/CheckoutPage.jsx";
@@ -73,6 +74,7 @@ function App() {
             <Route index element={<AdminDashboard />} />
             <Route path="menu" element={<AdminMenuPage />} />
             <Route path="categories" element={<AdminCategoriesPage />} />
+            <Route path="users" element={<AdminUsersPage />} />
           </Route>
         </Route>
 
