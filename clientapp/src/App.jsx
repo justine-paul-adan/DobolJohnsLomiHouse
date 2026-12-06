@@ -1,38 +1,38 @@
+import { useEffect } from "react";
+import { Routes, Route, useLocation } from "react-router-dom";
 
-import { useEffect } from 'react';
-import { Routes, Route, useLocation } from 'react-router-dom';
+import CustomerHeader from "./components/customer/CustomerHeader.jsx";
+import CustomerHero from "./components/customer/CustomerHero.jsx";
+import CustomerMenu from "./components/customer/CustomerMenu.jsx";
+import CustomerBenefits from "./components/customer/CustomerBenefits.jsx";
+import CustomerFooter from "./components/customer/CustomerFooter.jsx";
 
-import CustomerHeader from './components/customer/CustomerHeader.jsx';
-import CustomerHero from './components/customer/CustomerHero.jsx';
-import CustomerMenu from './components/customer/CustomerMenu.jsx';
-import CustomerBenefits from './components/customer/CustomerBenefits.jsx';
-import CustomerFooter from './components/customer/CustomerFooter.jsx';
+import ProtectedRoute from "./components/common/ProtectedRoute.jsx";
 
-import ProtectedRoute from './components/common/ProtectedRoute.jsx';
+import AdminLayout from "./layouts/AdminLayout.jsx";
+import AdminDashboard from "./pages/admin/AdminDashboard.jsx";
+import AdminMenuPage from "./pages/admin/AdminMenuPage.jsx";
+import AdminCategoriesPage from "./pages/admin/AdminCategoriesPage.jsx";
 
-import AdminLayout from './layouts/AdminLayout.jsx';
-import AdminDashboard from './pages/admin/AdminDashboard.jsx';
-import AdminMenuPage from './pages/admin/AdminMenuPage.jsx';
-
-import CartPage from './pages/customer/CartPage.jsx';
-import CheckoutPage from './pages/customer/CheckoutPage.jsx';
-import OrderSuccessPage from './pages/customer/OrderSuccessPage.jsx';
-import LoginPage from './pages/customer/LoginPage.jsx';
-import RegisterPage from './pages/customer/RegisterPage.jsx';
-import MyAccountPage from './pages/customer/MyAccountPage.jsx';
+import CartPage from "./pages/customer/CartPage.jsx";
+import CheckoutPage from "./pages/customer/CheckoutPage.jsx";
+import OrderSuccessPage from "./pages/customer/OrderSuccessPage.jsx";
+import LoginPage from "./pages/customer/LoginPage.jsx";
+import RegisterPage from "./pages/customer/RegisterPage.jsx";
+import MyAccountPage from "./pages/customer/MyAccountPage.jsx";
 
 function ScrollToTop() {
   const location = useLocation();
 
   useEffect(() => {
-    if (location.hash === '#order-menu') {
+    if (location.hash === "#order-menu") {
       return;
     }
 
     window.scrollTo({
       top: 0,
       left: 0,
-      behavior: 'instant',
+      behavior: "instant",
     });
   }, [location.pathname, location.hash]);
 
@@ -54,9 +54,7 @@ function CustomerLayout({ children }) {
     <div className="app">
       <CustomerHeader />
 
-      <main>
-        {children}
-      </main>
+      <main>{children}</main>
 
       <CustomerFooter />
     </div>
@@ -70,12 +68,13 @@ function App() {
 
       <Routes>
         {/* Admin Portal */}
-        <Route element={<ProtectedRoute allowedRoles={['Admin']} />}>
-  <Route path="/admin" element={<AdminLayout />}>
-    <Route index element={<AdminDashboard />} />
-    <Route path="menu" element={<AdminMenuPage />} />
-  </Route>
-</Route>
+        <Route element={<ProtectedRoute allowedRoles={["Admin"]} />}>
+          <Route path="/admin" element={<AdminLayout />}>
+            <Route index element={<AdminDashboard />} />
+            <Route path="menu" element={<AdminMenuPage />} />
+            <Route path="categories" element={<AdminCategoriesPage />} />
+          </Route>
+        </Route>
 
         {/* Customer Portal */}
         <Route
