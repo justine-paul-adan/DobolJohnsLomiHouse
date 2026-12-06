@@ -12,6 +12,7 @@ import ProtectedRoute from './components/common/ProtectedRoute.jsx';
 
 import AdminLayout from './layouts/AdminLayout.jsx';
 import AdminDashboard from './pages/admin/AdminDashboard.jsx';
+import AdminMenuPage from './pages/admin/AdminMenuPage.jsx';
 
 import CartPage from './pages/customer/CartPage.jsx';
 import CheckoutPage from './pages/customer/CheckoutPage.jsx';
@@ -69,15 +70,12 @@ function App() {
 
       <Routes>
         {/* Admin Portal */}
-        <Route
-          element={
-            <ProtectedRoute allowedRoles={['Admin']} />
-          }
-        >
-          <Route path="/admin" element={<AdminLayout />}>
-            <Route index element={<AdminDashboard />} />
-          </Route>
-        </Route>
+        <Route element={<ProtectedRoute allowedRoles={['Admin']} />}>
+  <Route path="/admin" element={<AdminLayout />}>
+    <Route index element={<AdminDashboard />} />
+    <Route path="menu" element={<AdminMenuPage />} />
+  </Route>
+</Route>
 
         {/* Customer Portal */}
         <Route
