@@ -20,6 +20,11 @@ import AdminPaymentsPage from "./pages/admin/AdminPaymentsPage";
 import AdminReportsPage from "./pages/admin/AdminReportsPage";
 import AdminAccountPage from "./pages/admin/AdminAccountPage.jsx";
 
+import TellerLayout from "./layouts/TellerLayout.jsx";
+import TellerOrdersPage from "./pages/teller/TellerOrdersPage.jsx";
+import TellerPOSPage from "./pages/teller/TellerPOSPage.jsx";
+import TellerPaymentsPage from "./pages/teller/TellerPaymentsPage.jsx";
+
 import CartPage from "./pages/customer/CartPage.jsx";
 import CheckoutPage from "./pages/customer/CheckoutPage.jsx";
 import OrderSuccessPage from "./pages/customer/OrderSuccessPage.jsx";
@@ -84,6 +89,15 @@ function App() {
             <Route path="payments" element={<AdminPaymentsPage />} />
             <Route path="reports" element={<AdminReportsPage />} />
             <Route path="account" element={<AdminAccountPage />} />
+          </Route>
+        </Route>
+
+        {/* Teller Portal */}
+        <Route element={<ProtectedRoute allowedRoles={["Teller"]} />}>
+          <Route path="/teller" element={<TellerLayout />}>
+            <Route path="orders" index element={<TellerOrdersPage />} />
+            <Route path="pos" element={<TellerPOSPage />} />
+            <Route path="payments" element={<TellerPaymentsPage />} />
           </Route>
         </Route>
 

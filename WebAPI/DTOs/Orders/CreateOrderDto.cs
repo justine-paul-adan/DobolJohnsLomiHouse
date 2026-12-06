@@ -13,11 +13,10 @@ public class CreateOrderDto
         ErrorMessage = "Customer name cannot contain only whitespace.")]
     public string CustomerName { get; set; } = string.Empty;
 
-    [Required]
     [RegularExpression(
         @"^(09\d{9}|639\d{9}|\+639\d{9})$",
         ErrorMessage = "Please provide a valid Philippine mobile number.")]
-    public string CustomerPhone { get; set; } = string.Empty;
+    public string? CustomerPhone { get; set; } = string.Empty;
 
     [MaxLength(500)]
     public string? CustomerAddress { get; set; }

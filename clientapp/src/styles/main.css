@@ -27,3 +27,9 @@
 @import './admin/admin-payments.css';
 @import './admin/admin-reports.css';
 @import './admin/admin-account.css';
+
+/* Teller */
+@import './teller/teller-layout.css';
+@import "./teller/teller-orders.css";
+@import "./teller/teller-pos.css";
+@import "./teller/teller-payments.css";
