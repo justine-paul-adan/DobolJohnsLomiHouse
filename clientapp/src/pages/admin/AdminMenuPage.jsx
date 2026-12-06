@@ -1,5 +1,4 @@
-
-import { useEffect, useState } from 'react';
+import { useEffect, useState } from "react";
 
 import {
   Utensils,
@@ -12,29 +11,35 @@ import {
   Trash2,
   X,
   ImagePlus,
-} from 'lucide-react';
+  Upload,
+} from "lucide-react";
 
-import { getCategories } from '../../services/categoryService';
+import { getCategories } from "../../services/categoryService";
 
 import {
   getAllMenuItems,
   createMenuItem,
   updateMenuItem,
+  uploadMenuItemImage,
   deleteMenuItem,
-} from '../../services/menuService';
+} from "../../services/menuService";
 
 const initialFormData = {
-  itemCode: '',
-  itemName: '',
-  description: '',
-  categoryId: '',
-  price: '',
-  imageUrl: '',
+  itemCode: "",
+  itemName: "",
+  description: "",
+  categoryId: "",
+  price: "",
+  imageUrl: "",
   isAvailable: true,
 };
 
+const MAX_IMAGE_SIZE = 5 * 1024 * 1024;
+
+const ALLOWED_IMAGE_TYPES = ["image/jpeg", "image/png", "image/webp"];
+
 function formatCurrency(amount) {
-  return Number(amount || 0).toLocaleString('en-PH', {
+  return Number(amount || 0).toLocaleString("en-PH", {
     minimumFractionDigits: 2,
     maximumFractionDigits: 2,
   });
@@ -44,23 +49,42 @@ function AdminMenuPage() {
   const [menuItems, setMenuItems] = useState([]);
   const [categories, setCategories] = useState([]);
 
-  const [searchTerm, setSearchTerm] = useState('');
-  const [selectedCategory, setSelectedCategory] = useState('All');
+  const [searchTerm, setSearchTerm] = useState("");
+  const [selectedCategory, setSelectedCategory] = useState("All");
 
   const [formData, setFormData] = useState(initialFormData);
+  const [selectedImage, setSelectedImage] = useState(null);
+  const [imagePreviewUrl, setImagePreviewUrl] = useState("");
+
   const [editingId, setEditingId] = useState(null);
   const [isFormOpen, setIsFormOpen] = useState(false);
 
   const [isLoading, setIsLoading] = useState(true);
   const [isSaving, setIsSaving] = useState(false);
 
-  const [errorMessage, setErrorMessage] = useState('');
-  const [successMessage, setSuccessMessage] = useState('');
+  const [errorMessage, setErrorMessage] = useState("");
+  const [successMessage, setSuccessMessage] = useState("");
+
+  // Create and clean up the selected image preview.
+  useEffect(() => {
+    if (!selectedImage) {
+      setImagePreviewUrl("");
+      return;
+    }
+
+    const objectUrl = URL.createObjectURL(selectedImage);
+
+    setImagePreviewUrl(objectUrl);
+
+    return () => {
+      URL.revokeObjectURL(objectUrl);
+    };
+  }, [selectedImage]);
 
   async function loadData() {
     try {
       setIsLoading(true);
-      setErrorMessage('');
+      setErrorMessage("");
 
       const [menuData, categoryData] = await Promise.all([
         getAllMenuItems(),
@@ -70,7 +94,7 @@ function AdminMenuPage() {
       setMenuItems(menuData || []);
       setCategories(categoryData || []);
     } catch (error) {
-      setErrorMessage(error.message || 'Unable to load menu items.');
+      setErrorMessage(error.message || "Unable to load menu items.");
     } finally {
       setIsLoading(false);
     }
@@ -85,15 +109,40 @@ function AdminMenuPage() {
 
     setFormData((previous) => ({
       ...previous,
-      [name]: type === 'checkbox' ? checked : value,
+      [name]: type === "checkbox" ? checked : value,
     }));
+  }
+
+  function handleImageChange(event) {
+    const file = event.target.files?.[0];
+
+    if (!file) return;
+
+    setErrorMessage("");
+
+    if (!ALLOWED_IMAGE_TYPES.includes(file.type)) {
+      setErrorMessage("Only JPG, JPEG, and WEBP images are allowed.");
+
+      event.target.value = "";
+      return;
+    }
+
+    if (file.size > MAX_IMAGE_SIZE) {
+      setErrorMessage("Image size must not exceed 5 MB.");
+
+      event.target.value = "";
+      return;
+    }
+
+    setSelectedImage(file);
   }
 
   function openCreateForm() {
     setEditingId(null);
     setFormData(initialFormData);
-    setErrorMessage('');
-    setSuccessMessage('');
+    setSelectedImage(null);
+    setErrorMessage("");
+    setSuccessMessage("");
     setIsFormOpen(true);
   }
 
@@ -101,17 +150,18 @@ function AdminMenuPage() {
     setEditingId(item.menuItemId);
 
     setFormData({
-      itemCode: item.itemCode || '',
-      itemName: item.itemName || '',
-      description: item.description || '',
+      itemCode: item.itemCode || "",
+      itemName: item.itemName || "",
+      description: item.description || "",
       categoryId: String(item.categoryId),
       price: String(item.price),
-      imageUrl: item.imageUrl || '',
+      imageUrl: item.imageUrl || "",
       isAvailable: item.isAvailable,
     });
 
-    setErrorMessage('');
-    setSuccessMessage('');
+    setSelectedImage(null);
+    setErrorMessage("");
+    setSuccessMessage("");
     setIsFormOpen(true);
   }
 
@@ -119,6 +169,7 @@ function AdminMenuPage() {
     setIsFormOpen(false);
     setEditingId(null);
     setFormData(initialFormData);
+    setSelectedImage(null);
   }
 
   async function handleSubmit(event) {
@@ -126,8 +177,10 @@ function AdminMenuPage() {
 
     try {
       setIsSaving(true);
-      setErrorMessage('');
-      setSuccessMessage('');
+      setErrorMessage("");
+      setSuccessMessage("");
+
+      const wasEditing = editingId !== null;
 
       const payload = {
         itemCode: formData.itemCode.trim(),
@@ -139,18 +192,46 @@ function AdminMenuPage() {
         isAvailable: formData.isAvailable,
       };
 
-      if (editingId !== null) {
-        await updateMenuItem(editingId, payload);
-        setSuccessMessage('Menu item updated successfully.');
+      let menuItemId = editingId;
+
+      if (wasEditing) {
+        await updateMenuItem(menuItemId, payload);
       } else {
-        await createMenuItem(payload);
-        setSuccessMessage('Menu item created successfully.');
+        const createdItem = await createMenuItem(payload);
+
+        menuItemId = createdItem?.menuItemId;
+
+        if (!menuItemId) {
+          throw new Error(
+            "Menu item was created, but its ID was not returned by the API.",
+          );
+        }
+
+        // Keep the created item selected if image upload fails.
+        setEditingId(menuItemId);
       }
+
+      if (selectedImage) {
+        await uploadMenuItemImage(menuItemId, selectedImage);
+      }
+
+      setSuccessMessage(
+        wasEditing
+          ? "Menu item updated successfully."
+          : "Menu item created successfully.",
+      );
 
       closeForm();
       await loadData();
     } catch (error) {
-      setErrorMessage(error.message || 'Unable to save menu item.');
+      const message = error.message || "Unable to save menu item.";
+
+      // Refresh the list in case the item was created
+      // before its image upload failed.
+      await loadData();
+
+      // Restore the original error after refreshing.
+      setErrorMessage(message);
     } finally {
       setIsSaving(false);
     }
@@ -158,21 +239,21 @@ function AdminMenuPage() {
 
   async function handleDelete(item) {
     const confirmed = window.confirm(
-      `Are you sure you want to delete "${item.itemName}"?`
+      `Are you sure you want to delete "${item.itemName}"?`,
     );
 
     if (!confirmed) return;
 
     try {
-      setErrorMessage('');
-      setSuccessMessage('');
+      setErrorMessage("");
+      setSuccessMessage("");
 
       await deleteMenuItem(item.menuItemId);
 
-      setSuccessMessage('Menu item deleted successfully.');
+      setSuccessMessage("Menu item deleted successfully.");
       await loadData();
     } catch (error) {
-      setErrorMessage(error.message || 'Unable to delete menu item.');
+      setErrorMessage(error.message || "Unable to delete menu item.");
     }
   }
 
@@ -180,11 +261,11 @@ function AdminMenuPage() {
     const search = searchTerm.toLowerCase();
 
     const matchesSearch =
-      (item.itemName || '').toLowerCase().includes(search) ||
-      (item.itemCode || '').toLowerCase().includes(search);
+      (item.itemName || "").toLowerCase().includes(search) ||
+      (item.itemCode || "").toLowerCase().includes(search);
 
     const matchesCategory =
-      selectedCategory === 'All' ||
+      selectedCategory === "All" ||
       Number(item.categoryId) === Number(selectedCategory);
 
     return matchesSearch && matchesCategory;
@@ -192,7 +273,6 @@ function AdminMenuPage() {
 
   return (
     <div className="admin-menu-page">
-
       {/* Page Heading */}
       <div className="admin-page-heading">
         <div className="admin-page-title">
@@ -219,7 +299,8 @@ function AdminMenuPage() {
         <div className="admin-menu-alert error">
           <AlertCircle size={18} />
           <span>{errorMessage}</span>
-          <button type="button" onClick={() => setErrorMessage('')}>
+
+          <button type="button" onClick={() => setErrorMessage("")}>
             <X size={17} />
           </button>
         </div>
@@ -228,7 +309,8 @@ function AdminMenuPage() {
       {successMessage && (
         <div className="admin-menu-alert success">
           <span>{successMessage}</span>
-          <button type="button" onClick={() => setSuccessMessage('')}>
+
+          <button type="button" onClick={() => setSuccessMessage("")}>
             <X size={17} />
           </button>
         </div>
@@ -256,10 +338,7 @@ function AdminMenuPage() {
           <option value="All">All Categories</option>
 
           {categories.map((category) => (
-            <option
-              key={category.categoryId}
-              value={category.categoryId}
-            >
+            <option key={category.categoryId} value={category.categoryId}>
               {category.categoryName}
             </option>
           ))}
@@ -290,23 +369,15 @@ function AdminMenuPage() {
         <div className="admin-menu-state">
           <Utensils size={36} />
           <strong>No Menu Items Found</strong>
-          <span>
-            Try changing your search or category filter.
-          </span>
+          <span>Try changing your search or category filter.</span>
         </div>
       ) : (
         <div className="admin-menu-grid">
           {filteredMenuItems.map((item) => (
-            <article
-              className="admin-menu-card"
-              key={item.menuItemId}
-            >
+            <article className="admin-menu-card" key={item.menuItemId}>
               <div className="admin-menu-card-image">
                 {item.imageUrl ? (
-                  <img
-                    src={item.imageUrl}
-                    alt={item.itemName}
-                  />
+                  <img src={item.imageUrl} alt={item.itemName} />
                 ) : (
                   <div className="admin-menu-image-placeholder">
                     <ImagePlus size={32} />
@@ -316,10 +387,10 @@ function AdminMenuPage() {
 
                 <span
                   className={`admin-menu-status ${
-                    item.isAvailable ? 'available' : 'unavailable'
+                    item.isAvailable ? "available" : "unavailable"
                   }`}
                 >
-                  {item.isAvailable ? 'Available' : 'Unavailable'}
+                  {item.isAvailable ? "Available" : "Unavailable"}
                 </span>
               </div>
 
@@ -330,11 +401,11 @@ function AdminMenuPage() {
                 </div>
 
                 <p className="admin-menu-card-category">
-                  {item.categoryName || 'Uncategorized'}
+                  {item.categoryName || "Uncategorized"}
                 </p>
 
                 <p className="admin-menu-card-description">
-                  {item.description || 'No description provided.'}
+                  {item.description || "No description provided."}
                 </p>
 
                 <strong className="admin-menu-card-price">
@@ -355,7 +426,11 @@ function AdminMenuPage() {
                     type="button"
                     className="admin-menu-delete-button"
                     disabled={!item.isAvailable}
-                    title={!item.isAvailable ? 'This menu item is already unavailable' : 'Delete menu item'}
+                    title={
+                      !item.isAvailable
+                        ? "This menu item is already unavailable"
+                        : "Delete menu item"
+                    }
                     onClick={() => handleDelete(item)}
                   >
                     <Trash2 size={15} />
@@ -387,8 +462,9 @@ function AdminMenuPage() {
             <div className="admin-menu-modal-header">
               <div>
                 <h2 id="admin-menu-modal-title">
-                  {editingId !== null ? 'Edit Menu Item' : 'Add Menu Item'}
+                  {editingId !== null ? "Edit Menu Item" : "Add Menu Item"}
                 </h2>
+
                 <p>Enter the menu item information below.</p>
               </div>
 
@@ -404,10 +480,10 @@ function AdminMenuPage() {
 
             <form onSubmit={handleSubmit}>
               <div className="admin-menu-modal-body">
-
                 <div className="admin-menu-form-grid">
                   <div className="admin-menu-form-field">
                     <label htmlFor="itemCode">Item Code</label>
+
                     <input
                       id="itemCode"
                       name="itemCode"
@@ -420,6 +496,7 @@ function AdminMenuPage() {
 
                   <div className="admin-menu-form-field">
                     <label htmlFor="itemName">Item Name</label>
+
                     <input
                       id="itemName"
                       name="itemName"
@@ -432,6 +509,7 @@ function AdminMenuPage() {
 
                   <div className="admin-menu-form-field">
                     <label htmlFor="categoryId">Category</label>
+
                     <select
                       id="categoryId"
                       name="categoryId"
@@ -454,6 +532,7 @@ function AdminMenuPage() {
 
                   <div className="admin-menu-form-field">
                     <label htmlFor="price">Price (₱)</label>
+
                     <input
                       id="price"
                       name="price"
@@ -468,6 +547,7 @@ function AdminMenuPage() {
 
                   <div className="admin-menu-form-field full-width">
                     <label htmlFor="description">Description</label>
+
                     <textarea
                       id="description"
                       name="description"
@@ -478,17 +558,59 @@ function AdminMenuPage() {
                     />
                   </div>
 
+                  {/* Image Upload */}
                   <div className="admin-menu-form-field full-width">
-                    <label htmlFor="imageUrl">Image URL</label>
-                    <input
-                      id="imageUrl"
-                      name="imageUrl"
-                      type="url"
-                      placeholder="https://example.com/image.jpg"
-                      maxLength={500}
-                      value={formData.imageUrl}
-                      onChange={handleInputChange}
-                    />
+                    <label htmlFor="menuItemImage">Menu Item Image</label>
+
+                    <div className="admin-menu-image-upload">
+                      <div className="admin-menu-image-preview">
+                        {imagePreviewUrl || formData.imageUrl ? (
+                          <img
+                            src={imagePreviewUrl || formData.imageUrl}
+                            alt="Menu item preview"
+                          />
+                        ) : (
+                          <div className="admin-menu-image-placeholder">
+                            <ImagePlus size={34} />
+                            <span>No image selected</span>
+                          </div>
+                        )}
+                      </div>
+
+                      <div className="admin-menu-image-upload-controls">
+                        <label
+                          htmlFor="menuItemImage"
+                          className="admin-menu-image-upload-button"
+                        >
+                          <Upload size={16} />
+                          Choose Image
+                        </label>
+
+                        <input
+                          id="menuItemImage"
+                          type="file"
+                          accept=".jpg,.jpeg,.png,.webp,image/jpeg,image/png,image/webp"
+                          onChange={handleImageChange}
+                          disabled={isSaving}
+                        />
+
+                        <span className="admin-menu-image-help">
+                          JPG, PNG, or WEBP. Maximum size: 5 MB.
+                        </span>
+
+                        {selectedImage && (
+                          <span className="admin-menu-selected-file">
+                            {selectedImage.name}
+                          </span>
+                        )}
+
+                        {!selectedImage && formData.imageUrl && (
+                          <span className="admin-menu-image-help">
+                            Current image will be kept unless replaced.
+                          </span>
+                        )}
+                      </div>
+                    </div>
                   </div>
                 </div>
 
@@ -524,9 +646,9 @@ function AdminMenuPage() {
                       Saving...
                     </>
                   ) : editingId !== null ? (
-                    'Update Menu Item'
+                    "Update Menu Item"
                   ) : (
-                    'Create Menu Item'
+                    "Create Menu Item"
                   )}
                 </button>
               </div>

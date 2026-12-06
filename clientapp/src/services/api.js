@@ -1,3 +1,4 @@
+
 const API_BASE_URL = import.meta.env.VITE_API_BASE_URL?.replace(/\/+$/, '');
 
 function getHeaders() {
@@ -5,6 +6,16 @@ function getHeaders() {
 
   return {
     'Content-Type': 'application/json',
+    ...(token && {
+      Authorization: `Bearer ${token}`,
+    }),
+  };
+}
+
+function getAuthHeaders() {
+  const token = localStorage.getItem('token');
+
+  return {
     ...(token && {
       Authorization: `Bearer ${token}`,
     }),
@@ -50,6 +61,20 @@ export async function apiPost(endpoint, data) {
     method: 'POST',
     headers: getHeaders(),
     body: JSON.stringify(data),
+  });
+
+  return handleResponse(response);
+}
+
+export async function apiPostFormData(endpoint, formData) {
+  if (!API_BASE_URL) {
+    throw new Error('API base URL is not configured.');
+  }
+
+  const response = await fetch(`${API_BASE_URL}${endpoint}`, {
+    method: 'POST',
+    headers: getAuthHeaders(),
+    body: formData,
   });
 
   return handleResponse(response);

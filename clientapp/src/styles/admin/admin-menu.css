@@ -98,6 +98,8 @@
 
 .admin-menu-alert span {
   flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
 }
 
 .admin-menu-alert.error {
@@ -116,6 +118,7 @@
   display: flex;
   align-items: center;
   justify-content: center;
+  flex-shrink: 0;
   padding: 3px;
   border: 0;
   background: transparent;
@@ -243,6 +246,7 @@
   height: 100%;
   color: #a99b89;
   font-size: 11px;
+  text-align: center;
 }
 
 .admin-menu-status {
@@ -313,7 +317,7 @@
   font-size: 11px;
   line-height: 1.4;
   -webkit-box-orient: vertical;
-  /* -webkit-line-clamp: 2; */
+  -webkit-line-clamp: 2;
 }
 
 .admin-menu-card-price {
@@ -489,6 +493,7 @@
   display: flex;
   align-items: center;
   justify-content: center;
+  flex-shrink: 0;
   width: 32px;
   height: 32px;
   border: 0;
@@ -498,17 +503,22 @@
   cursor: pointer;
 }
 
-.admin-menu-modal-header > button:hover {
+.admin-menu-modal-header > button:hover:not(:disabled) {
   background: #eaded1;
 }
 
-.admin-menu-modal-body {
-  padding: 20px 22px;
+.admin-menu-modal-header > button:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
 }
 
 /* =========================================
    MODAL FORM
 ========================================= */
+
+.admin-menu-modal-body {
+  padding: 20px 22px;
+}
 
 .admin-menu-form-grid {
   display: grid;
@@ -527,7 +537,7 @@
   grid-column: 1 / -1;
 }
 
-.admin-menu-form-field label {
+.admin-menu-form-field > label {
   color: #42362d;
   font-size: 12px;
   font-weight: 700;
@@ -564,6 +574,100 @@
   border-color: #d90000;
   box-shadow: 0 0 0 3px rgba(217, 0, 0, 0.07);
 }
+
+/* =========================================
+   IMAGE UPLOAD AND PREVIEW
+========================================= */
+
+.admin-menu-image-upload {
+  display: grid;
+  grid-template-columns: 150px minmax(0, 1fr);
+  align-items: center;
+  gap: 16px;
+  min-width: 0;
+  padding: 12px;
+  border: 1px dashed #e5dace;
+  border-radius: 9px;
+  background: #fffaf3;
+}
+
+.admin-menu-image-preview {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 150px;
+  height: 115px;
+  overflow: hidden;
+  border: 1px solid #f0e4d6;
+  border-radius: 8px;
+  background: #fff0df;
+}
+
+.admin-menu-image-preview img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.admin-menu-image-upload-controls {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 9px;
+  min-width: 0;
+}
+
+.admin-menu-image-upload-controls input[type="file"] {
+  display: none;
+}
+
+.admin-menu-image-upload-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  min-height: 36px;
+  padding: 8px 13px;
+  border-radius: 7px;
+  background: #d90000;
+  color: #fff !important;
+  font-size: 12px !important;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background 0.2s ease, transform 0.2s ease;
+}
+
+.admin-menu-image-upload-button:hover {
+  background: #ad0000;
+  transform: translateY(-1px);
+}
+
+.admin-menu-image-upload-button:focus-within {
+  outline: 3px solid rgba(217, 0, 0, 0.18);
+  outline-offset: 2px;
+}
+
+.admin-menu-image-help {
+  color: #887d72;
+  font-size: 11px;
+  line-height: 1.5;
+}
+
+.admin-menu-selected-file {
+  display: block;
+  max-width: 100%;
+  overflow: hidden;
+  color: #24753b;
+  font-size: 11px;
+  font-weight: 600;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* =========================================
+   AVAILABILITY
+========================================= */
 
 .admin-menu-availability {
   display: inline-flex;
@@ -673,6 +777,20 @@
 
   .admin-menu-form-field.full-width {
     grid-column: auto;
+  }
+
+  .admin-menu-image-upload {
+    grid-template-columns: 1fr;
+    gap: 12px;
+  }
+
+  .admin-menu-image-preview {
+    width: 100%;
+    height: 180px;
+  }
+
+  .admin-menu-image-upload-controls {
+    width: 100%;
   }
 
   .admin-menu-modal-overlay {

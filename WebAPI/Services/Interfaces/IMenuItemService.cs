@@ -15,4 +15,6 @@ public interface IMenuItemService
     Task<bool> UpdateAsync(int id, UpdateMenuItemDto dto);
 
     Task<bool> DeleteAsync(int id);
+
+    Task<string?> UploadImageAsync(int id, IFormFile file);
 }

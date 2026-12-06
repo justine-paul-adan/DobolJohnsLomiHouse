@@ -1,4 +1,7 @@
-﻿using Microsoft.EntityFrameworkCore;
+﻿
+using CloudinaryDotNet;
+using CloudinaryDotNet.Actions;
+using Microsoft.EntityFrameworkCore;
 using WebAPI.Data;
 using WebAPI.DTOs.MenuItems;
 using WebAPI.Models;
@@ -9,10 +12,17 @@ namespace WebAPI.Services;
 public class MenuItemService : IMenuItemService
 {
     private readonly AppDbContext _context;
+    private readonly Cloudinary _cloudinary;
+    private readonly ILogger<MenuItemService> _logger;
 
-    public MenuItemService(AppDbContext context)
+    public MenuItemService(
+        AppDbContext context,
+        Cloudinary cloudinary,
+        ILogger<MenuItemService> logger)
     {
         _context = context;
+        _cloudinary = cloudinary;
+        _logger = logger;
     }
 
     public async Task<IEnumerable<MenuItemDto>> GetAllAsync()
@@ -161,5 +171,168 @@ public class MenuItemService : IMenuItemService
         await _context.SaveChangesAsync();
 
         return true;
+    }
+
+    public async Task<string?> UploadImageAsync(
+        int id,
+        IFormFile file)
+    {
+        var menuItem = await _context.MenuItems
+            .FirstOrDefaultAsync(m => m.MenuItemId == id);
+
+        if (menuItem is null)
+        {
+            return null;
+        }
+
+        // Keep the existing image URL until the new image is saved.
+        var oldImageUrl = menuItem.ImageUrl;
+
+        using var stream = file.OpenReadStream();
+
+        var uploadParams = new ImageUploadParams
+        {
+            File = new FileDescription(file.FileName, stream),
+            Folder = "dobol-johns/menu-items",
+            PublicId = Guid.NewGuid().ToString()
+        };
+
+        var uploadResult = await _cloudinary.UploadAsync(uploadParams);
+
+        if (uploadResult.Error is not null ||
+            string.IsNullOrWhiteSpace(uploadResult.SecureUrl?.ToString()) ||
+            string.IsNullOrWhiteSpace(uploadResult.PublicId))
+        {
+            throw new InvalidOperationException(
+                "Failed to upload menu item image to Cloudinary.");
+        }
+
+        // Update the database with the new image.
+        menuItem.ImageUrl = uploadResult.SecureUrl.ToString();
+        menuItem.UpdatedDate = DateTime.UtcNow;
+
+        try
+        {
+            await _context.SaveChangesAsync();
+        }
+        catch
+        {
+            // Database save failed. Attempt to remove the newly uploaded image.
+            try
+            {
+                await DeleteCloudinaryImageAsync(uploadResult.PublicId);
+            }
+            catch (Exception ex)
+            {
+                _logger.LogWarning(
+                    ex,
+                    "Unable to clean up the newly uploaded Cloudinary image {PublicId}.",
+                    uploadResult.PublicId);
+            }
+
+            throw;
+        }
+
+        // The new image is safely saved.
+        // Now we can remove the previous Cloudinary image.
+        var oldPublicId = GetCloudinaryPublicId(oldImageUrl);
+
+        if (!string.IsNullOrWhiteSpace(oldPublicId))
+        {
+            try
+            {
+                await DeleteCloudinaryImageAsync(oldPublicId);
+            }
+            catch (Exception ex)
+            {
+                // Do not fail the successful image replacement
+                // just because cleanup of the old image failed.
+                _logger.LogWarning(
+                    ex,
+                    "Unable to delete the previous Cloudinary image {PublicId}.",
+                    oldPublicId);
+            }
+        }
+
+        return menuItem.ImageUrl;
+    }
+
+    private async Task DeleteCloudinaryImageAsync(string publicId)
+    {
+        var deletionParams = new DeletionParams(publicId);
+
+        var deletionResult = await _cloudinary.DestroyAsync(deletionParams);
+
+        if (deletionResult.Error is not null)
+        {
+            throw new InvalidOperationException(
+                $"Cloudinary image deletion failed: {deletionResult.Error.Message}");
+        }
+    }
+
+    private static string? GetCloudinaryPublicId(string? imageUrl)
+    {
+        if (string.IsNullOrWhiteSpace(imageUrl) ||
+            !Uri.TryCreate(imageUrl, UriKind.Absolute, out var uri))
+        {
+            return null;
+        }
+
+        // Only process URLs hosted by Cloudinary.
+        if (!uri.Host.EndsWith(
+            "cloudinary.com",
+            StringComparison.OrdinalIgnoreCase))
+        {
+            return null;
+        }
+
+        var segments = uri.Segments;
+
+        var uploadIndex = Array.FindIndex(
+            segments,
+            segment => segment.Trim('/') == "upload");
+
+        if (uploadIndex < 0)
+        {
+            return null;
+        }
+
+        var startIndex = uploadIndex + 1;
+
+        // Skip the version segment, for example v1234567890.
+        if (startIndex < segments.Length)
+        {
+            var version = segments[startIndex].Trim('/');
+
+            if (version.Length > 1 &&
+                version[0] == 'v' &&
+                version[1..].All(char.IsDigit))
+            {
+                startIndex++;
+            }
+        }
+
+        if (startIndex >= segments.Length)
+        {
+            return null;
+        }
+
+        var publicId = string.Join(
+            "",
+            segments.Skip(startIndex));
+
+        publicId = Uri.UnescapeDataString(publicId);
+
+        // Remove the file extension.
+        var extensionIndex = publicId.LastIndexOf('.');
+
+        if (extensionIndex > publicId.LastIndexOf('/'))
+        {
+            publicId = publicId[..extensionIndex];
+        }
+
+        return string.IsNullOrWhiteSpace(publicId)
+            ? null
+            : publicId;
     }
 }

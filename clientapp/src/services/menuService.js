@@ -1,4 +1,11 @@
-import { apiGet, apiPost, apiPut, apiDelete } from './api';
+
+import {
+  apiGet,
+  apiPost,
+  apiPut,
+  apiDelete,
+  apiPostFormData,
+} from './api';
 
 export async function getAvailableMenuItems() {
   return await apiGet('/api/MenuItems/available');
@@ -22,4 +29,15 @@ export async function updateMenuItem(menuItemId, menuItem) {
 
 export async function deleteMenuItem(menuItemId) {
   return await apiDelete(`/api/MenuItems/${menuItemId}`);
+}
+
+export async function uploadMenuItemImage(menuItemId, file) {
+  const formData = new FormData();
+
+  formData.append('file', file);
+
+  return await apiPostFormData(
+    `/api/MenuItems/${menuItemId}/image`,
+    formData
+  );
 }

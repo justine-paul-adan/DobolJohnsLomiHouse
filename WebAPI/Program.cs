@@ -1,3 +1,4 @@
+using CloudinaryDotNet;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
@@ -35,6 +36,27 @@ builder.Services
     .AddDefaultTokenProviders();
 
 builder.Services.AddOpenApi();
+
+builder.Services.AddSingleton<Cloudinary>(serviceProvider =>
+{
+    var configuration = serviceProvider.GetRequiredService<IConfiguration>();
+
+    var cloudName = configuration["Cloudinary:CloudName"];
+    var apiKey = configuration["Cloudinary:ApiKey"];
+    var apiSecret = configuration["Cloudinary:ApiSecret"];
+
+    if (string.IsNullOrWhiteSpace(cloudName) ||
+        string.IsNullOrWhiteSpace(apiKey) ||
+        string.IsNullOrWhiteSpace(apiSecret))
+    {
+        throw new InvalidOperationException(
+            "Cloudinary configuration is missing.");
+    }
+
+    var account = new Account(cloudName, apiKey, apiSecret);
+
+    return new Cloudinary(account);
+});
 
 var frontendUrl = builder.Configuration["FrontendUrl"];
 
