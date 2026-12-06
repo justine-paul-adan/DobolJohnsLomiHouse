@@ -1,3 +1,4 @@
+
 import { useEffect, useState } from "react";
 import { Link, NavLink, useLocation, useNavigate } from "react-router-dom";
 import {
@@ -52,19 +53,19 @@ function CustomerHeader() {
       const menuPosition =
         menuSection.getBoundingClientRect().top + window.scrollY;
 
-     if (window.scrollY + headerHeight >= menuPosition - 20) {
-  setActiveSection("menu");
-} else {
-  setActiveSection("home");
+      if (window.scrollY + headerHeight >= menuPosition - 20) {
+        setActiveSection("menu");
+      } else {
+        setActiveSection("home");
 
-  if (window.location.hash === "#order-menu") {
-    window.history.replaceState(
-      null,
-      "",
-      window.location.pathname + window.location.search
-    );
-  }
-}
+        if (window.location.hash === "#order-menu") {
+          window.history.replaceState(
+            null,
+            "",
+            window.location.pathname + window.location.search
+          );
+        }
+      }
     }
 
     updateActiveSection();
@@ -152,6 +153,17 @@ function CustomerHeader() {
             <>
               {isAuthenticated ? (
                 <>
+                  <NavLink
+                    to="/my-account"
+                    className={({ isActive }) =>
+                      isActive ? "active customer-account-link" : "customer-account-link"
+                    }
+                    onClick={closeMenu}
+                  >
+                    <UserRound size={17} />
+                    <span>My Account</span>
+                  </NavLink>
+
                   <span className="customer-user-name">
                     Hello, {user?.firstName}!
                   </span>

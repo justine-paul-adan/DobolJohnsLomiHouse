@@ -3,27 +3,31 @@ import { useEffect, useState } from "react";
 import {
   UserRound,
   LockKeyhole,
-  Save,
-  KeyRound,
   Mail,
   Phone,
+  Save,
+  KeyRound,
   X,
 } from "lucide-react";
 
+import { useAuth } from "../../context/AuthContext.jsx";
 import {
   getMyProfile,
   updateMyProfile,
   changeMyPassword,
-} from "../../services/userService";
+} from "../../services/userService.js";
 
-function TellerAccountPage() {
+function MyAccountPage() {
+  const { updateUser } = useAuth();
+
   const [profile, setProfile] = useState({
     firstName: "",
     lastName: "",
     email: "",
     phoneNumber: "",
-    role: "",
   });
+
+  const [originalProfile, setOriginalProfile] = useState(null);
 
   const [password, setPassword] = useState({
     currentPassword: "",
@@ -39,41 +43,40 @@ function TellerAccountPage() {
   const [profileMessage, setProfileMessage] = useState("");
   const [passwordMessage, setPasswordMessage] = useState("");
   const [error, setError] = useState("");
-  const [originalProfile, setOriginalProfile] = useState(null);
 
   useEffect(() => {
+    async function loadProfile() {
+      try {
+        setLoading(true);
+        setError("");
+
+        const response = await getMyProfile();
+
+        const loadedProfile = {
+          firstName: response.firstName || "",
+          lastName: response.lastName || "",
+          email: response.email || "",
+          phoneNumber: response.phoneNumber || "",
+        };
+
+        setProfile(loadedProfile);
+        setOriginalProfile(loadedProfile);
+      } catch (err) {
+        setError(
+          err.response?.data?.message ||
+            err.message ||
+            "Unable to load account information."
+        );
+      } finally {
+        setLoading(false);
+      }
+    }
+
     loadProfile();
   }, []);
 
-  const loadProfile = async () => {
-    try {
-      setLoading(true);
-      setError("");
-
-      const response = await getMyProfile();
-
-      const loadedProfile = {
-        firstName: response.firstName || "",
-        lastName: response.lastName || "",
-        email: response.email || "",
-        phoneNumber: response.phoneNumber || "",
-        role: response.role || "",
-      };
-
-      setProfile(loadedProfile);
-      setOriginalProfile(loadedProfile);
-    } catch (err) {
-      setError(
-        err.response?.data?.message ||
-          "Unable to load account information.",
-      );
-    } finally {
-      setLoading(false);
-    }
-  };
-
-  const handleProfileChange = (e) => {
-    const { name, value } = e.target;
+  const handleProfileChange = (event) => {
+    const { name, value } = event.target;
 
     setProfile((previous) => ({
       ...previous,
@@ -89,33 +92,58 @@ function TellerAccountPage() {
       profile.lastName !== originalProfile.lastName ||
       profile.phoneNumber !== originalProfile.phoneNumber);
 
-  const handleSaveProfile = async (e) => {
-    e.preventDefault();
+  const handleSaveProfile = async (event) => {
+    event.preventDefault();
+
+    setProfileMessage("");
+    setError("");
+
+    if (!profile.firstName.trim() || !profile.lastName.trim()) {
+      setError("First name and last name are required.");
+      return;
+    }
+
+    if (!profile.phoneNumber.trim()) {
+      setError("Mobile number is required.");
+      return;
+    }
 
     try {
       setSavingProfile(true);
-      setProfileMessage("");
-      setError("");
 
-      await updateMyProfile(profile);
+      const response = await updateMyProfile(profile);
 
-      setOriginalProfile({ ...profile });
+      const updatedProfile = {
+        firstName: response.firstName || profile.firstName,
+        lastName: response.lastName || profile.lastName,
+        email: response.email || profile.email,
+        phoneNumber: response.phoneNumber || profile.phoneNumber,
+      };
 
-      setProfileMessage(
-        "Account information updated successfully.",
-      );
+      setProfile(updatedProfile);
+      setOriginalProfile(updatedProfile);
+
+      updateUser({
+        firstName: updatedProfile.firstName,
+        lastName: updatedProfile.lastName,
+        email: updatedProfile.email,
+        phoneNumber: updatedProfile.phoneNumber,
+      });
+
+      setProfileMessage("Account information updated successfully.");
     } catch (err) {
       setError(
         err.response?.data?.message ||
-          "Unable to update account information.",
+          err.message ||
+          "Unable to update account information."
       );
     } finally {
       setSavingProfile(false);
     }
   };
 
-  const handlePasswordChange = (e) => {
-    const { name, value } = e.target;
+  const handlePasswordChange = (event) => {
+    const { name, value } = event.target;
 
     setPassword((previous) => ({
       ...previous,
@@ -123,14 +151,34 @@ function TellerAccountPage() {
     }));
   };
 
-  const handleChangePassword = async (e) => {
-    e.preventDefault();
+  const closePasswordModal = () => {
+    if (savingPassword) return;
+
+    setShowPasswordModal(false);
+    setPasswordMessage("");
+
+    setPassword({
+      currentPassword: "",
+      newPassword: "",
+      confirmNewPassword: "",
+    });
+  };
+
+  const handleChangePassword = async (event) => {
+    event.preventDefault();
 
     setPasswordMessage("");
 
+    if (password.newPassword.length < 8) {
+      setPasswordMessage(
+        "Your new password must contain at least 8 characters."
+      );
+      return;
+    }
+
     if (password.newPassword !== password.confirmNewPassword) {
       setPasswordMessage(
-        "New password and confirmation do not match.",
+        "New password and confirmation do not match."
       );
       return;
     }
@@ -151,7 +199,8 @@ function TellerAccountPage() {
     } catch (err) {
       setPasswordMessage(
         err.response?.data?.message ||
-          "Unable to change password.",
+          err.message ||
+          "Unable to change password."
       );
     } finally {
       setSavingPassword(false);
@@ -200,44 +249,46 @@ function TellerAccountPage() {
         <form onSubmit={handleSaveProfile}>
           <div className="admin-account-form-grid">
             <div className="admin-account-field">
-              <label htmlFor="teller-firstName">First Name</label>
+              <label htmlFor="customer-firstName">First Name</label>
 
               <div className="admin-account-input-wrapper">
                 <UserRound size={16} />
                 <input
-                  id="teller-firstName"
+                  id="customer-firstName"
                   type="text"
                   name="firstName"
                   value={profile.firstName}
                   onChange={handleProfileChange}
+                  maxLength={100}
                   required
                 />
               </div>
             </div>
 
             <div className="admin-account-field">
-              <label htmlFor="teller-lastName">Last Name</label>
+              <label htmlFor="customer-lastName">Last Name</label>
 
               <div className="admin-account-input-wrapper">
                 <UserRound size={16} />
                 <input
-                  id="teller-lastName"
+                  id="customer-lastName"
                   type="text"
                   name="lastName"
                   value={profile.lastName}
                   onChange={handleProfileChange}
+                  maxLength={100}
                   required
                 />
               </div>
             </div>
 
             <div className="admin-account-field full-width">
-              <label htmlFor="teller-email">Email Address</label>
+              <label htmlFor="customer-email">Email Address</label>
 
               <div className="admin-account-input-wrapper disabled">
                 <Mail size={16} />
                 <input
-                  id="teller-email"
+                  id="customer-email"
                   type="email"
                   value={profile.email}
                   disabled
@@ -248,18 +299,20 @@ function TellerAccountPage() {
             </div>
 
             <div className="admin-account-field full-width">
-              <label htmlFor="teller-phoneNumber">
+              <label htmlFor="customer-phoneNumber">
                 Mobile Number
               </label>
 
               <div className="admin-account-input-wrapper">
                 <Phone size={16} />
                 <input
-                  id="teller-phoneNumber"
+                  id="customer-phoneNumber"
                   type="tel"
                   name="phoneNumber"
                   value={profile.phoneNumber}
                   onChange={handleProfileChange}
+                  maxLength={20}
+                  required
                 />
               </div>
             </div>
@@ -316,6 +369,11 @@ function TellerAccountPage() {
             className="admin-account-password-button"
             onClick={() => {
               setPasswordMessage("");
+              setPassword({
+                currentPassword: "",
+                newPassword: "",
+                confirmNewPassword: "",
+              });
               setShowPasswordModal(true);
             }}
           >
@@ -329,22 +387,31 @@ function TellerAccountPage() {
       {showPasswordModal && (
         <div
           className="admin-account-modal-overlay"
-          onClick={() => setShowPasswordModal(false)}
+          onClick={(event) => {
+            if (event.target === event.currentTarget) {
+              closePasswordModal();
+            }
+          }}
         >
           <div
             className="admin-account-modal"
-            onClick={(e) => e.stopPropagation()}
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="customer-password-title"
+            onClick={(event) => event.stopPropagation()}
           >
             <div className="admin-account-modal-header">
               <div>
-                <h2>Change Password</h2>
+                <h2 id="customer-password-title">Change Password</h2>
                 <p>Enter your current and new password.</p>
               </div>
 
               <button
                 type="button"
                 className="admin-account-modal-close"
-                onClick={() => setShowPasswordModal(false)}
+                onClick={closePasswordModal}
+                disabled={savingPassword}
+                aria-label="Close modal"
               >
                 <X size={20} />
               </button>
@@ -353,11 +420,11 @@ function TellerAccountPage() {
             <form onSubmit={handleChangePassword}>
               <div className="admin-account-password-fields">
                 <div className="admin-account-field">
-                  <label htmlFor="teller-currentPassword">
+                  <label htmlFor="customer-currentPassword">
                     Current Password
                   </label>
                   <input
-                    id="teller-currentPassword"
+                    id="customer-currentPassword"
                     type="password"
                     name="currentPassword"
                     value={password.currentPassword}
@@ -368,26 +435,28 @@ function TellerAccountPage() {
                 </div>
 
                 <div className="admin-account-field">
-                  <label htmlFor="teller-newPassword">
+                  <label htmlFor="customer-newPassword">
                     New Password
                   </label>
                   <input
-                    id="teller-newPassword"
+                    id="customer-newPassword"
                     type="password"
                     name="newPassword"
                     value={password.newPassword}
                     onChange={handlePasswordChange}
                     autoComplete="new-password"
+                    minLength={8}
                     required
                   />
+                  <small>Use at least 8 characters.</small>
                 </div>
 
                 <div className="admin-account-field">
-                  <label htmlFor="teller-confirmNewPassword">
+                  <label htmlFor="customer-confirmNewPassword">
                     Confirm New Password
                   </label>
                   <input
-                    id="teller-confirmNewPassword"
+                    id="customer-confirmNewPassword"
                     type="password"
                     name="confirmNewPassword"
                     value={password.confirmNewPassword}
@@ -408,7 +477,8 @@ function TellerAccountPage() {
                 <button
                   type="button"
                   className="admin-account-cancel-button"
-                  onClick={() => setShowPasswordModal(false)}
+                  onClick={closePasswordModal}
+                  disabled={savingPassword}
                 >
                   Cancel
                 </button>
@@ -419,9 +489,7 @@ function TellerAccountPage() {
                   disabled={savingPassword}
                 >
                   <KeyRound size={16} />
-                  {savingPassword
-                    ? "Updating..."
-                    : "Update Password"}
+                  {savingPassword ? "Updating..." : "Update Password"}
                 </button>
               </div>
             </form>
@@ -432,4 +500,4 @@ function TellerAccountPage() {
   );
 }
 
-export default TellerAccountPage;
+export default MyAccountPage;

@@ -24,6 +24,7 @@ import TellerLayout from "./layouts/TellerLayout.jsx";
 import TellerOrdersPage from "./pages/teller/TellerOrdersPage.jsx";
 import TellerPOSPage from "./pages/teller/TellerPOSPage.jsx";
 import TellerPaymentsPage from "./pages/teller/TellerPaymentsPage.jsx";
+import TellerAccountPage from "./pages/teller/TellerAccountPage.jsx";
 
 import CartPage from "./pages/customer/CartPage.jsx";
 import CheckoutPage from "./pages/customer/CheckoutPage.jsx";
@@ -98,6 +99,7 @@ function App() {
             <Route path="orders" index element={<TellerOrdersPage />} />
             <Route path="pos" element={<TellerPOSPage />} />
             <Route path="payments" element={<TellerPaymentsPage />} />
+            <Route path="account" element={<TellerAccountPage />} />
           </Route>
         </Route>
 
