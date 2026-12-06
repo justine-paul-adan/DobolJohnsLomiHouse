@@ -1,0 +1,894 @@
+
+/* =========================================
+   TELLER PAYMENT MANAGEMENT
+========================================= */
+
+.teller-payments-page {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+  width: 100%;
+  color: #252525;
+  min-width: 0;
+}
+
+/* =========================================
+   PAGE HEADER
+========================================= */
+
+.teller-payments-page .teller-orders-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.teller-payments-page .teller-orders-heading h1 {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  margin: 0 0 7px;
+  color: #d90000;
+  font-size: 27px;
+  font-weight: 800;
+}
+
+.teller-payments-page .teller-orders-heading p {
+  margin: 0;
+  color: #777;
+  font-size: 14px;
+}
+
+/* =========================================
+   ALERTS
+========================================= */
+
+.teller-payments-page .teller-orders-alert {
+  padding: 13px 16px;
+  border-radius: 8px;
+  font-size: 13px;
+}
+
+.teller-payments-page .teller-orders-error {
+  border: 1px solid #f3caca;
+  background: #fff0f0;
+  color: #b00000;
+}
+
+.teller-payments-page .teller-orders-success {
+  border: 1px solid #c8e9d0;
+  background: #eaf8ee;
+  color: #258044;
+}
+
+/* =========================================
+   NEW ORDER PAYMENT SECTION
+========================================= */
+
+.teller-new-payment-card {
+  overflow: hidden;
+  border: 1px solid #f0e3d3;
+  border-radius: 13px;
+  background: #fff;
+  box-shadow: 0 3px 14px rgba(0, 0, 0, 0.045);
+}
+
+.teller-new-payment-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 18px;
+  padding: 20px 23px;
+  border-bottom: 1px solid #f0e8dd;
+  background: #fff7eb;
+}
+
+.teller-new-payment-heading > div {
+  display: flex;
+  align-items: center;
+  gap: 13px;
+  min-width: 0;
+}
+
+.teller-new-payment-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  width: 45px;
+  height: 45px;
+  border-radius: 10px;
+  background: #ffe9dc;
+  color: #e34b00;
+}
+
+.teller-new-payment-heading h2 {
+  margin: 0 0 5px;
+  color: #d90000;
+  font-size: 19px;
+  font-weight: 800;
+}
+
+.teller-new-payment-heading p {
+  margin: 0;
+  color: #777;
+  font-size: 12px;
+}
+
+.teller-new-payment-order-number {
+  flex-shrink: 0;
+  padding: 8px 13px;
+  border: 1px solid #f2d5c2;
+  border-radius: 7px;
+  background: #fff;
+  color: #d90000;
+  font-size: 12px;
+  font-weight: 800;
+}
+
+.teller-new-payment-content {
+  display: grid;
+  grid-template-columns: minmax(0, 1.45fr) minmax(270px, 0.85fr);
+  gap: 25px;
+  padding: 23px;
+}
+
+.teller-new-payment-order-details,
+.teller-new-payment-checkout {
+  min-width: 0;
+}
+
+.teller-new-payment-order-details h3,
+.teller-new-payment-checkout h3 {
+  margin: 0 0 17px;
+  color: #292929;
+  font-size: 15px;
+  font-weight: 800;
+}
+
+.teller-new-payment-info-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+}
+
+.teller-new-payment-info-grid > div {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  min-width: 0;
+  padding: 13px;
+  border: 1px solid #f0e9df;
+  border-radius: 9px;
+  background: #fffaf4;
+}
+
+.teller-new-payment-info-grid span {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  color: #888;
+  font-size: 11px;
+  font-weight: 600;
+}
+
+.teller-new-payment-info-grid strong {
+  color: #292929;
+  font-size: 13px;
+  font-weight: 700;
+  overflow-wrap: anywhere;
+}
+
+.teller-new-payment-items-title {
+  margin-top: 23px !important;
+  margin-bottom: 12px !important;
+}
+
+.teller-new-payment-items {
+  display: flex;
+  flex-direction: column;
+  border: 1px solid #f0e9df;
+  border-radius: 9px;
+  overflow: hidden;
+}
+
+.teller-new-payment-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 15px;
+  padding: 13px 15px;
+  border-bottom: 1px solid #f1ece5;
+}
+
+.teller-new-payment-item:last-child {
+  border-bottom: none;
+}
+
+.teller-new-payment-item > div {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  min-width: 0;
+}
+
+.teller-new-payment-item > div strong {
+  color: #292929;
+  font-size: 13px;
+  overflow-wrap: anywhere;
+}
+
+.teller-new-payment-item span {
+  color: #888;
+  font-size: 11px;
+}
+
+.teller-new-payment-item > strong {
+  flex-shrink: 0;
+  color: #333;
+  font-size: 13px;
+}
+
+/* =========================================
+   NEW PAYMENT CHECKOUT
+========================================= */
+
+.teller-new-payment-checkout {
+  padding: 20px;
+  border: 1px solid #f0e4d6;
+  border-radius: 11px;
+  background: #fffaf2;
+}
+
+.teller-new-payment-checkout h3 {
+  margin-bottom: 20px;
+}
+
+.teller-new-payment-total-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 14px;
+  color: #777;
+  font-size: 13px;
+}
+
+.teller-new-payment-total-row strong {
+  color: #333;
+  font-size: 13px;
+}
+
+.teller-new-payment-grand-total {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: 17px;
+  padding-top: 17px;
+  border-top: 1px dashed #e3d5c5;
+}
+
+.teller-new-payment-grand-total span {
+  color: #292929;
+  font-size: 14px;
+  font-weight: 800;
+}
+
+.teller-new-payment-grand-total strong {
+  color: #d90000;
+  font-size: 22px;
+  font-weight: 900;
+}
+
+.teller-new-payment-label {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-top: 20px;
+  color: #333;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.teller-new-payment-label select,
+.teller-new-payment-label input {
+  width: 100%;
+  min-width: 0;
+  padding: 12px 13px;
+  border: 1px solid #e5dbce;
+  border-radius: 7px;
+  outline: none;
+  background: #fff;
+  color: #333;
+  font-size: 13px;
+}
+
+.teller-new-payment-label select:focus,
+.teller-new-payment-label input:focus {
+  border-color: #d90000;
+  box-shadow: 0 0 0 3px rgba(217, 0, 0, 0.07);
+}
+
+.teller-new-payment-label input::placeholder {
+  color: #aaa;
+}
+
+.teller-new-payment-submit {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  width: 100%;
+  margin-top: 23px;
+  padding: 13px 16px;
+  border: none;
+  border-radius: 8px;
+  background: #d90000;
+  color: #fff;
+  font-size: 13px;
+  font-weight: 800;
+  cursor: pointer;
+  transition: 0.2s;
+}
+
+.teller-new-payment-submit:hover:not(:disabled) {
+  background: #a90000;
+}
+
+.teller-new-payment-submit:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.teller-new-payment-checking {
+  margin: 18px 0 0;
+  color: #888;
+  font-size: 12px;
+  text-align: center;
+}
+
+.teller-new-payment-existing {
+  display: flex;
+  align-items: flex-start;
+  gap: 11px;
+  margin-top: 22px;
+  padding: 14px;
+  border: 1px solid #c8e9d0;
+  border-radius: 8px;
+  background: #eaf8ee;
+  color: #258044;
+}
+
+.teller-new-payment-existing > svg {
+  flex-shrink: 0;
+}
+
+.teller-new-payment-existing > div {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  min-width: 0;
+}
+
+.teller-new-payment-existing strong {
+  font-size: 12px;
+}
+
+.teller-new-payment-existing span {
+  color: #39794c;
+  font-size: 11px;
+  overflow-wrap: anywhere;
+}
+
+/* =========================================
+   PAYMENT SUMMARY CARDS
+========================================= */
+
+.teller-payments-page .teller-orders-summary {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 16px;
+}
+
+.teller-payments-page .teller-orders-summary-card {
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 18px;
+  min-width: 0;
+  min-height: 104px;
+  padding: 20px 22px;
+  border: 1px solid #f0e9df;
+  border-radius: 12px;
+  background: #fff;
+  box-shadow: 0 3px 12px rgba(0, 0, 0, 0.04);
+}
+
+.teller-payments-page .teller-orders-summary-card > div:first-child {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-direction: row;
+  flex-shrink: 0;
+  width: 46px;
+  height: 46px;
+  margin: 0;
+  padding: 0;
+  border-radius: 11px;
+}
+
+.teller-payments-page .teller-orders-summary-icon.total {
+  background: #fff0e8;
+  color: #e34b00;
+}
+
+.teller-payments-page .teller-orders-summary-icon.pending {
+  background: #fff2d6;
+  color: #a66a00;
+}
+
+.teller-payments-page .teller-orders-summary-icon.completed {
+  background: #e4f7e9;
+  color: #258044;
+}
+
+.teller-payments-page .teller-orders-summary-icon.cancelled {
+  background: #ffe7e7;
+  color: #c62828;
+}
+
+.teller-payments-page .teller-orders-summary-card > div:last-child {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 5px;
+  min-width: 0;
+}
+
+.teller-payments-page .teller-orders-summary-card p {
+  margin: 0;
+  color: #777;
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1.4;
+}
+
+.teller-payments-page .teller-orders-summary-card h2 {
+  margin: 0;
+  color: #252525;
+  font-size: 25px;
+  font-weight: 800;
+  line-height: 1.2;
+}
+
+/* =========================================
+   SEARCH AND FILTERS
+========================================= */
+
+.teller-payments-page .teller-orders-table-card {
+  overflow: hidden;
+  border: 1px solid #f0e9df;
+  border-radius: 12px;
+  background: #fff;
+  box-shadow: 0 3px 12px rgba(0, 0, 0, 0.04);
+}
+
+.teller-payments-page .teller-orders-toolbar {
+  display: grid;
+  grid-template-columns: minmax(220px, 1fr) 190px 190px;
+  gap: 13px;
+  padding: 18px 20px;
+  border-bottom: 1px solid #eee8df;
+  background: #fff;
+}
+
+.teller-payments-page .teller-orders-search {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+  padding: 0 13px;
+  border: 1px solid #e5e0d8;
+  border-radius: 7px;
+  background: #fffaf2;
+  color: #888;
+}
+
+.teller-payments-page .teller-orders-search input {
+  width: 100%;
+  min-width: 0;
+  padding: 11px 0;
+  border: none;
+  outline: none;
+  background: transparent;
+  color: #333;
+  font-size: 13px;
+}
+
+.teller-payments-page .teller-orders-search input::placeholder {
+  color: #999;
+}
+
+.teller-payments-page .teller-orders-toolbar select {
+  width: 100%;
+  min-width: 0;
+  padding: 11px 12px;
+  border: 1px solid #e5e0d8;
+  border-radius: 7px;
+  outline: none;
+  background: #fffaf2;
+  color: #444;
+  font-size: 13px;
+  cursor: pointer;
+}
+
+.teller-payments-page .teller-orders-toolbar select:focus {
+  border-color: #d90000;
+}
+
+/* =========================================
+   PAYMENTS TABLE
+========================================= */
+
+.teller-payments-page .teller-orders-table-wrapper {
+  width: 100%;
+  overflow-x: auto;
+}
+
+.teller-payments-page .teller-orders-table {
+  width: 100%;
+  border-collapse: collapse;
+  text-align: left;
+  white-space: nowrap;
+}
+
+.teller-payments-page .teller-orders-table th {
+  padding: 15px 18px;
+  background: #fff7e9;
+  color: #555;
+  font-size: 11px;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.4px;
+}
+
+.teller-payments-page .teller-orders-table td {
+  padding: 16px 18px;
+  border-bottom: 1px solid #f1eee9;
+  color: #555;
+  font-size: 13px;
+  vertical-align: middle;
+}
+
+.teller-payments-page .teller-orders-table tbody tr:last-child td {
+  border-bottom: none;
+}
+
+.teller-payments-page .teller-orders-table tbody tr:hover {
+  background: #fffaf4;
+}
+
+.teller-payments-page .teller-orders-table td:first-child {
+  color: #d90000;
+  font-weight: 700;
+}
+
+.teller-payments-page .teller-payment-amount {
+  color: #292929;
+  font-weight: 800;
+}
+
+/* =========================================
+   PAYMENT STATUS BADGES
+========================================= */
+
+.teller-payments-page .teller-orders-status {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 6px 11px;
+  border-radius: 20px;
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.teller-payments-page .teller-orders-status.pending {
+  background: #fff2d6;
+  color: #a66a00;
+}
+
+.teller-payments-page .teller-orders-status.paid {
+  background: #e4f7e9;
+  color: #258044;
+}
+
+.teller-payments-page .teller-orders-status.failed {
+  background: #ffe7e7;
+  color: #c62828;
+}
+
+.teller-payments-page .teller-orders-status.refunded {
+  background: #f0e9ff;
+  color: #7041ad;
+}
+
+/* =========================================
+   VIEW PAYMENT BUTTON
+========================================= */
+
+.teller-payments-page .teller-orders-action-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 35px;
+  height: 35px;
+  padding: 0;
+  border: none;
+  border-radius: 6px;
+  background: #fff0e8;
+  color: #e34b00;
+  cursor: pointer;
+  transition: 0.2s;
+}
+
+.teller-payments-page .teller-orders-action-btn:hover {
+  background: #e34b00;
+  color: #fff;
+}
+
+/* =========================================
+   TABLE FOOTER
+========================================= */
+
+.teller-payments-page .teller-orders-table-footer {
+  padding: 15px 19px;
+  border-top: 1px solid #eee8df;
+  background: #fff;
+  color: #777;
+  font-size: 12px;
+}
+
+/* =========================================
+   LOADING AND EMPTY STATES
+========================================= */
+
+.teller-payments-page .teller-orders-empty {
+  padding: 45px 20px !important;
+  color: #888 !important;
+  font-size: 14px !important;
+  text-align: center;
+}
+
+/* =========================================
+   PAYMENT DETAILS MODAL
+========================================= */
+
+.teller-payment-modal {
+  width: 100%;
+  max-width: 680px;
+}
+
+.teller-payment-close-button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  width: 35px;
+  height: 35px;
+  border: none;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.15);
+  color: #fff;
+  cursor: pointer;
+}
+
+.teller-payment-close-button:hover {
+  background: rgba(255, 255, 255, 0.28);
+}
+
+.teller-payment-details-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+  margin-bottom: 25px;
+}
+
+.teller-payment-details-grid > div {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  min-width: 0;
+  padding: 15px;
+  border: 1px solid #f0e7d9;
+  border-radius: 10px;
+  background: #fffaf2;
+}
+
+.teller-payment-details-grid > div > span:first-child {
+  color: #777;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.teller-payment-details-grid strong {
+  color: #252525;
+  font-size: 14px;
+  overflow-wrap: anywhere;
+}
+
+/* =========================================
+   PAYMENT STATUS EDITOR
+========================================= */
+
+.teller-payment-status-editor {
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+  padding-top: 20px;
+  border-top: 1px solid #eee5d9;
+}
+
+.teller-payment-status-editor label {
+  color: #292929;
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.teller-payment-status-editor select {
+  width: 100%;
+  padding: 12px 14px;
+  border: 1px solid #ded6ca;
+  border-radius: 8px;
+  background: #fffaf2;
+  color: #333;
+  font-size: 14px;
+  outline: none;
+}
+
+.teller-payment-status-editor select:focus {
+  border-color: #d90000;
+  box-shadow: 0 0 0 3px rgba(217, 0, 0, 0.08);
+}
+
+.teller-payment-status-editor select:disabled {
+  cursor: not-allowed;
+  opacity: 0.65;
+}
+
+/* =========================================
+   PAYMENT MODAL FOOTER
+========================================= */
+
+.teller-payment-modal-footer {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 10px;
+}
+
+.teller-payment-modal-footer button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-width: 110px;
+  padding: 11px 17px;
+  border: none;
+  border-radius: 7px;
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.teller-payment-cancel-button {
+  background: #f0eee9 !important;
+  color: #444 !important;
+}
+
+.teller-payment-cancel-button:hover {
+  background: #e3dfd7 !important;
+}
+
+.teller-payment-save-button {
+  background: #d90000 !important;
+  color: #fff !important;
+}
+
+.teller-payment-save-button:hover:not(:disabled) {
+  background: #a90000 !important;
+}
+
+.teller-payment-save-button:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+/* =========================================
+   RESPONSIVE DESIGN
+========================================= */
+
+@media (max-width: 1100px) {
+  .teller-payments-page .teller-orders-summary {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .teller-new-payment-content {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 900px) {
+  .teller-payments-page .teller-orders-toolbar {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .teller-payments-page .teller-orders-search {
+    grid-column: 1 / -1;
+  }
+}
+
+@media (max-width: 650px) {
+  .teller-payments-page .teller-orders-heading {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .teller-payments-page .teller-orders-heading h1 {
+    font-size: 23px;
+  }
+
+  .teller-payments-page .teller-orders-summary {
+    grid-template-columns: 1fr;
+  }
+
+  .teller-payments-page .teller-orders-toolbar {
+    grid-template-columns: 1fr;
+    padding: 13px;
+  }
+
+  .teller-payments-page .teller-orders-search {
+    grid-column: auto;
+  }
+
+  .teller-new-payment-heading {
+    align-items: flex-start;
+    flex-direction: column;
+    padding: 17px;
+  }
+
+  .teller-new-payment-content {
+    padding: 16px;
+  }
+
+  .teller-new-payment-info-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .teller-new-payment-checkout {
+    padding: 16px;
+  }
+
+  .teller-payment-details-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .teller-payment-modal {
+    width: 95%;
+    max-width: 95%;
+  }
+}
+
+@media (max-width: 500px) {
+  .teller-payment-modal-footer {
+    flex-direction: column-reverse;
+  }
+
+  .teller-payment-modal-footer button {
+    width: 100%;
+  }
+
+  .teller-new-payment-grand-total strong {
+    font-size: 19px;
+  }
+}

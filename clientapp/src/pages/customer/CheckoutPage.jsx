@@ -1,300 +1,414 @@
 
-import { useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { useState, useEffect } from 'react';
+import { Link, useNavigate } from 'react-router-dom';
+import {
+  MapPin,
+  CreditCard,
+  ShoppingBag,
+  ArrowLeft,
+  AlertCircle,
+  LoaderCircle,
+  Mail,
+} from 'lucide-react';
 
-import PageHeader from "../../components/common/PageHeader";
-import Button from "../../components/common/Button";
-import { useCart } from "../../context/CartContext";
-
-import { createOrder } from "../../services/orderService";
-import { createPayment } from "../../services/paymentService";
+import { useCart } from '../../context/CartContext.jsx';
+import { useAuth } from '../../context/AuthContext.jsx';
+import { createOrder } from '../../services/orderService.js';
 
 function CheckoutPage() {
   const navigate = useNavigate();
 
-  const { cartItems, subtotal, totalItems, clearCart } = useCart();
+  const { user } = useAuth();
+  const { cartItems, subtotal, clearCart } = useCart();
 
-  const [formData, setFormData] = useState({
-    customerName: "",
-    customerPhone: "",
-    paymentMethod: "1",
-    referenceNumber: "",
-    orderType: "1",
-    customerAddress: "",
-    notes: "",
+  const [customerInfo, setCustomerInfo] = useState({
+    fullName: '',
+    mobileNumber: '',
+    orderType: 'Dine-in',
+    customerAddress: '',
+    notes: '',
   });
 
+  const [paymentMethod, setPaymentMethod] = useState('Cash');
   const [isSubmitting, setIsSubmitting] = useState(false);
-  const [errorMessage, setErrorMessage] = useState("");
-  const [pendingOrder, setPendingOrder] = useState(null);
-  const [orderConfirmation, setOrderConfirmation] = useState(null);
+  const [error, setError] = useState('');
 
-  const deliveryFee = formData.orderType === "3" ? 60 : 0;
-  const totalAmount = subtotal + deliveryFee;
+  // Populate checkout fields using the authenticated customer account.
+  useEffect(() => {
+    if (!user) return;
+
+    setCustomerInfo((currentInfo) => ({
+      ...currentInfo,
+      fullName: [user.firstName, user.lastName]
+        .filter(Boolean)
+        .join(' '),
+      mobileNumber: user.phoneNumber || '',
+    }));
+  }, [user]);
 
   function handleChange(event) {
     const { name, value } = event.target;
 
-    setFormData((current) => ({
-      ...current,
+    setCustomerInfo((currentInfo) => ({
+      ...currentInfo,
       [name]: value,
     }));
+
+    setError('');
+  }
+
+  function formatPrice(price) {
+    return new Intl.NumberFormat('en-PH', {
+      style: 'currency',
+      currency: 'PHP',
+      minimumFractionDigits: 2,
+    }).format(price);
+  }
+
+  function getOrderTypeValue(orderType) {
+    const orderTypes = {
+      'Dine-in': 1,
+      Pickup: 2,
+      Delivery: 3,
+    };
+
+    return orderTypes[orderType];
+  }
+
+  function getErrorMessage(err) {
+    const data = err.response?.data;
+
+    if (typeof data === 'string') {
+      return data;
+    }
+
+    if (data?.message) {
+      return data.message;
+    }
+
+    if (data?.errors) {
+      return Object.values(data.errors).flat().join(' ');
+    }
+
+    return err.message || 'Unable to place your order. Please try again.';
   }
 
   async function handleSubmit(event) {
     event.preventDefault();
+    setError('');
 
-    if (isSubmitting || cartItems.length === 0) return;
+    if (cartItems.length === 0) {
+      setError('Your cart is empty. Please add menu items before checkout.');
+      return;
+    }
 
-    setIsSubmitting(true);
-    setErrorMessage("");
+    const fullName = customerInfo.fullName.trim();
+    const mobileNumber = customerInfo.mobileNumber.trim();
+    const customerAddress = customerInfo.customerAddress.trim();
+
+    if (fullName.length < 2) {
+      setError('Please enter your full name.');
+      return;
+    }
+
+    if (fullName.length > 150) {
+      setError('Your name cannot exceed 150 characters.');
+      return;
+    }
+
+    const phonePattern = /^(09\d{9}|639\d{9}|\+639\d{9})$/;
+
+    if (!phonePattern.test(mobileNumber)) {
+      setError('Please enter a valid Philippine mobile number.');
+      return;
+    }
+
+    if (
+      customerInfo.orderType === 'Delivery' &&
+      !customerAddress
+    ) {
+      setError('Please enter your delivery address.');
+      return;
+    }
+
+    if (customerAddress.length > 500) {
+      setError('Delivery address cannot exceed 500 characters.');
+      return;
+    }
+
+    if (customerInfo.notes.length > 1000) {
+      setError('Order notes cannot exceed 1000 characters.');
+      return;
+    }
+
+    const order = {
+      customerName: fullName,
+      customerPhone: mobileNumber,
+      customerAddress:
+        customerInfo.orderType === 'Delivery'
+          ? customerAddress
+          : null,
+      orderType: getOrderTypeValue(customerInfo.orderType),
+      notes: customerInfo.notes.trim() || null,
+      items: cartItems.map((item) => ({
+        menuItemId: Number(item.menuItemId),
+        quantity: Number(item.quantity),
+      })),
+    };
 
     try {
-      let order = pendingOrder;
+      setIsSubmitting(true);
 
-      // Create the order only once.
-      if (!order) {
-        const orderPayload = {
-          customerName: formData.customerName.trim(),
-          customerPhone: formData.customerPhone.trim(),
-          customerAddress:
-            formData.orderType === "3"
-              ? formData.customerAddress.trim()
-              : null,
-          orderType: Number(formData.orderType),
-          notes: formData.notes.trim() || null,
-          items: cartItems.map((item) => ({
-            menuItemId: item.menuItemId,
-            quantity: item.quantity,
-          })),
-        };
+      const createdOrder = await createOrder(order);
 
-        order = await createOrder(orderPayload);
-        setPendingOrder(order);
+      if (!createdOrder?.orderNumber) {
+        throw new Error(
+          'The order was submitted, but the server did not return the expected order details. Please check your orders before trying again.'
+        );
       }
 
-      // Create payment using the returned OrderId.
-      const paymentPayload = {
-        orderId: order.orderId,
-        method: Number(formData.paymentMethod),
-        referenceNumber: formData.referenceNumber.trim() || null,
-      };
-
-      const payment = await createPayment(paymentPayload);
-
-      setOrderConfirmation({ order, payment });
-      setPendingOrder(null);
+      // Clear the cart only after successful order creation.
       clearCart();
-    } catch (error) {
-      setErrorMessage(
-        error.message || "Unable to complete your order. Please try again.",
-      );
+
+      navigate('/order-success', {
+        replace: true,
+        state: {
+          order: createdOrder,
+          paymentMethod,
+        },
+      });
+    } catch (err) {
+      setError(getErrorMessage(err));
     } finally {
       setIsSubmitting(false);
     }
   }
 
-  // Display confirmation after successful order and payment creation.
-  if (orderConfirmation) {
-    const { order, payment } = orderConfirmation;
+  // Temporary frontend estimate. The backend calculates the final fee.
+  const deliveryFee = customerInfo.orderType === 'Delivery' ? 50 : 0;
+  const estimatedTotal = subtotal + deliveryFee;
 
-    return (
-      <div className="page-container">
-        <div className="card checkout-card">
-          <h1 className="page-title">Order Placed Successfully!</h1>
-
-          <p>Your order has been received.</p>
-
-          <div className="summary-row">
-            <span>Order Number</span>
-            <strong>{order.orderNumber}</strong>
-          </div>
-
-          <div className="summary-row">
-            <span>Order Status</span>
-            <strong>{order.status}</strong>
-          </div>
-
-          <div className="summary-row">
-            <span>Payment Method</span>
-            <strong>{payment.method}</strong>
-          </div>
-
-          <div className="summary-row">
-            <span>Payment Status</span>
-            <strong>{payment.status}</strong>
-          </div>
-
-          <div className="summary-total">
-            <span>Total Amount</span>
-            <strong>₱{Number(order.totalAmount).toFixed(2)}</strong>
-          </div>
-
-          <Button onClick={() => navigate("/my-orders")}>
-            View My Orders
-          </Button>
-        </div>
-      </div>
-    );
-  }
-
-  // Display checkout form.
   return (
-    <div className="page-container">
-      <PageHeader
-        title="Checkout"
-        description="Please provide your order and contact details."
-      />
+    <section className="customer-checkout-page">
+      <div className="container">
+        <div className="customer-checkout-heading">
+          <div className="customer-checkout-heading-icon">
+            <ShoppingBag size={40} />
+          </div>
 
-      <div className="checkout-layout">
-        <div className="card checkout-card">
-          <form className="checkout-form" onSubmit={handleSubmit}>
-            {errorMessage && (
-              <div className="error-message">
-                {errorMessage}
+          <div>
+            <h1>Checkout</h1>
+            <p>Complete your information to place your order.</p>
+          </div>
+        </div>
+
+        <Link to="/cart" className="customer-checkout-back">
+          <ArrowLeft size={17} />
+          Back to Cart
+        </Link>
+
+        <form onSubmit={handleSubmit}>
+          <div className="customer-checkout-content">
+            <div className="customer-checkout-form">
+              {/* Customer Information */}
+              <div className="customer-checkout-card">
+                <h2>
+                  <MapPin size={21} />
+                  Delivery Information
+                </h2>
+
+                <div className="customer-checkout-fields">
+                  <div className="customer-checkout-field">
+                    <label htmlFor="fullName">Full Name</label>
+                    <input
+                      id="fullName"
+                      name="fullName"
+                      type="text"
+                      placeholder="Enter your full name"
+                      value={customerInfo.fullName}
+                      onChange={handleChange}
+                      maxLength={150}
+                      required
+                    />
+                  </div>
+
+                  <div className="customer-checkout-field">
+                    <label htmlFor="mobileNumber">Mobile Number</label>
+                    <input
+                      id="mobileNumber"
+                      name="mobileNumber"
+                      type="tel"
+                      placeholder="09XXXXXXXXX"
+                      value={customerInfo.mobileNumber}
+                      onChange={handleChange}
+                      required
+                    />
+                  </div>
+
+                  <div className="customer-checkout-field">
+                    <label>Registered Email</label>
+                    <div className="customer-checkout-account-email">
+                      <Mail size={17} />
+                      <span>{user?.email || 'No email available'}</span>
+                    </div>
+                  </div>
+
+                  <div className="customer-checkout-field">
+                    <label htmlFor="orderType">Order Type</label>
+                    <select
+                      id="orderType"
+                      name="orderType"
+                      value={customerInfo.orderType}
+                      onChange={handleChange}
+                    >
+                      <option value="Delivery">Delivery</option>
+                      <option value="Pickup">Pickup</option>
+                      <option value="Dine-in">Dine-in</option>
+                    </select>
+                  </div>
+
+                  {customerInfo.orderType === 'Delivery' && (
+                    <div className="customer-checkout-field">
+                      <label htmlFor="customerAddress">
+                        Delivery Address
+                      </label>
+                      <textarea
+                        id="customerAddress"
+                        name="customerAddress"
+                        placeholder="Enter your complete delivery address..."
+                        rows="4"
+                        value={customerInfo.customerAddress}
+                        onChange={handleChange}
+                        maxLength={1000}
+                        required
+                      />
+                    </div>
+                  )}
+
+                  <div className="customer-checkout-field">
+                    <label htmlFor="notes">Order Notes (Optional)</label>
+                    <textarea
+                      id="notes"
+                      name="notes"
+                      placeholder="Add special instructions for your order..."
+                      rows="4"
+                      value={customerInfo.notes}
+                      onChange={handleChange}
+                      maxLength={1000}
+                    />
+                  </div>
+                </div>
               </div>
-            )}
 
-            <label htmlFor="customerName">Full Name</label>
-            <input
-              id="customerName"
-              name="customerName"
-              className="form-control"
-              value={formData.customerName}
-              onChange={handleChange}
-              placeholder="Enter your full name"
-              maxLength={150}
-              required
-            />
+              {/* Payment Method */}
+              <div className="customer-checkout-card">
+                <h2>
+                  <CreditCard size={21} />
+                  Payment Method
+                </h2>
 
-            <label htmlFor="customerPhone">Mobile Number</label>
-            <input
-              id="customerPhone"
-              name="customerPhone"
-              className="form-control"
-              value={formData.customerPhone}
-              onChange={handleChange}
-              placeholder="09XXXXXXXXX"
-              maxLength={13}
-              required
-            />
+                <div className="customer-checkout-payment-options">
+                  {['Cash', 'GCash', 'Bank Transfer'].map((method) => (
+                    <label
+                      key={method}
+                      className={`customer-checkout-payment-option ${
+                        paymentMethod === method ? 'active' : ''
+                      }`}
+                    >
+                      <input
+                        type="radio"
+                        name="paymentMethod"
+                        value={method}
+                        checked={paymentMethod === method}
+                        onChange={() => setPaymentMethod(method)}
+                      />
 
-            <label htmlFor="orderType">Order Type</label>
-            <select
-              id="orderType"
-              name="orderType"
-              className="form-control"
-              value={formData.orderType}
-              onChange={handleChange}
-            >
-              <option value="1">Dine-in</option>
-              <option value="2">Pickup</option>
-              <option value="3">Delivery</option>
-            </select>
+                      <span>{method}</span>
+                    </label>
+                  ))}
+                </div>
 
-            {formData.orderType === "3" && (
-              <>
-                <label htmlFor="customerAddress">Delivery Address</label>
-                <textarea
-                  id="customerAddress"
-                  name="customerAddress"
-                  className="form-control"
-                  value={formData.customerAddress}
-                  onChange={handleChange}
-                  placeholder="Enter your complete delivery address"
-                  maxLength={500}
-                  required
-                />
-              </>
-            )}
-
-            <label htmlFor="notes">Order Notes (Optional)</label>
-            <textarea
-              id="notes"
-              name="notes"
-              className="form-control"
-              value={formData.notes}
-              onChange={handleChange}
-              placeholder="Special instructions..."
-              maxLength={1000}
-            />
-
-            <label htmlFor="paymentMethod">Payment Method</label>
-            <select
-              id="paymentMethod"
-              name="paymentMethod"
-              className="form-control"
-              value={formData.paymentMethod}
-              onChange={handleChange}
-            >
-              <option value="1">Cash</option>
-              <option value="2">GCash</option>
-              <option value="3">Bank Transfer</option>
-            </select>
-
-            {formData.paymentMethod !== "1" && (
-              <>
-                <label htmlFor="referenceNumber">
-                  Reference Number (Optional)
-                </label>
-                <input
-                  id="referenceNumber"
-                  name="referenceNumber"
-                  className="form-control"
-                  value={formData.referenceNumber}
-                  onChange={handleChange}
-                  placeholder="Enter transaction reference number"
-                  maxLength={100}
-                />
-              </>
-            )}
-
-            <Button
-              type="submit"
-              disabled={isSubmitting || cartItems.length === 0}
-            >
-              {isSubmitting ? "Processing..." : "Place Order"}
-            </Button>
-          </form>
-        </div>
-
-        <div className="card checkout-card checkout-summary">
-          <h2>Order Summary</h2>
-
-          {cartItems.map((item) => (
-            <div className="summary-row" key={item.menuItemId}>
-              <span>
-                {item.itemName} × {item.quantity}
-              </span>
-
-              <strong>
-                ₱{(item.price * item.quantity).toFixed(2)}
-              </strong>
+                <p className="customer-checkout-note">
+                  Payment selection is currently for display only.
+                  Payment processing will be integrated separately.
+                </p>
+              </div>
             </div>
-          ))}
 
-          <div className="summary-row">
-            <span>Total Items</span>
-            <strong>{totalItems}</strong>
-          </div>
+            {/* Order Summary */}
+            <aside className="customer-checkout-summary">
+              <h2>
+                <ShoppingBag size={20} />
+                Order Summary
+              </h2>
 
-          <div className="summary-row">
-            <span>Subtotal</span>
-            <strong>₱{subtotal.toFixed(2)}</strong>
-          </div>
+              <div className="customer-checkout-summary-items">
+                {cartItems.map((item) => (
+                  <div
+                    className="customer-checkout-summary-item"
+                    key={item.menuItemId}
+                  >
+                    <div>
+                      <span>{item.itemName}</span>
+                      <small>Quantity: {item.quantity}</small>
+                    </div>
 
-          <div className="summary-row">
-            <span>Delivery Fee</span>
-            <strong>₱{deliveryFee.toFixed(2)}</strong>
-          </div>
+                    <strong>
+                      {formatPrice(Number(item.price) * item.quantity)}
+                    </strong>
+                  </div>
+                ))}
+              </div>
 
-          <div className="summary-total">
-            <span>Total Amount</span>
-            <strong>₱{totalAmount.toFixed(2)}</strong>
+              <div className="customer-checkout-summary-row">
+                <span>Subtotal</span>
+                <strong>{formatPrice(subtotal)}</strong>
+              </div>
+
+              <div className="customer-checkout-summary-row">
+                <span>Estimated Delivery Fee</span>
+                <strong>{formatPrice(deliveryFee)}</strong>
+              </div>
+
+              <div className="customer-checkout-summary-total">
+                <span>Estimated Total</span>
+                <strong>{formatPrice(estimatedTotal)}</strong>
+              </div>
+
+              {error && (
+                <div
+                  className="customer-checkout-error"
+                  role="alert"
+                >
+                  <AlertCircle size={18} />
+                  <span>{error}</span>
+                </div>
+              )}
+
+              <button
+                type="submit"
+                className="customer-checkout-place-order"
+                disabled={isSubmitting || cartItems.length === 0}
+              >
+                {isSubmitting ? (
+                  <>
+                    <LoaderCircle size={18} className="checkout-spinner" />
+                    Placing Order...
+                  </>
+                ) : (
+                  'Place Order'
+                )}
+              </button>
+
+              <p className="customer-checkout-note">
+                Your final delivery fee and total will be calculated by
+                the server when your order is submitted.
+              </p>
+            </aside>
           </div>
-        </div>
+        </form>
       </div>
-    </div>
+    </section>
   );
 }
 

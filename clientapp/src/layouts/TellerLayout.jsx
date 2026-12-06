@@ -1,45 +1,18 @@
-import { NavLink, Outlet } from "react-router-dom";
-import { useAuth } from "../context/AuthContext";
-import LogoutButton from "../components/common/LogoutButton";
-import restaurantLogo from "../assets/dobol-johns-logo.webp";
+
+import { Outlet } from "react-router-dom";
+
+import TellerSidebar from "../pages/teller/TellerSidebar.jsx";
+import TellerHeader from "../pages/teller/TellerHeader.jsx";
 
 function TellerLayout() {
-  const { user } = useAuth();
-
   return (
-    <div className="staff-layout">
-      <aside className="staff-sidebar">
-        <div className="staff-brand">
-          <div className="staff-logo-container">
-            <img
-              src={restaurantLogo}
-              alt="Dobol John's Lomi House"
-              className="staff-logo"
-            />
-          </div>
-          <span>Teller Portal</span>
-        </div>
+    <div className="teller-layout">
+      <TellerSidebar />
 
-        <nav className="staff-navigation">
-          <NavLink to="/teller">Dashboard</NavLink>
-          <NavLink to="/teller/orders">Order Management</NavLink>
-          <NavLink to="/teller/pos">Walk-in POS</NavLink>
-          <NavLink to="/teller/payments">Payments</NavLink>
-        </nav>
+      <div className="teller-main">
+        <TellerHeader />
 
-        <div className="staff-sidebar-footer">
-          <span>Teller Account</span>
-          <LogoutButton />
-        </div>
-      </aside>
-
-      <div className="staff-main">
-        <header className="staff-header">
-          <h3>Teller Portal</h3>
-          <span>Welcome, {user?.firstName || "Teller"}</span>
-        </header>
-
-        <main className="staff-content">
+        <main className="teller-content">
           <Outlet />
         </main>
       </div>

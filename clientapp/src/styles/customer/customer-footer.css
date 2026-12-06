@@ -1,0 +1,357 @@
+
+/* ========================================
+   CUSTOMER FOOTER
+   Dobol John's Lomi House
+======================================== */
+
+.customer-footer {
+  position: relative;
+  overflow: hidden;
+  color: #ffffff;
+  background: #171717;
+}
+
+/* ========================================
+   LAYERED WAVY TOP SEPARATOR
+======================================== */
+
+.customer-footer-wave {
+  position: relative;
+  width: 100%;
+  height: 26px;
+  overflow: hidden;
+  background: #fff3df;
+}
+
+.customer-footer-wave svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.footer-wave-yellow {
+  fill: #ffd500;
+}
+
+.footer-wave-red {
+  fill: #d90000;
+}
+
+.footer-wave-black {
+  fill: #171717;
+}
+
+/* ========================================
+   MAIN FOOTER
+======================================== */
+
+.customer-footer-main {
+  position: relative;
+  background:
+    radial-gradient(
+      ellipse at 0% 100%,
+      rgba(217, 0, 0, 0.22),
+      transparent 35%
+    ),
+    linear-gradient(110deg, #211515, #171717 55%, #151515);
+}
+
+.customer-footer .container {
+  width: min(100% - 64px, 1700px);
+  margin: 0 auto;
+}
+
+/* ========================================
+   FIVE-COLUMN HORIZONTAL LAYOUT
+======================================== */
+
+.customer-footer-grid {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  grid-template-columns: 1.65fr 1.05fr 1fr 1fr 0.85fr;
+  align-items: center;
+  gap: 0;
+}
+
+/* ========================================
+   BRAND
+======================================== */
+
+.customer-footer-brand {
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 15px;
+  padding-right: 22px;
+  border-right: 1px solid rgba(255, 255, 255, 0.35);
+}
+
+.customer-footer-logo {
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+}
+
+.customer-footer-logo img {
+  display: block;
+  width: 125px;
+  height: 105px;
+  object-fit: contain;
+}
+
+.customer-footer-brand-text {
+  min-width: 0;
+}
+
+.customer-footer-brand-text h3 {
+  margin-bottom: 7px;
+  color: #ffd500;
+  font-size: clamp(15px, 1.3vw, 22px);
+  font-weight: 900;
+  line-height: 1.2;
+}
+
+.customer-footer-brand-text p {
+  color: #ffffff;
+  font-size: 13px;
+  font-style: italic;
+  line-height: 1.5;
+}
+
+/* ========================================
+   FOOTER INFORMATION COLUMNS
+======================================== */
+
+.customer-footer-column {
+  position: relative;
+  min-width: 0;
+  min-height: 115px;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: flex-start;
+  gap: 12px;
+  padding: 5px 22px;
+  border-right: 1px solid rgba(255, 255, 255, 0.35);
+}
+
+.customer-footer-column h4 {
+  position: relative;
+  margin-bottom: 5px;
+  padding-bottom: 9px;
+  color: #ffd500;
+  font-size: 16px;
+  font-weight: 900;
+  white-space: nowrap;
+}
+
+.customer-footer-column h4::after {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  width: 38px;
+  height: 3px;
+  background: #f15a00;
+  content: '';
+  border-radius: 5px;
+}
+
+.customer-footer-column > p {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  color: #e4dedb;
+  font-size: 13px;
+  line-height: 1.55;
+  overflow-wrap: anywhere;
+}
+
+.customer-footer-column > p svg {
+  flex-shrink: 0;
+  margin-top: 2px;
+  color: #f15a00;
+}
+
+/* ========================================
+   SOCIAL MEDIA
+======================================== */
+
+.customer-footer-column.customer-footer-social {
+  border-right: 0;
+  padding-right: 5px;
+}
+
+.customer-footer-socials {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.customer-footer-socials a {
+  width: 35px;
+  height: 35px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #171717;
+  background: #ffffff;
+  border-radius: 50%;
+  font-size: 17px;
+  text-decoration: none;
+  transition: all 0.2s ease;
+}
+
+.customer-footer-socials a:hover {
+  color: #171717;
+  background: #ffd500;
+  transform: translateY(-3px);
+}
+
+/* ========================================
+   DECORATIVE LOMI BOWL
+======================================== */
+
+.customer-footer-bowl {
+  position: absolute;
+  z-index: 0;
+  top: -12px;
+  right: -45px;
+  width: 190px;
+  height: 175px;
+  color: #a58a70;
+  opacity: 0.22;
+  pointer-events: none;
+}
+
+.customer-footer-bowl svg {
+  width: 100%;
+  height: 100%;
+}
+
+/* ========================================
+   COPYRIGHT
+======================================== */
+
+.customer-footer-bottom {
+  position: relative;
+  z-index: 1;
+  padding: 12px 0;
+  border-top: 1px solid rgba(255, 255, 255, 0.3);
+  text-align: center;
+}
+
+.customer-footer-bottom p {
+  color: #d0c9c3;
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+/* ========================================
+   LARGE TABLETS
+======================================== */
+
+@media (max-width: 1100px) {
+  .customer-footer-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    row-gap: 25px;
+    padding-bottom: 25px;
+  }
+
+  .customer-footer-brand {
+    grid-column: 1 / -1;
+    border-right: 0;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.25);
+    padding: 0 0 20px;
+  }
+
+  .customer-footer-column {
+    border-right: 0;
+    padding: 5px 10px;
+  }
+
+  .customer-footer-column.customer-footer-social {
+    padding-left: 10px;
+  }
+
+  .customer-footer-bowl {
+    right: -35px;
+    bottom: 0;
+    top: auto;
+  }
+}
+
+/* ========================================
+   MOBILE
+======================================== */
+
+@media (max-width: 600px) {
+  .customer-footer-wave {
+    height: 55px;
+  }
+
+  .customer-footer .container {
+    width: min(100% - 32px, 1700px);
+  }
+
+  .customer-footer-grid {
+    grid-template-columns: 1fr;
+    gap: 22px;
+    padding-bottom: 25px;
+  }
+
+  .customer-footer-brand {
+    justify-content: center;
+    gap: 12px;
+    text-align: left;
+  }
+
+  .customer-footer-logo img {
+    width: 95px;
+    height: 90px;
+  }
+
+  .customer-footer-brand-text h3 {
+    font-size: 16px;
+  }
+
+  .customer-footer-brand-text p {
+    font-size: 11px;
+  }
+
+  .customer-footer-column {
+    min-height: auto;
+    padding: 0 5px 17px;
+    border-right: 0;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.2);
+  }
+
+  .customer-footer-column h4 {
+    font-size: 15px;
+  }
+
+  .customer-footer-column > p {
+    font-size: 12px;
+  }
+
+  .customer-footer-column.customer-footer-social {
+    border-bottom: 0;
+    padding-left: 5px;
+  }
+
+  .customer-footer-bowl {
+    width: 130px;
+    height: 130px;
+    right: -35px;
+    top: auto;
+    bottom: 35px;
+  }
+
+  .customer-footer-bottom {
+    padding: 12px 10px;
+  }
+
+  .customer-footer-bottom p {
+    font-size: 10px;
+  }
+}

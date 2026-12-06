@@ -1,32 +1,64 @@
-import { useEffect, useState } from "react";
-import PageHeader from "../../components/common/PageHeader";
-import Button from "../../components/common/Button";
+import { useEffect, useMemo, useState } from "react";
+import {
+  Users,
+  Search,
+  RefreshCw,
+  LoaderCircle,
+  AlertCircle,
+  UserRound,
+  ShieldCheck,
+  Store,
+  UserCheck,
+  UserX,
+  CalendarDays,
+  Pencil,
+  X,
+  Save,
+} from "lucide-react";
+
 import {
   getAllUsers,
-  updateUserStatus,
   updateUserRole,
+  updateUserStatus,
 } from "../../services/userService";
 
-const roles = ["Customer", "Teller", "Admin"];
+import { useAuth } from "../../context/AuthContext";
 
 function AdminUsersPage() {
+  const { user } = useAuth();
+
   const [users, setUsers] = useState([]);
   const [searchTerm, setSearchTerm] = useState("");
   const [selectedRole, setSelectedRole] = useState("All");
-  const [isLoading, setIsLoading] = useState(true);
-  const [updatingUserId, setUpdatingUserId] = useState(null);
-  const [errorMessage, setErrorMessage] = useState("");
-  const [successMessage, setSuccessMessage] = useState("");
+
+  const [loading, setLoading] = useState(true);
+  const [saving, setSaving] = useState(false);
+
+  const [error, setError] = useState("");
+  const [success, setSuccess] = useState("");
+
+  const [editingUser, setEditingUser] = useState(null);
+  const [editForm, setEditForm] = useState({
+    role: "",
+    isActive: true,
+  });
+
+  // =========================================
+  // LOAD USERS
+  // =========================================
 
   async function loadUsers() {
     try {
-      setErrorMessage("");
-      const data = await getAllUsers();
-      setUsers(data);
-    } catch (error) {
-      setErrorMessage(error.message || "Unable to load users.");
+      setLoading(true);
+      setError("");
+
+      const response = await getAllUsers();
+
+      setUsers(Array.isArray(response) ? response : []);
+    } catch (err) {
+      setError(err.message || "Unable to load users.");
     } finally {
-      setIsLoading(false);
+      setLoading(false);
     }
   }
 
@@ -34,193 +66,347 @@ function AdminUsersPage() {
     loadUsers();
   }, []);
 
-  async function handleStatusChange(user) {
-    const action = user.isActive ? "deactivate" : "activate";
+  // =========================================
+  // FILTER USERS
+  // =========================================
 
-    const confirmed = window.confirm(
-      `Are you sure you want to ${action} ${user.firstName} ${user.lastName}'s account?`
-    );
+  const filteredUsers = useMemo(() => {
+    return users.filter((userItem) => {
+      const fullName = `${userItem.firstName || ""} ${userItem.lastName || ""}`;
 
-    if (!confirmed) return;
+      const matchesSearch =
+        fullName.toLowerCase().includes(searchTerm.toLowerCase()) ||
+        (userItem.email || "")
+          .toLowerCase()
+          .includes(searchTerm.toLowerCase()) ||
+        (userItem.phoneNumber || "")
+          .toLowerCase()
+          .includes(searchTerm.toLowerCase());
+
+      const matchesRole =
+        selectedRole === "All" ||
+        userItem.role?.toLowerCase() === selectedRole.toLowerCase();
+
+      return matchesSearch && matchesRole;
+    });
+  }, [users, searchTerm, selectedRole]);
+
+  const totalActive = users.filter((userItem) => userItem.isActive).length;
+  const totalInactive = users.length - totalActive;
+
+  // =========================================
+  // HELPERS
+  // =========================================
+
+  function formatDate(date) {
+    if (!date) return "—";
+
+    return new Date(date).toLocaleDateString("en-PH", {
+      month: "short",
+      day: "2-digit",
+      year: "numeric",
+    });
+  }
+
+  function getRoleIcon(role) {
+    switch (role?.toLowerCase()) {
+      case "admin":
+        return <ShieldCheck size={15} />;
+
+      case "teller":
+        return <Store size={15} />;
+
+      default:
+        return <UserRound size={15} />;
+    }
+  }
+
+  // Supports common claim and API property names.
+  const currentUserId =
+    user?.userId || user?.id || user?.userRef || user?.nameIdentifier;
+
+  // =========================================
+  // OPEN EDIT MODAL
+  // =========================================
+
+  function handleEditUser(userItem) {
+    setError("");
+    setSuccess("");
+
+    setEditingUser(userItem);
+
+    setEditForm({
+      role: userItem.role || "Customer",
+      isActive: Boolean(userItem.isActive),
+    });
+  }
+
+  function closeEditModal() {
+    if (saving) return;
+
+    setEditingUser(null);
+
+    setEditForm({
+      role: "",
+      isActive: true,
+    });
+  }
+
+  // =========================================
+  // UPDATE FORM
+  // =========================================
+
+  function handleFormChange(event) {
+    const { name, value } = event.target;
+
+    setEditForm((previous) => ({
+      ...previous,
+      [name]: value,
+    }));
+  }
+
+  // =========================================
+  // SAVE USER CHANGES
+  // =========================================
+
+  async function handleSaveUser(event) {
+    event.preventDefault();
+
+    if (!editingUser || saving) return;
 
     try {
-      setUpdatingUserId(user.userId);
-      setErrorMessage("");
-      setSuccessMessage("");
+      setSaving(true);
+      setError("");
+      setSuccess("");
 
-      await updateUserStatus(user.userId, !user.isActive);
+      const roleChanged = editForm.role !== editingUser.role;
 
-      setSuccessMessage(
-        `User account ${action}d successfully.`
+      const statusChanged = editForm.isActive !== Boolean(editingUser.isActive);
+
+      if (!roleChanged && !statusChanged) {
+        closeEditModal();
+        return;
+      }
+
+      if (roleChanged && statusChanged) {
+        // Apply the role update first.
+        await updateUserRole(editingUser.userId, editForm.role);
+
+        // Then update the account status.
+        await updateUserStatus(editingUser.userId, editForm.isActive);
+      } else if (roleChanged) {
+        await updateUserRole(editingUser.userId, editForm.role);
+      } else if (statusChanged) {
+        await updateUserStatus(editingUser.userId, editForm.isActive);
+      }
+
+      setSuccess(
+        `Successfully updated ${editingUser.firstName} ${editingUser.lastName}.`,
       );
 
+      setEditingUser(null);
+
       await loadUsers();
-    } catch (error) {
-      setErrorMessage(error.message || "Unable to update user status.");
+    } catch (err) {
+      setError(err.message || "Unable to update user.");
     } finally {
-      setUpdatingUserId(null);
+      setSaving(false);
     }
   }
 
-  async function handleRoleChange(user, newRole) {
-    if (newRole === user.role) return;
-
-    const confirmed = window.confirm(
-      `Change ${user.firstName} ${user.lastName}'s role from ${user.role} to ${newRole}?`
-    );
-
-    if (!confirmed) return;
-
-    try {
-      setUpdatingUserId(user.userId);
-      setErrorMessage("");
-      setSuccessMessage("");
-
-      await updateUserRole(user.userId, newRole);
-
-      setSuccessMessage("User role updated successfully.");
-
-      await loadUsers();
-    } catch (error) {
-      setErrorMessage(error.message || "Unable to update user role.");
-    } finally {
-      setUpdatingUserId(null);
-    }
-  }
-
-  const filteredUsers = users.filter((user) => {
-    const fullName = `${user.firstName} ${user.lastName}`.toLowerCase();
-    const search = searchTerm.toLowerCase();
-
-    const matchesSearch =
-      fullName.includes(search) ||
-      user.email.toLowerCase().includes(search);
-
-    const matchesRole =
-      selectedRole === "All" || user.role === selectedRole;
-
-    return matchesSearch && matchesRole;
-  });
+  // =========================================
+  // RENDER
+  // =========================================
 
   return (
-    <div className="page-container">
-      <PageHeader
-        title="User Management"
-        description="View users and manage their account status and roles."
-      />
+    <div className="admin-menu-page admin-users-page">
+      {/* PAGE HEADING */}
+      <div className="admin-menu-page-header">
+        <div>
+          <h1 className="admin-menu-page-title">
+            <Users size={27} />
+            User Management
+          </h1>
 
-      {errorMessage && (
-        <div className="error-message">{errorMessage}</div>
-      )}
-
-      {successMessage && (
-        <div className="success-message">{successMessage}</div>
-      )}
-
-      <div className="admin-users-filters card">
-        <input
-          type="text"
-          className="form-control"
-          placeholder="Search by name or email..."
-          value={searchTerm}
-          onChange={(event) => setSearchTerm(event.target.value)}
-        />
-
-        <select
-          className="form-control"
-          value={selectedRole}
-          onChange={(event) => setSelectedRole(event.target.value)}
-        >
-          <option value="All">All Roles</option>
-          {roles.map((role) => (
-            <option key={role} value={role}>
-              {role}
-            </option>
-          ))}
-        </select>
+          <p className="admin-menu-page-subtitle">
+            Manage registered users, account roles, and account status.
+          </p>
+        </div>
       </div>
 
-      {isLoading && <p>Loading users...</p>}
-
-      {!isLoading && filteredUsers.length === 0 && (
-        <div className="card">
-          <h2>No Users Found</h2>
-          <p>Try changing your search or role filter.</p>
+      {/* ALERT MESSAGES */}
+      {error && !editingUser && (
+        <div className="admin-menu-alert error">
+          <AlertCircle size={17} />
+          {error}
         </div>
       )}
 
-      {!isLoading && filteredUsers.length > 0 && (
-        <div className="admin-users-table-container card">
+      {success && (
+        <div className="admin-menu-alert success">
+          <UserCheck size={17} />
+          {success}
+          <button type="button" onClick={() => setSuccess("")}>
+            <X size={15} />
+          </button>
+        </div>
+      )}
+
+      {/* SUMMARY CARDS */}
+      <div className="admin-category-summary">
+        <div className="admin-category-summary-card">
+          <div className="admin-category-summary-icon">
+            <Users size={21} />
+          </div>
+
+          <div>
+            <span>Total Users</span>
+            <strong>{users.length}</strong>
+          </div>
+        </div>
+
+        <div className="admin-category-summary-card">
+          <div className="admin-category-summary-icon">
+            <UserCheck size={21} />
+          </div>
+
+          <div>
+            <span>Active Users</span>
+            <strong>{totalActive}</strong>
+          </div>
+        </div>
+
+        <div className="admin-category-summary-card">
+          <div className="admin-category-summary-icon">
+            <UserX size={21} />
+          </div>
+
+          <div>
+            <span>Inactive Users</span>
+            <strong>{totalInactive}</strong>
+          </div>
+        </div>
+      </div>
+
+      {/* SEARCH AND FILTER */}
+      <div className="admin-menu-toolbar">
+        <div className="admin-menu-search">
+          <Search size={18} />
+
+          <input
+            type="text"
+            placeholder="Search users by name, email, or phone..."
+            value={searchTerm}
+            onChange={(event) => setSearchTerm(event.target.value)}
+          />
+        </div>
+
+        <select
+          value={selectedRole}
+          onChange={(event) => setSelectedRole(event.target.value)}
+          className="admin-users-role-filter"
+        >
+          <option value="All">All Roles</option>
+          <option value="Admin">Admin</option>
+          <option value="Teller">Teller</option>
+          <option value="Customer">Customer</option>
+        </select>
+
+        <button
+          type="button"
+          className="admin-users-refresh-button"
+          onClick={loadUsers}
+          disabled={loading}
+        >
+          <RefreshCw size={16} />
+          Refresh
+        </button>
+      </div>
+
+      {/* USER LIST */}
+      {loading ? (
+        <div className="admin-menu-state">
+          <LoaderCircle className="admin-users-spinner" size={30} />
+          <p>Loading users...</p>
+        </div>
+      ) : filteredUsers.length === 0 ? (
+        <div className="admin-menu-state">
+          <Users size={35} />
+          <h3>No users found</h3>
+          <p>Try changing your search or role filter.</p>
+        </div>
+      ) : (
+        <div className="admin-users-table-wrapper">
           <table className="admin-users-table">
             <thead>
               <tr>
                 <th>User</th>
-                <th>Email</th>
-                <th>Phone</th>
+                <th>Contact</th>
                 <th>Role</th>
                 <th>Status</th>
-                <th>Registered</th>
+                <th>Date Registered</th>
                 <th>Actions</th>
               </tr>
             </thead>
 
             <tbody>
-              {filteredUsers.map((user) => (
-                <tr key={user.userId}>
+              {filteredUsers.map((userItem) => (
+                <tr key={userItem.userId}>
                   <td>
-                    <strong>
-                      {user.firstName} {user.lastName}
-                    </strong>
+                    <div className="admin-users-name">
+                      <div className="admin-users-avatar">
+                        {(userItem.firstName?.charAt(0) || "U").toUpperCase()}
+                      </div>
+
+                      <div>
+                        <strong>
+                          {userItem.firstName} {userItem.lastName}
+                        </strong>
+
+                        <span>{userItem.email}</span>
+                      </div>
+                    </div>
                   </td>
 
-                  <td>{user.email}</td>
-                  <td>{user.phoneNumber || "—"}</td>
-
-                  <td>
-                    <select
-                      className="form-control admin-user-role-select"
-                      value={user.role}
-                      disabled={updatingUserId === user.userId}
-                      onChange={(event) =>
-                        handleRoleChange(user, event.target.value)
-                      }
-                    >
-                      {roles.map((role) => (
-                        <option key={role} value={role}>
-                          {role}
-                        </option>
-                      ))}
-                    </select>
-                  </td>
+                  <td>{userItem.phoneNumber || "—"}</td>
 
                   <td>
                     <span
-                      className={
-                        user.isActive
-                          ? "admin-user-status active"
-                          : "admin-user-status inactive"
-                      }
+                      className={`admin-users-role admin-users-role-${userItem.role?.toLowerCase()}`}
                     >
-                      {user.isActive ? "Active" : "Inactive"}
+                      {getRoleIcon(userItem.role)}
+                      {userItem.role || "Unknown"}
                     </span>
                   </td>
 
                   <td>
-                    {new Date(user.createdDate).toLocaleDateString()}
+                    <span
+                      className={`admin-users-status ${
+                        userItem.isActive ? "active" : "inactive"
+                      }`}
+                    >
+                      {userItem.isActive ? "Active" : "Inactive"}
+                    </span>
                   </td>
 
                   <td>
-                    <Button
-                      variant="accent"
-                      disabled={updatingUserId === user.userId}
-                      onClick={() => handleStatusChange(user)}
-                    >
-                      {updatingUserId === user.userId
-                        ? "Updating..."
-                        : user.isActive
-                          ? "Deactivate"
-                          : "Activate"}
-                    </Button>
+                    <span className="admin-users-date">
+                      <CalendarDays size={14} />
+                      {formatDate(userItem.createdDate)}
+                    </span>
+                  </td>
+
+                  <td>
+                    <div className="admin-users-actions">
+                      <button
+                        type="button"
+                        className="admin-users-edit-button"
+                        title="Edit User"
+                        onClick={() => handleEditUser(userItem)}
+                      >
+                        <Pencil size={15} />
+                      </button>
+                    </div>
                   </td>
                 </tr>
               ))}
@@ -229,9 +415,149 @@ function AdminUsersPage() {
         </div>
       )}
 
-      <p className="admin-users-count">
+      <div className="admin-users-results">
         Showing {filteredUsers.length} of {users.length} users
-      </p>
+      </div>
+
+      {/* EDIT USER MODAL */}
+      {editingUser && (
+        <div
+          className="admin-menu-modal-overlay"
+          onMouseDown={(event) => {
+            if (event.target === event.currentTarget) {
+              closeEditModal();
+            }
+          }}
+        >
+          <div className="admin-menu-modal">
+            {/* MODAL HEADER */}
+            <div className="admin-menu-modal-header">
+              <div>
+                <h2>Edit User</h2>
+
+                <p>Update the user's role and account status.</p>
+              </div>
+
+              <button type="button" onClick={closeEditModal} disabled={saving}>
+                <X size={18} />
+              </button>
+            </div>
+
+            {/* MODAL BODY */}
+            <form onSubmit={handleSaveUser}>
+              <div className="admin-menu-modal-body">
+                {error && (
+                  <div className="admin-menu-alert error">
+                    <AlertCircle size={16} />
+                    {error}
+                  </div>
+                )}
+
+                <div className="admin-menu-form-grid">
+                  <div className="admin-menu-form-field full-width">
+                    <label>Full Name</label>
+
+                    <input
+                      type="text"
+                      value={`${editingUser.firstName} ${editingUser.lastName}`}
+                      disabled
+                    />
+                  </div>
+
+                  <div className="admin-menu-form-field full-width">
+                    <label>Email Address</label>
+
+                    <input type="email" value={editingUser.email} disabled />
+                  </div>
+
+                  <div className="admin-menu-form-field full-width">
+                    <label htmlFor="user-role">Account Role</label>
+
+                    <select
+                      id="user-role"
+                      name="role"
+                      value={editForm.role}
+                      onChange={handleFormChange}
+                      required
+                      disabled={
+                        Boolean(currentUserId) &&
+                        String(currentUserId) === String(editingUser.userId)
+                      }
+                    >
+                      <option value="Admin">Admin</option>
+                      <option value="Teller">Teller</option>
+                      <option value="Customer">Customer</option>
+                    </select>
+
+                    {Boolean(currentUserId) &&
+                      String(currentUserId) === String(editingUser.userId) && (
+                        <small>You cannot change your own Admin role.</small>
+                      )}
+                  </div>
+
+                  <div className="admin-menu-form-field full-width">
+                    <label htmlFor="user-status">Account Status</label>
+
+                    <select
+                      id="user-status"
+                      name="isActive"
+                      value={editForm.isActive ? "true" : "false"}
+                      onChange={(event) => {
+                        setEditForm((previous) => ({
+                          ...previous,
+                          isActive: event.target.value === "true",
+                        }));
+                      }}
+                      disabled={
+                        Boolean(currentUserId) &&
+                        String(currentUserId) === String(editingUser.userId)
+                      }
+                    >
+                      <option value="true">Active</option>
+                      <option value="false">Inactive</option>
+                    </select>
+
+                    {Boolean(currentUserId) &&
+                      String(currentUserId) === String(editingUser.userId) && (
+                        <small>You cannot deactivate your own account.</small>
+                      )}
+                  </div>
+                </div>
+              </div>
+
+              {/* MODAL ACTIONS */}
+              <div className="admin-menu-modal-actions">
+                <button
+                  type="button"
+                  className="admin-menu-cancel-button"
+                  onClick={closeEditModal}
+                  disabled={saving}
+                >
+                  Cancel
+                </button>
+
+                <button
+                  type="submit"
+                  className="admin-primary-button"
+                  disabled={saving}
+                >
+                  {saving ? (
+                    <>
+                      <LoaderCircle size={15} className="admin-users-spinner" />
+                      Saving...
+                    </>
+                  ) : (
+                    <>
+                      <Save size={15} />
+                      Save Changes
+                    </>
+                  )}
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
     </div>
   );
 }

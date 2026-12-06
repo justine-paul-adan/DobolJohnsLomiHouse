@@ -1,81 +1,196 @@
-import { useState } from "react";
-import PageHeader from "../../components/common/PageHeader";
+import { useEffect, useState } from "react";
 import {
-  getSalesReport,
-  getOrderReport,
-  getPopularItems,
-  getSalesTrend,
-} from "../../services/reportService";
+  BarChart3,
+  Banknote,
+  ShoppingBag,
+  Truck,
+  CalendarDays,
+  RefreshCw,
+  LoaderCircle,
+  AlertCircle,
+  TrendingUp,
+  Utensils,
+  ClipboardList,
+  Download,
+} from "lucide-react";
+
+import { apiGet } from "../../services/api";
 
 function AdminReportsPage() {
-  const [startDate, setStartDate] = useState("");
-  const [endDate, setEndDate] = useState("");
+  const [startDate, setStartDate] = useState(() => {
+    const date = new Date();
+    date.setDate(date.getDate() - 6);
+    return date.toISOString().split("T")[0];
+  });
 
-  const [reports, setReports] = useState(null);
+  const [endDate, setEndDate] = useState(() => {
+    return new Date().toISOString().split("T")[0];
+  });
+
+  const [salesReport, setSalesReport] = useState(null);
+  const [orderReport, setOrderReport] = useState(null);
+  const [popularItems, setPopularItems] = useState([]);
+  const [salesTrend, setSalesTrend] = useState([]);
+
   const [loading, setLoading] = useState(false);
-  const [errorMessage, setErrorMessage] = useState("");
-  const [successMessage, setSuccessMessage] = useState("");
+  const [error, setError] = useState("");
 
-  function formatCurrency(value) {
-    return `₱${Number(value || 0).toLocaleString("en-PH", {
-      minimumFractionDigits: 2,
-      maximumFractionDigits: 2,
-    })}`;
+  // =========================================
+  // FORMAT HELPERS
+  // =========================================
+
+  function formatCurrency(amount) {
+    return new Intl.NumberFormat("en-PH", {
+      style: "currency",
+      currency: "PHP",
+    }).format(Number(amount || 0));
   }
 
-  async function handleGenerateReport() {
+  function formatDate(date) {
+    if (!date) return "—";
+
+    return new Date(date).toLocaleDateString("en-PH", {
+      month: "short",
+      day: "numeric",
+      year: "numeric",
+    });
+  }
+
+  // =========================================
+  // LOAD REPORTS
+  // =========================================
+
+  async function loadReports() {
     if (!startDate || !endDate) {
-      setErrorMessage("Please select both start and end dates.");
-      setSuccessMessage("");
+      setError("Please select both start and end dates.");
       return;
     }
 
-    if (startDate > endDate) {
-      setErrorMessage("Start date cannot be later than end date.");
-      setSuccessMessage("");
+    if (new Date(startDate) > new Date(endDate)) {
+      setError("Start date cannot be later than end date.");
       return;
     }
 
     try {
       setLoading(true);
-      setErrorMessage("");
-      setSuccessMessage("");
+      setError("");
 
-      const [sales, orders, popularItems, salesTrend] = await Promise.all([
-        getSalesReport(startDate, endDate),
-        getOrderReport(startDate, endDate),
-        getPopularItems(startDate, endDate),
-        getSalesTrend(startDate, endDate),
-      ]);
+      const query = new URLSearchParams({
+        startDate: `${startDate}T00:00:00`,
+        endDate: `${endDate}T23:59:59`,
+      }).toString();
 
-      setReports({
-        sales,
-        orders,
-        popularItems,
-        salesTrend,
-      });
+      const [salesResponse, ordersResponse, popularResponse, trendResponse] =
+        await Promise.all([
+          apiGet(`/api/Reports/sales?${query}`),
+          apiGet(`/api/Reports/orders?${query}`),
+          apiGet(`/api/Reports/popular-items?${query}`),
+          apiGet(`/api/Reports/sales-trend?${query}`),
+        ]);
 
-      setSuccessMessage("Reports generated successfully.");
-    } catch (error) {
-      setReports(null);
-      setErrorMessage(error.message || "Unable to generate reports.");
+      setSalesReport(salesResponse);
+      setOrderReport(ordersResponse);
+      setPopularItems(Array.isArray(popularResponse) ? popularResponse : []);
+      setSalesTrend(Array.isArray(trendResponse) ? trendResponse : []);
+    } catch (err) {
+      setError(err.message || "Unable to load reports.");
     } finally {
       setLoading(false);
     }
   }
 
-  function downloadCSV(filename, rows) {
+  useEffect(() => {
+    loadReports();
+  }, []);
+
+  // =========================================
+  // EXPORT REPORT TO CSV
+  // =========================================
+
+  function exportReports() {
+    if (!salesReport || !orderReport) {
+      setError("Please generate the report before exporting.");
+      return;
+    }
+
+    const rows = [];
+
+    // REPORT TITLE
+    rows.push(["DOBOL JOHN'S LOMI HOUSE"]);
+    rows.push(["REPORTS AND ANALYTICS"]);
+    rows.push(["Report Period", `${startDate} to ${endDate}`]);
+    rows.push([]);
+
+    // SALES OVERVIEW
+    rows.push(["SALES OVERVIEW"]);
+    rows.push(["Metric", "Value"]);
+    rows.push(["Total Orders", salesReport.totalOrders ?? 0]);
+    rows.push(["Total Revenue", salesReport.totalRevenue ?? 0]);
+    rows.push(["Total Sales", salesReport.totalSales ?? 0]);
+    rows.push(["Total Delivery Fees", salesReport.totalDeliveryFees ?? 0]);
+    rows.push(["Average Order Value", salesReport.averageOrderValue ?? 0]);
+    rows.push([]);
+
+    // SALES TREND
+    rows.push(["SALES TREND"]);
+    rows.push(["Date", "Total Orders", "Total Sales"]);
+
+    salesTrend.slice(0, 5).forEach((item) => {
+      rows.push([
+        formatDate(item.date),
+        item.totalOrders ?? 0,
+        item.totalSales ?? 0,
+      ]);
+    });
+
+    rows.push([]);
+
+    // ORDER SUMMARY
+    rows.push(["ORDER SUMMARY"]);
+    rows.push(["Order Status", "Count"]);
+    rows.push(["Total Orders", orderReport.totalOrders ?? 0]);
+    rows.push(["Pending", orderReport.pendingOrders ?? 0]);
+    rows.push(["Confirmed", orderReport.confirmedOrders ?? 0]);
+    rows.push(["Preparing", orderReport.preparingOrders ?? 0]);
+    rows.push(["Ready", orderReport.readyOrders ?? 0]);
+    rows.push(["Completed", orderReport.completedOrders ?? 0]);
+    rows.push(["Cancelled", orderReport.cancelledOrders ?? 0]);
+    rows.push([]);
+
+    // ORDER TYPE BREAKDOWN
+    rows.push(["ORDER TYPE BREAKDOWN"]);
+    rows.push(["Order Type", "Count"]);
+    rows.push(["Dine-In", orderReport.dineInOrders ?? 0]);
+    rows.push(["Pickup", orderReport.pickupOrders ?? 0]);
+    rows.push(["Delivery", orderReport.deliveryOrders ?? 0]);
+    rows.push([]);
+
+    // POPULAR MENU ITEMS
+    rows.push(["POPULAR MENU ITEMS"]);
+    rows.push(["Rank", "Menu Item", "Quantity Sold", "Total Sales"]);
+
+    popularItems.forEach((item, index) => {
+      rows.push([
+        index + 1,
+        item.itemName ?? "",
+        item.totalQuantitySold ?? 0,
+        item.totalSales ?? 0,
+      ]);
+    });
+
+    // CSV ESCAPING
     const csvContent = rows
       .map((row) =>
         row
           .map((value) => {
-            const escaped = String(value ?? "").replace(/"/g, '""');
-            return `"${escaped}"`;
+            const safeValue = String(value ?? "").replace(/"/g, '""');
+            return `"${safeValue}"`;
           })
           .join(","),
       )
-      .join("\n");
+      .join("\r\n");
 
+    // UTF-8 BOM HELPS EXCEL DISPLAY THE FILE CORRECTLY
     const blob = new Blob(["\uFEFF" + csvContent], {
       type: "text/csv;charset=utf-8;",
     });
@@ -84,326 +199,322 @@ function AdminReportsPage() {
     const link = document.createElement("a");
 
     link.href = url;
-    link.download = filename;
+    link.download = `DobolJohns_Report_${startDate}_to_${endDate}.csv`;
+
+    document.body.appendChild(link);
     link.click();
+    document.body.removeChild(link);
 
     URL.revokeObjectURL(url);
   }
 
+  // =========================================
+  // RENDER
+  // =========================================
+
   return (
-    <div className="page-container">
-      <PageHeader
-        title="Reports"
-        description="View sales performance, order statistics, and popular menu items."
-      />
+    <div className="admin-menu-page admin-reports-page">
+      {/* PAGE HEADING */}
+      <div className="admin-menu-page-header">
+        <div>
+          <h1 className="admin-menu-page-title">
+            <BarChart3 size={27} />
+            Reports & Analytics
+          </h1>
 
-      {/* Date Filters */}
-      <div className="card">
-        <h3>Report Date Range</h3>
+          <p className="admin-menu-page-subtitle">
+            Monitor sales, orders, and popular menu items.
+          </p>
+        </div>
+      </div>
 
-        <div className="report-date-filters">
+      {/* DATE FILTER */}
+      <div className="admin-reports-filter">
+        <div className="admin-reports-date-field">
+          <label htmlFor="report-start-date">Start Date</label>
+
           <div>
-            <label htmlFor="startDate">Start Date</label>
+            <CalendarDays size={16} />
+
             <input
-              id="startDate"
+              id="report-start-date"
               type="date"
-              className="form-control"
               value={startDate}
-              onChange={(e) => setStartDate(e.target.value)}
+              max={endDate}
+              onChange={(event) => setStartDate(event.target.value)}
             />
           </div>
+        </div>
+
+        <div className="admin-reports-date-field">
+          <label htmlFor="report-end-date">End Date</label>
 
           <div>
-            <label htmlFor="endDate">End Date</label>
+            <CalendarDays size={16} />
+
             <input
-              id="endDate"
+              id="report-end-date"
               type="date"
-              className="form-control"
               value={endDate}
-              onChange={(e) => setEndDate(e.target.value)}
+              min={startDate}
+              onChange={(event) => setEndDate(event.target.value)}
             />
           </div>
         </div>
 
         <button
           type="button"
-          className="primary-button"
-          onClick={handleGenerateReport}
+          className="admin-reports-generate-button"
+          onClick={loadReports}
           disabled={loading}
-          style={{ marginTop: "20px" }}
         >
-          {loading ? "Generating..." : "Generate Reports"}
+          {loading ? (
+            <LoaderCircle size={16} className="admin-reports-spinner" />
+          ) : (
+            <RefreshCw size={16} />
+          )}
+
+          {loading ? "Generating..." : "Generate Report"}
+        </button>
+
+        <button
+          type="button"
+          className="admin-reports-export-button"
+          onClick={exportReports}
+          disabled={
+            loading ||
+            !salesReport ||
+            !orderReport ||
+            salesReport.startDate?.slice(0, 10) !== startDate ||
+            salesReport.endDate?.slice(0, 10) !== endDate
+          }
+        >
+          <Download size={16} />
+          Export Report
         </button>
       </div>
 
-      {/* Feedback */}
-      {errorMessage && (
-        <div className="error-message" style={{ marginTop: "20px" }}>
-          {errorMessage}
+      {/* ERROR */}
+      {error && (
+        <div className="admin-menu-alert error">
+          <AlertCircle size={17} />
+          {error}
         </div>
       )}
 
-      {successMessage && (
-        <div className="success-message" style={{ marginTop: "20px" }}>
-          {successMessage}
+      {/* SELECTED PERIOD */}
+      <div className="admin-reports-period">
+        <CalendarDays size={15} />
+
+        <span>
+          Report Period: {formatDate(startDate)} - {formatDate(endDate)}
+        </span>
+      </div>
+
+      {/* SALES SUMMARY */}
+      <section className="admin-reports-section">
+        <div className="admin-reports-section-heading">
+          <h2>
+            <Banknote size={19} />
+            Sales Overview
+          </h2>
         </div>
-      )}
 
-      {/* Report Results */}
-      {reports && (
-        <>
-          {/* Sales Summary */}
-          <section className="report-section">
-            <h2>Sales Summary</h2>
-
-            <div className="report-summary-grid">
-              <div className="card report-stat-card">
-                <span>Total Completed Orders</span>
-                <h3>{reports.sales.totalOrders}</h3>
-              </div>
-
-              <div className="card report-stat-card">
-                <span>Total Sales</span>
-                <h3>{formatCurrency(reports.sales.totalSales)}</h3>
-              </div>
-
-              <div className="card report-stat-card">
-                <span>Delivery Fees</span>
-                <h3>{formatCurrency(reports.sales.totalDeliveryFees)}</h3>
-              </div>
-
-              <div className="card report-stat-card">
-                <span>Total Revenue</span>
-                <h3>{formatCurrency(reports.sales.totalRevenue)}</h3>
-              </div>
-
-              <div className="card report-stat-card">
-                <span>Average Order Value</span>
-                <h3>{formatCurrency(reports.sales.averageOrderValue)}</h3>
-              </div>
+        <div className="admin-reports-summary">
+          <div className="admin-reports-summary-card">
+            <div className="admin-reports-summary-icon orders">
+              <ShoppingBag size={21} />
             </div>
-          </section>
-
-          {/* Order Statistics */}
-          <section className="report-section">
-            <h2>Order Statistics</h2>
-
-            <div className="report-summary-grid">
-              <div className="card report-stat-card">
-                <span>Total Orders</span>
-                <h3>{reports.orders.totalOrders}</h3>
-              </div>
-
-              <div className="card report-stat-card">
-                <span>Pending</span>
-                <h3>{reports.orders.pendingOrders}</h3>
-              </div>
-
-              <div className="card report-stat-card">
-                <span>Confirmed</span>
-                <h3>{reports.orders.confirmedOrders}</h3>
-              </div>
-
-              <div className="card report-stat-card">
-                <span>Preparing</span>
-                <h3>{reports.orders.preparingOrders}</h3>
-              </div>
-
-              <div className="card report-stat-card">
-                <span>Ready</span>
-                <h3>{reports.orders.readyOrders}</h3>
-              </div>
-
-              <div className="card report-stat-card">
-                <span>Completed</span>
-                <h3>{reports.orders.completedOrders}</h3>
-              </div>
-
-              <div className="card report-stat-card">
-                <span>Cancelled</span>
-                <h3>{reports.orders.cancelledOrders}</h3>
-              </div>
+            <div>
+              <span>Total Orders</span>
+              <strong>{salesReport?.totalOrders ?? 0}</strong>
             </div>
+          </div>
 
-            <h2>Orders by Type</h2>
-
-            <div className="report-summary-grid">
-              <div className="card report-stat-card">
-                <span>Dine-in</span>
-                <h3>{reports.orders.dineInOrders}</h3>
-              </div>
-
-              <div className="card report-stat-card">
-                <span>Pickup</span>
-                <h3>{reports.orders.pickupOrders}</h3>
-              </div>
-
-              <div className="card report-stat-card">
-                <span>Delivery</span>
-                <h3>{reports.orders.deliveryOrders}</h3>
-              </div>
+          <div className="admin-reports-summary-card">
+            <div className="admin-reports-summary-icon revenue">
+              <Banknote size={21} />
             </div>
-          </section>
-
-          {/* Popular Menu Items */}
-          <section className="report-section">
-            <h2>Top 10 Popular Menu Items</h2>
-
-            {reports.popularItems.length === 0 ? (
-              <p className="page-description">
-                No completed item sales found for this period.
-              </p>
-            ) : (
-              <div className="table-container">
-                <table className="data-table">
-                  <thead>
-                    <tr>
-                      <th>Rank</th>
-                      <th>Menu Item</th>
-                      <th>Quantity Sold</th>
-                      <th>Total Sales</th>
-                    </tr>
-                  </thead>
-
-                  <tbody>
-                    {reports.popularItems.map((item, index) => (
-                      <tr key={item.menuItemId}>
-                        <td>{index + 1}</td>
-                        <td>{item.itemName}</td>
-                        <td>{item.totalQuantitySold}</td>
-                        <td>{formatCurrency(item.totalSales)}</td>
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
-              </div>
-            )}
-          </section>
-
-          {/* CSV Export */}
-          <section className="report-section">
-            <h2>Export Reports</h2>
-
-            <div className="report-summary-grid">
-              <button
-                type="button"
-                className="primary-button"
-                onClick={() =>
-                  downloadCSV("Sales-Summary.csv", [
-                    ["Metric", "Value"],
-                    ["Start Date", startDate],
-                    ["End Date", endDate],
-                    ["Total Completed Orders", reports.sales.totalOrders],
-                    ["Total Sales", reports.sales.totalSales],
-                    ["Delivery Fees", reports.sales.totalDeliveryFees],
-                    ["Total Revenue", reports.sales.totalRevenue],
-                    ["Average Order Value", reports.sales.averageOrderValue],
-                  ])
-                }
-              >
-                Export Sales Summary
-              </button>
-
-              <button
-                type="button"
-                className="primary-button"
-                onClick={() =>
-                  downloadCSV("Order-Statistics.csv", [
-                    ["Metric", "Count"],
-                    ["Total Orders", reports.orders.totalOrders],
-                    ["Pending", reports.orders.pendingOrders],
-                    ["Confirmed", reports.orders.confirmedOrders],
-                    ["Preparing", reports.orders.preparingOrders],
-                    ["Ready", reports.orders.readyOrders],
-                    ["Completed", reports.orders.completedOrders],
-                    ["Cancelled", reports.orders.cancelledOrders],
-                    ["Dine-in", reports.orders.dineInOrders],
-                    ["Pickup", reports.orders.pickupOrders],
-                    ["Delivery", reports.orders.deliveryOrders],
-                  ])
-                }
-              >
-                Export Order Statistics
-              </button>
-
-              <button
-                type="button"
-                className="primary-button"
-                onClick={() =>
-                  downloadCSV("Popular-Menu-Items.csv", [
-                    ["Rank", "Menu Item", "Quantity Sold", "Total Sales"],
-                    ...reports.popularItems.map((item, index) => [
-                      index + 1,
-                      item.itemName,
-                      item.totalQuantitySold,
-                      item.totalSales,
-                    ]),
-                  ])
-                }
-              >
-                Export Popular Items
-              </button>
-
-              <button
-                type="button"
-                className="primary-button"
-                onClick={() =>
-                  downloadCSV("Daily-Sales-Trend.csv", [
-                    ["Date", "Completed Orders", "Total Sales"],
-                    ...reports.salesTrend.map((item) => [
-                      item.date,
-                      item.totalOrders,
-                      item.totalSales,
-                    ]),
-                  ])
-                }
-              >
-                Export Daily Sales Trend
-              </button>
+            <div>
+              <span>Total Revenue</span>
+              <strong>{formatCurrency(salesReport?.totalRevenue)}</strong>
             </div>
-          </section>
+          </div>
 
-          {/* Daily Sales Trend */}
-          <section className="report-section">
-            <h2>Daily Sales Trend</h2>
+          <div className="admin-reports-summary-card">
+            <div className="admin-reports-summary-icon sales">
+              <TrendingUp size={21} />
+            </div>
+            <div>
+              <span>Total Sales</span>
+              <strong>{formatCurrency(salesReport?.totalSales)}</strong>
+            </div>
+          </div>
 
-            {reports.salesTrend.length === 0 ? (
-              <p className="page-description">
-                No completed sales found for this period.
-              </p>
-            ) : (
-              <div className="table-container">
-                <table className="data-table">
-                  <thead>
-                    <tr>
-                      <th>Date</th>
-                      <th>Completed Orders</th>
-                      <th>Total Sales</th>
-                    </tr>
-                  </thead>
+          <div className="admin-reports-summary-card">
+            <div className="admin-reports-summary-icon delivery">
+              <Truck size={21} />
+            </div>
+            <div>
+              <span>Delivery Fees</span>
+              <strong>{formatCurrency(salesReport?.totalDeliveryFees)}</strong>
+            </div>
+          </div>
 
-                  <tbody>
-                    {reports.salesTrend.map((item) => (
-                      <tr key={item.date}>
-                        <td>
-                          {new Date(item.date).toLocaleDateString("en-PH", {
-                            year: "numeric",
-                            month: "short",
-                            day: "numeric",
-                            timeZone: "UTC",
-                          })}
-                        </td>
-                        <td>{item.totalOrders}</td>
-                        <td>{formatCurrency(item.totalSales)}</td>
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
-              </div>
-            )}
-          </section>
-        </>
-      )}
+          <div className="admin-reports-summary-card">
+            <div className="admin-reports-summary-icon average">
+              <BarChart3 size={21} />
+            </div>
+            <div>
+              <span>Average Order Value</span>
+              <strong>{formatCurrency(salesReport?.averageOrderValue)}</strong>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* SALES TREND */}
+      <section className="admin-reports-section">
+        <div className="admin-reports-section-heading">
+          <h2>
+            <TrendingUp size={19} />
+            Sales Trend
+          </h2>
+        </div>
+
+        <div className="admin-reports-panel">
+          {loading ? (
+            <div className="admin-reports-empty">
+              <LoaderCircle size={28} className="admin-reports-spinner" />
+              <p>Loading sales trend...</p>
+            </div>
+          ) : salesTrend.length === 0 ? (
+            <div className="admin-reports-empty">
+              <BarChart3 size={32} />
+              <p>No sales trend data for this period.</p>
+            </div>
+          ) : (
+            <div className="admin-reports-trend-list">
+              {salesTrend.slice(0, 5).map((item, index) => (
+                <div
+                  className="admin-reports-trend-row"
+                  key={`${item.date}-${index}`}
+                >
+                  <strong>{formatDate(item.date)}</strong>
+                  <span>{item.totalOrders} orders</span>
+                  <b>{formatCurrency(item.totalSales)}</b>
+                </div>
+              ))}
+            </div>
+          )}
+        </div>
+      </section>
+
+      {/* ORDER SUMMARY */}
+      <section className="admin-reports-section">
+        <div className="admin-reports-section-heading">
+          <h2>
+            <ClipboardList size={19} />
+            Order Summary
+          </h2>
+        </div>
+
+        <div className="admin-reports-panel">
+          <div className="admin-reports-order-grid">
+            <div>
+              <span>Total Orders</span>
+              <strong>{orderReport?.totalOrders ?? 0}</strong>
+            </div>
+            <div>
+              <span>Pending</span>
+              <strong>{orderReport?.pendingOrders ?? 0}</strong>
+            </div>
+            <div>
+              <span>Confirmed</span>
+              <strong>{orderReport?.confirmedOrders ?? 0}</strong>
+            </div>
+            <div>
+              <span>Preparing</span>
+              <strong>{orderReport?.preparingOrders ?? 0}</strong>
+            </div>
+            <div>
+              <span>Ready</span>
+              <strong>{orderReport?.readyOrders ?? 0}</strong>
+            </div>
+            <div>
+              <span>Completed</span>
+              <strong>{orderReport?.completedOrders ?? 0}</strong>
+            </div>
+            <div>
+              <span>Cancelled</span>
+              <strong>{orderReport?.cancelledOrders ?? 0}</strong>
+            </div>
+          </div>
+
+          <div className="admin-reports-divider" />
+
+          <h3>Order Type Breakdown</h3>
+
+          <div className="admin-reports-order-types">
+            <div>
+              <span>Dine-In</span>
+              <strong>{orderReport?.dineInOrders ?? 0}</strong>
+            </div>
+            <div>
+              <span>Pickup</span>
+              <strong>{orderReport?.pickupOrders ?? 0}</strong>
+            </div>
+            <div>
+              <span>Delivery</span>
+              <strong>{orderReport?.deliveryOrders ?? 0}</strong>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* POPULAR MENU ITEMS */}
+      <section className="admin-reports-section">
+        <div className="admin-reports-section-heading">
+          <h2>
+            <Utensils size={19} />
+            Popular Menu Items
+          </h2>
+        </div>
+
+        <div className="admin-reports-panel">
+          {loading ? (
+            <div className="admin-reports-empty">
+              <LoaderCircle size={28} className="admin-reports-spinner" />
+              <p>Loading popular items...</p>
+            </div>
+          ) : popularItems.length === 0 ? (
+            <div className="admin-reports-empty">
+              <Utensils size={32} />
+              <p>No popular menu items for this period.</p>
+            </div>
+          ) : (
+            <div className="admin-reports-popular-list">
+              {popularItems.map((item, index) => (
+                <div
+                  className="admin-reports-popular-row"
+                  key={item.menuItemId}
+                >
+                  <span className="admin-reports-rank">{index + 1}</span>
+
+                  <div className="admin-reports-popular-info">
+                    <strong>{item.itemName}</strong>
+                    <span>{item.totalQuantitySold} items sold</span>
+                  </div>
+
+                  <strong className="admin-reports-popular-sales">
+                    {formatCurrency(item.totalSales)}
+                  </strong>
+                </div>
+              ))}
+            </div>
+          )}
+        </div>
+      </section>
     </div>
   );
 }

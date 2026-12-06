@@ -1,0 +1,214 @@
+
+/* ========================================
+   ADMIN HEADER
+======================================== */
+
+.admin-header {
+  position: sticky;
+  top: 0;
+  z-index: 90;
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  width: 100%;
+  height: 82px;
+  min-height: 82px;
+  padding: 0 30px;
+  background:
+    linear-gradient(
+      90deg,
+      rgba(35, 10, 0, 0.88),
+      rgba(35, 10, 0, 0.72)
+    ),
+    url('../../assets/header-background.webp') center 45% / cover no-repeat;
+  border-bottom: 5px solid #ffd500;
+  box-sizing: border-box;
+}
+
+.admin-header-spacer {
+  flex: 1;
+}
+
+.admin-header-actions {
+  display: flex;
+  align-items: center;
+  height: 100%;
+  gap: 20px;
+}
+
+.admin-notification-button {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 42px;
+  height: 45px;
+  padding: 0;
+  border: none;
+  background: transparent;
+  color: #ffffff;
+  cursor: pointer;
+  transition: color 0.2s ease;
+}
+
+.admin-notification-button:hover {
+  color: #ffd500;
+}
+
+.admin-notification-count {
+  position: absolute;
+  top: 1px;
+  right: -2px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 19px;
+  height: 19px;
+  border-radius: 50%;
+  background: #e00000;
+  color: #ffffff;
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.admin-header-divider {
+  width: 1px;
+  height: 42px;
+  background: rgba(255, 255, 255, 0.45);
+}
+
+.admin-profile-container {
+  position: relative;
+}
+
+.admin-profile-button {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 5px 0;
+  border: none;
+  background: transparent;
+  color: #ffffff;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.admin-profile-avatar {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 45px;
+  height: 45px;
+  border-radius: 50%;
+  background: #ffffff;
+  color: #999999;
+}
+
+.admin-profile-name {
+  white-space: nowrap;
+}
+
+.admin-profile-button > svg {
+  transition: transform 0.2s ease;
+}
+
+.admin-profile-button[aria-expanded='true'] > svg {
+  transform: rotate(180deg);
+}
+
+/* Profile Dropdown */
+
+.admin-profile-dropdown {
+  position: absolute;
+  top: calc(100% + 17px);
+  right: 0;
+  z-index: 110;
+  display: flex;
+  flex-direction: column;
+  gap: 15px;
+  width: 235px;
+  padding: 17px;
+  border: 1px solid #eeeeee;
+  border-radius: 12px;
+  background: #ffffff;
+  color: #171717;
+  box-shadow: 0 8px 25px rgba(0, 0, 0, 0.16);
+}
+
+.admin-profile-dropdown-info {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  overflow: hidden;
+}
+
+.admin-profile-dropdown-info strong {
+  font-size: 14px;
+}
+
+.admin-profile-dropdown-info span {
+  overflow: hidden;
+  color: #777777;
+  font-size: 12px;
+  text-overflow: ellipsis;
+}
+
+.admin-profile-dropdown-info small {
+  color: #d90000;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.admin-profile-dropdown > button {
+  width: 100%;
+  padding: 9px;
+  border: none;
+  border-radius: 7px;
+  background: #fff0e9;
+  color: #d90000;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+/* Responsive */
+
+@media (max-width: 768px) {
+  .admin-header {
+    height: 72px;
+    min-height: 72px;
+    padding: 0 15px;
+  }
+
+  .admin-header-actions {
+    gap: 12px;
+  }
+
+  .admin-profile-button {
+    gap: 7px;
+  }
+
+  .admin-profile-avatar {
+    width: 38px;
+    height: 38px;
+  }
+
+  .admin-profile-name {
+    font-size: 12px;
+  }
+}
+
+@media (max-width: 420px) {
+  .admin-header {
+    padding: 0 10px;
+  }
+
+  .admin-header-actions {
+    gap: 8px;
+  }
+
+  .admin-profile-name {
+    display: none;
+  }
+}

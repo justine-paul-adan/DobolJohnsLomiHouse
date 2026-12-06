@@ -28,6 +28,9 @@ export function CartProvider({ children }) {
         {
           menuItemId: menuItem.menuItemId,
           itemName: menuItem.itemName,
+          description:
+          menuItem.description || "Prepared fresh and served with care.",
+          imageUrl: menuItem.imageUrl || "",
           price: menuItem.price,
           quantity: 1,
         },
@@ -46,16 +49,17 @@ export function CartProvider({ children }) {
   }
 
   function decreaseQuantity(menuItemId) {
-    setCartItems((currentItems) =>
-      currentItems
-        .map((item) =>
-          item.menuItemId === menuItemId
-            ? { ...item, quantity: item.quantity - 1 }
-            : item,
-        )
-        .filter((item) => item.quantity > 0),
-    );
-  }
+  setCartItems((currentItems) =>
+    currentItems.map((item) =>
+      item.menuItemId === menuItemId
+        ? {
+            ...item,
+            quantity: Math.max(1, item.quantity - 1),
+          }
+        : item,
+    ),
+  );
+}
 
   function clearCart() {
     setCartItems([]);

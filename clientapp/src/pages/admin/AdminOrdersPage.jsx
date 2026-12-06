@@ -1,50 +1,86 @@
-
 import { useEffect, useMemo, useState } from "react";
-import PageHeader from "../../components/common/PageHeader";
-import { getAllOrders, updateOrderStatus } from "../../services/orderService";
+import {
+  ClipboardList,
+  Search,
+  RefreshCw,
+  LoaderCircle,
+  AlertCircle,
+  Eye,
+  Pencil,
+  X,
+  Save,
+  CalendarDays,
+  ShoppingBag,
+  Clock,
+  CheckCircle,
+  ChefHat,
+  PackageCheck,
+  Ban,
+  UserRound,
+  Phone,
+  MapPin,
+  FileText,
+  Store,
+  Globe,
+} from "lucide-react";
+
+import { apiGet, apiPatch } from "../../services/api";
+
+const ORDER_STATUSES = [
+  "Pending",
+  "Confirmed",
+  "Preparing",
+  "Ready",
+  "Completed",
+  "Cancelled",
+];
 
 function AdminOrdersPage() {
   const [orders, setOrders] = useState([]);
-  const [isLoading, setIsLoading] = useState(true);
-  const [errorMessage, setErrorMessage] = useState("");
-  const [successMessage, setSuccessMessage] = useState("");
+
   const [searchTerm, setSearchTerm] = useState("");
-  const [statusFilter, setStatusFilter] = useState("All");
-  const [typeFilter, setTypeFilter] = useState("All");
-  const [selectedOrderId, setSelectedOrderId] = useState(null);
-  const [updatingOrderId, setUpdatingOrderId] = useState(null);
+  const [selectedStatus, setSelectedStatus] = useState("All");
+  const [selectedOrderType, setSelectedOrderType] = useState("All");
+
+  const [loading, setLoading] = useState(true);
+  const [saving, setSaving] = useState(false);
+
+  const [error, setError] = useState("");
+  const [success, setSuccess] = useState("");
+
+  const [viewingOrder, setViewingOrder] = useState(null);
+  const [editingOrder, setEditingOrder] = useState(null);
+  const [newStatus, setNewStatus] = useState("");
+
+  // =========================================
+  // LOAD ORDERS
+  // =========================================
+
+  async function loadOrders() {
+    try {
+      setLoading(true);
+      setError("");
+
+      const response = await apiGet("/api/Orders");
+
+      setOrders(Array.isArray(response) ? response : []);
+    } catch (err) {
+      setError(err.message || "Unable to load orders.");
+    } finally {
+      setLoading(false);
+    }
+  }
 
   useEffect(() => {
     loadOrders();
   }, []);
 
-  async function loadOrders() {
-    try {
-      setErrorMessage("");
-      const data = await getAllOrders();
-      setOrders(data);
-    } catch (error) {
-      setErrorMessage(error.message || "Unable to load orders.");
-    } finally {
-      setIsLoading(false);
-    }
-  }
-
-  function formatOrderType(orderType) {
-    const types = {
-      1: "Dine-in",
-      2: "Pickup",
-      3: "Delivery",
-      DineIn: "Dine-in",
-      Pickup: "Pickup",
-      Delivery: "Delivery",
-    };
-
-    return types[orderType] || orderType || "Unknown";
-  }
+  // =========================================
+  // STATUS HELPERS
+  // =========================================
 
   function formatStatus(status) {
-    const statuses = {
+    const statusNames = {
       1: "Pending",
       2: "Confirmed",
       3: "Preparing",
@@ -53,293 +89,685 @@ function AdminOrdersPage() {
       6: "Cancelled",
     };
 
-    return statuses[status] || status || "Unknown";
+    if (typeof status === "number") {
+      return statusNames[status] || "Unknown";
+    }
+
+    return String(status || "Unknown");
   }
 
-  const filteredOrders = useMemo(() => {
-    return [...orders]
-      .filter((order) => {
-        const search = searchTerm.toLowerCase();
+  function formatOrderType(orderType) {
+    const orderTypes = {
+      1: "Dine-In",
+      2: "Pickup",
+      3: "Delivery",
+    };
 
-        const matchesSearch =
-          order.orderNumber?.toLowerCase().includes(search) ||
-          order.customerName?.toLowerCase().includes(search) ||
-          order.customerPhone?.toLowerCase().includes(search);
+    if (typeof orderType === "number") {
+      return orderTypes[orderType] || "Unknown";
+    }
 
-        const matchesStatus =
-          statusFilter === "All" ||
-          formatStatus(order.status) === statusFilter;
+    return String(orderType || "Unknown");
+  }
 
-        const matchesType =
-          typeFilter === "All" ||
-          formatOrderType(order.orderType) === typeFilter;
+  function getStatusClass(status) {
+    return formatStatus(status).toLowerCase();
+  }
 
-        return matchesSearch && matchesStatus && matchesType;
-      })
-      .sort(
-        (a, b) =>
-          new Date(b.createdDate).getTime() -
-          new Date(a.createdDate).getTime()
-      );
-  }, [orders, searchTerm, statusFilter, typeFilter]);
-
-  async function handleStatusUpdate(orderId, status) {
-    try {
-      setErrorMessage("");
-      setSuccessMessage("");
-      setUpdatingOrderId(orderId);
-
-      await updateOrderStatus(orderId, status);
-      await loadOrders();
-
-      setSuccessMessage("Order status updated successfully.");
-    } catch (error) {
-      setErrorMessage(error.message || "Unable to update order status.");
-    } finally {
-      setUpdatingOrderId(null);
+  function getStatusIcon(status) {
+    switch (formatStatus(status)) {
+      case "Pending":
+        return <Clock size={14} />;
+      case "Confirmed":
+        return <CheckCircle size={14} />;
+      case "Preparing":
+        return <ChefHat size={14} />;
+      case "Ready":
+        return <PackageCheck size={14} />;
+      case "Completed":
+        return <CheckCircle size={14} />;
+      case "Cancelled":
+        return <Ban size={14} />;
+      default:
+        return <ClipboardList size={14} />;
     }
   }
 
-  function toggleOrderDetails(orderId) {
-    setSelectedOrderId((currentId) =>
-      currentId === orderId ? null : orderId
-    );
+  // =========================================
+  // FORMAT HELPERS
+  // =========================================
+
+  function formatCurrency(amount) {
+    return new Intl.NumberFormat("en-PH", {
+      style: "currency",
+      currency: "PHP",
+    }).format(Number(amount || 0));
   }
 
-  return (
-    <div className="page-container">
-      <PageHeader
-        title="Order Management"
-        description="View, monitor, and manage all customer and walk-in orders."
-      />
+  function formatDate(date) {
+    if (!date) return "—";
 
-      <div className="admin-orders-filters card">
+    return new Date(date).toLocaleString("en-PH", {
+      month: "short",
+      day: "2-digit",
+      year: "numeric",
+      hour: "2-digit",
+      minute: "2-digit",
+      hour12: true,
+    });
+  }
+
+  // =========================================
+  // FILTER ORDERS
+  // =========================================
+
+  const filteredOrders = useMemo(() => {
+    return orders
+      .filter((order) => {
+        const matchesSearch =
+          (order.orderNumber || "")
+            .toLowerCase()
+            .includes(searchTerm.toLowerCase()) ||
+          (order.customerName || "")
+            .toLowerCase()
+            .includes(searchTerm.toLowerCase()) ||
+          (order.customerPhone || "")
+            .toLowerCase()
+            .includes(searchTerm.toLowerCase());
+
+        const matchesStatus =
+          selectedStatus === "All" ||
+          formatStatus(order.status) === selectedStatus;
+
+        const matchesOrderType =
+          selectedOrderType === "All" ||
+          formatOrderType(order.orderType) === selectedOrderType;
+
+        return matchesSearch && matchesStatus && matchesOrderType;
+      })
+      .sort(
+        (a, b) =>
+          new Date(b.createdDate).getTime() - new Date(a.createdDate).getTime(),
+      );
+  }, [orders, searchTerm, selectedStatus, selectedOrderType]);
+
+  // =========================================
+  // SUMMARY COUNTS
+  // =========================================
+
+  const totalOrders = orders.length;
+
+  const pendingOrders = orders.filter(
+    (order) => formatStatus(order.status) === "Pending",
+  ).length;
+
+  const preparingOrders = orders.filter(
+    (order) => formatStatus(order.status) === "Preparing",
+  ).length;
+
+  const completedOrders = orders.filter(
+    (order) => formatStatus(order.status) === "Completed",
+  ).length;
+
+  // =========================================
+  // VIEW ORDER
+  // =========================================
+
+  function handleViewOrder(order) {
+    setViewingOrder(order);
+  }
+
+  function closeViewModal() {
+    setViewingOrder(null);
+  }
+
+  // =========================================
+  // EDIT ORDER STATUS
+  // =========================================
+
+  function handleEditOrder(order) {
+    setError("");
+    setSuccess("");
+
+    setEditingOrder(order);
+    setNewStatus(formatStatus(order.status));
+  }
+
+  function closeEditModal() {
+    if (saving) return;
+
+    setEditingOrder(null);
+    setNewStatus("");
+  }
+
+  // =========================================
+  // SAVE ORDER STATUS
+  // =========================================
+
+  async function handleSaveStatus(event) {
+    event.preventDefault();
+
+    if (!editingOrder || saving) return;
+
+    const currentStatus = formatStatus(editingOrder.status);
+
+    if (newStatus === currentStatus) {
+      closeEditModal();
+      return;
+    }
+
+    try {
+      setSaving(true);
+      setError("");
+
+      await apiPatch(`/api/Orders/${editingOrder.orderId}/status`, newStatus);
+
+      setSuccess(`Order ${editingOrder.orderNumber} updated to ${newStatus}.`);
+
+      setEditingOrder(null);
+      setNewStatus("");
+
+      await loadOrders();
+    } catch (err) {
+      setError(err.message || "Unable to update order status.");
+    } finally {
+      setSaving(false);
+    }
+  }
+
+  // =========================================
+  // RENDER
+  // =========================================
+
+  return (
+    <div className="admin-menu-page admin-orders-page">
+      {/* PAGE HEADING */}
+      <div className="admin-menu-page-header">
         <div>
-          <label htmlFor="order-search">Search Orders</label>
+          <h1 className="admin-menu-page-title">
+            <ClipboardList size={27} />
+            Order Monitoring
+          </h1>
+
+          <p className="admin-menu-page-subtitle">
+            Monitor customer orders and manage their order status.
+          </p>
+        </div>
+      </div>
+
+      {/* ALERT MESSAGES */}
+      {error && !editingOrder && (
+        <div className="admin-menu-alert error">
+          <AlertCircle size={17} />
+          {error}
+        </div>
+      )}
+
+      {success && (
+        <div className="admin-menu-alert success">
+          <CheckCircle size={17} />
+          {success}
+
+          <button type="button" onClick={() => setSuccess("")}>
+            <X size={15} />
+          </button>
+        </div>
+      )}
+
+      {/* SUMMARY CARDS */}
+      <div className="admin-orders-summary">
+        <div className="admin-orders-summary-card">
+          <div className="admin-orders-summary-icon">
+            <ShoppingBag size={21} />
+          </div>
+
+          <div>
+            <span>Total Orders</span>
+            <strong>{totalOrders}</strong>
+          </div>
+        </div>
+
+        <div className="admin-orders-summary-card">
+          <div className="admin-orders-summary-icon pending">
+            <Clock size={21} />
+          </div>
+
+          <div>
+            <span>Pending</span>
+            <strong>{pendingOrders}</strong>
+          </div>
+        </div>
+
+        <div className="admin-orders-summary-card">
+          <div className="admin-orders-summary-icon preparing">
+            <ChefHat size={21} />
+          </div>
+
+          <div>
+            <span>Preparing</span>
+            <strong>{preparingOrders}</strong>
+          </div>
+        </div>
+
+        <div className="admin-orders-summary-card">
+          <div className="admin-orders-summary-icon completed">
+            <CheckCircle size={21} />
+          </div>
+
+          <div>
+            <span>Completed</span>
+            <strong>{completedOrders}</strong>
+          </div>
+        </div>
+      </div>
+
+      {/* SEARCH AND FILTERS */}
+      <div className="admin-orders-toolbar">
+        <div className="admin-menu-search">
+          <Search size={18} />
+
           <input
-            id="order-search"
             type="text"
-            className="form-control"
             placeholder="Search order number, customer, or phone..."
             value={searchTerm}
             onChange={(event) => setSearchTerm(event.target.value)}
           />
         </div>
 
-        <div>
-          <label htmlFor="order-status-filter">Order Status</label>
-          <select
-            id="order-status-filter"
-            className="form-control"
-            value={statusFilter}
-            onChange={(event) => setStatusFilter(event.target.value)}
-          >
-            <option value="All">All Statuses</option>
-            <option value="Pending">Pending</option>
-            <option value="Confirmed">Confirmed</option>
-            <option value="Preparing">Preparing</option>
-            <option value="Ready">Ready</option>
-            <option value="Completed">Completed</option>
-            <option value="Cancelled">Cancelled</option>
-          </select>
-        </div>
+        <select
+          className="admin-orders-filter"
+          value={selectedStatus}
+          onChange={(event) => setSelectedStatus(event.target.value)}
+        >
+          <option value="All">All Statuses</option>
 
-        <div>
-          <label htmlFor="order-type-filter">Order Type</label>
-          <select
-            id="order-type-filter"
-            className="form-control"
-            value={typeFilter}
-            onChange={(event) => setTypeFilter(event.target.value)}
-          >
-            <option value="All">All Types</option>
-            <option value="Dine-in">Dine-in</option>
-            <option value="Pickup">Pickup</option>
-            <option value="Delivery">Delivery</option>
-          </select>
-        </div>
+          {ORDER_STATUSES.map((status) => (
+            <option key={status} value={status}>
+              {status}
+            </option>
+          ))}
+        </select>
+
+        <select
+          className="admin-orders-filter"
+          value={selectedOrderType}
+          onChange={(event) => setSelectedOrderType(event.target.value)}
+        >
+          <option value="Dine-In">Dine-In</option>
+          <option value="Pickup">Pickup</option>
+          <option value="Delivery">Delivery</option>
+        </select>
+
+        <button
+          type="button"
+          className="admin-orders-refresh-button"
+          onClick={loadOrders}
+          disabled={loading}
+        >
+          <RefreshCw size={16} />
+          Refresh
+        </button>
       </div>
 
-      {errorMessage && (
-        <div className="error-message">{errorMessage}</div>
-      )}
+      {/* ORDER TABLE */}
+      {loading ? (
+        <div className="admin-menu-state">
+          <LoaderCircle className="admin-orders-spinner" size={30} />
+          <p>Loading orders...</p>
+        </div>
+      ) : filteredOrders.length === 0 ? (
+        <div className="admin-menu-state">
+          <ClipboardList size={35} />
+          <h3>No orders found</h3>
+          <p>Try changing your search or filters.</p>
+        </div>
+      ) : (
+        <div className="admin-orders-table-wrapper">
+          <table className="admin-orders-table">
+            <thead>
+              <tr>
+                <th>Order Number</th>
+                <th>Customer</th>
+                <th>Order Type</th>
+                <th>Total Amount</th>
+                <th>Status</th>
+                <th>Date Ordered</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
 
-      {successMessage && (
-        <div className="success-message">{successMessage}</div>
-      )}
+            <tbody>
+              {filteredOrders.map((order) => (
+                <tr key={order.orderId}>
+                  <td>
+                    <strong className="admin-orders-number">
+                      {order.orderNumber}
+                    </strong>
+                  </td>
 
-      {isLoading && <p>Loading orders...</p>}
+                  <td>
+                    <div className="admin-orders-customer">
+                      <strong>{order.customerName}</strong>
+                      <span>{order.customerPhone || "—"}</span>
+                    </div>
+                  </td>
 
-      {!isLoading && filteredOrders.length === 0 && (
-        <div className="card">
-          <h2>No Orders Found</h2>
-          <p>No orders match your current search or filters.</p>
+                  <td>
+                    <span
+                      className={`admin-orders-type ${formatOrderType(order.orderType).toLowerCase()}`}
+                    >
+                      {formatOrderType(order.orderType) === "Delivery" ? (
+                        <Globe size={13} />
+                      ) : formatOrderType(order.orderType) === "Pickup" ? (
+                        <ShoppingBag size={13} />
+                      ) : (
+                        <Store size={13} />
+                      )}
+                      {formatOrderType(order.orderType)}
+                    </span>
+                  </td>
+
+                  <td>
+                    <strong className="admin-orders-amount">
+                      {formatCurrency(order.totalAmount)}
+                    </strong>
+                  </td>
+
+                  <td>
+                    <span
+                      className={`admin-orders-status ${getStatusClass(order.status)}`}
+                    >
+                      {getStatusIcon(order.status)}
+                      {formatStatus(order.status)}
+                    </span>
+                  </td>
+
+                  <td>
+                    <span className="admin-orders-date">
+                      <CalendarDays size={14} />
+                      {formatDate(order.createdDate)}
+                    </span>
+                  </td>
+
+                  <td>
+                    <div className="admin-orders-actions">
+                      <button
+                        type="button"
+                        className="admin-orders-view-button"
+                        title="View Order Details"
+                        onClick={() => handleViewOrder(order)}
+                      >
+                        <Eye size={15} />
+                      </button>
+                    </div>
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
         </div>
       )}
 
-      {!isLoading && filteredOrders.length > 0 && (
-        <>
-          <p className="admin-orders-count">
-            Showing {filteredOrders.length} of {orders.length} orders
-          </p>
+      <div className="admin-orders-results">
+        Showing {filteredOrders.length} of {orders.length} orders
+      </div>
 
-          <div className="my-orders-list">
-            {filteredOrders.map((order) => {
-              const currentStatus = formatStatus(order.status);
-              const isExpanded = selectedOrderId === order.orderId;
+      {/* =====================================
+          VIEW ORDER DETAILS MODAL
+      ===================================== */}
 
-              return (
-                <div className="card order-card" key={order.orderId}>
-                  <div className="order-card-header">
-                    <div>
-                      <h2>{order.orderNumber}</h2>
-                      <p>Customer: {order.customerName}</p>
-                      <p>{order.customerPhone}</p>
-                    </div>
+      {viewingOrder && (
+        <div
+          className="admin-menu-modal-overlay"
+          onMouseDown={(event) => {
+            if (event.target === event.currentTarget) {
+              closeViewModal();
+            }
+          }}
+        >
+          <div className="admin-menu-modal admin-orders-details-modal">
+            <div className="admin-menu-modal-header">
+              <div>
+                <h2>Order Details</h2>
 
-                    <span className="order-status">
-                      {currentStatus}
-                    </span>
+                <p>Order #{viewingOrder.orderNumber}</p>
+              </div>
+
+              <button type="button" onClick={closeViewModal}>
+                <X size={18} />
+              </button>
+            </div>
+
+            <div className="admin-menu-modal-body">
+              {/* CUSTOMER INFORMATION */}
+              <div className="admin-orders-details-section">
+                <h3>
+                  <UserRound size={17} />
+                  Customer Information
+                </h3>
+
+                <div className="admin-orders-detail-grid">
+                  <div>
+                    <span>Customer Name</span>
+                    <strong>{viewingOrder.customerName}</strong>
                   </div>
 
-                  <div className="order-card-info">
-                    <div>
-                      <span>Order Type</span>
-                      <strong>{formatOrderType(order.orderType)}</strong>
-                    </div>
-
-                    <div>
-                      <span>Total Amount</span>
-                      <strong>
-                        ₱{Number(order.totalAmount).toFixed(2)}
-                      </strong>
-                    </div>
-
-                    <div>
-                      <span>Order Date</span>
-                      <strong>
-                        {new Date(order.createdDate).toLocaleString("en-PH")}
-                      </strong>
-                    </div>
+                  <div>
+                    <span>Phone Number</span>
+                    <strong>{viewingOrder.customerPhone || "—"}</strong>
                   </div>
 
-                  <div className="admin-order-actions">
-                    <button
-                      type="button"
-                      className="accent-button"
-                      onClick={() => toggleOrderDetails(order.orderId)}
-                    >
-                      {isExpanded ? "Hide Details" : "View Details"}
-                    </button>
-
-                    <div className="admin-order-status-control">
-                      <label htmlFor={`admin-status-${order.orderId}`}>
-                        Update Status
-                      </label>
-
-                      <select
-                        id={`admin-status-${order.orderId}`}
-                        className="form-control"
-                        value={currentStatus}
-                        disabled={
-                          updatingOrderId === order.orderId ||
-                          currentStatus === "Cancelled"
-                        }
-                        onChange={(event) =>
-                          handleStatusUpdate(
-                            order.orderId,
-                            event.target.value
-                          )
-                        }
-                      >
-                        <option value="Pending">Pending</option>
-                        <option value="Confirmed">Confirmed</option>
-                        <option value="Preparing">Preparing</option>
-                        <option value="Ready">Ready</option>
-                        <option value="Completed">Completed</option>
-                      </select>
-                    </div>
+                  <div className="full-width">
+                    <span>Delivery Address</span>
+                    <strong>
+                      {viewingOrder.customerAddress || "Not applicable"}
+                    </strong>
                   </div>
 
-                  {updatingOrderId === order.orderId && (
-                    <p>Updating order status...</p>
-                  )}
+                  <div>
+                    <span>Order Type</span>
+                    <strong>{formatOrderType(viewingOrder.orderType)}</strong>
+                  </div>
 
-                  {isExpanded && (
-                    <div className="admin-order-details">
-                      <h3>Customer Information</h3>
-                      <p><strong>Name:</strong> {order.customerName}</p>
-                      <p><strong>Phone:</strong> {order.customerPhone}</p>
-
-                      {order.customerAddress && (
-                        <p>
-                          <strong>Address:</strong> {order.customerAddress}
-                        </p>
-                      )}
-
-                      {order.notes && (
-                        <p><strong>Notes:</strong> {order.notes}</p>
-                      )}
-
-                      <h3>Ordered Items</h3>
-
-                      <div className="admin-order-items">
-                        {order.items?.map((item) => (
-                          <div
-                            className="admin-order-item"
-                            key={item.orderItemId}
-                          >
-                            <div>
-                              <strong>{item.itemName}</strong>
-                              <span>
-                                {item.quantity} × ₱
-                                {Number(item.unitPrice).toFixed(2)}
-                              </span>
-                            </div>
-
-                            <strong>
-                              ₱{Number(item.subtotal).toFixed(2)}
-                            </strong>
-                          </div>
-                        ))}
-                      </div>
-
-                      <div className="admin-order-totals">
-                        <p>
-                          <span>Subtotal</span>
-                          <strong>
-                            ₱{Number(order.subtotal).toFixed(2)}
-                          </strong>
-                        </p>
-
-                        <p>
-                          <span>Delivery Fee</span>
-                          <strong>
-                            ₱{Number(order.deliveryFee).toFixed(2)}
-                          </strong>
-                        </p>
-
-                        <p className="admin-order-grand-total">
-                          <span>Total Amount</span>
-                          <strong>
-                            ₱{Number(order.totalAmount).toFixed(2)}
-                          </strong>
-                        </p>
-                      </div>
-
-                      <p className="admin-order-date">
-                        <strong>Last Updated:</strong>{" "}
-                        {order.updatedDate
-                          ? new Date(order.updatedDate).toLocaleString("en-PH")
-                          : "Not updated"}
-                      </p>
-                    </div>
-                  )}
+                  <div>
+                    <span>Date Ordered</span>
+                    <strong>{formatDate(viewingOrder.createdDate)}</strong>
+                  </div>
                 </div>
-              );
-            })}
+              </div>
+
+              {/* ORDER ITEMS */}
+              <div className="admin-orders-details-section">
+                <h3>
+                  <ShoppingBag size={17} />
+                  Ordered Items
+                </h3>
+
+                <div className="admin-orders-items-table-wrapper">
+                  <table className="admin-orders-items-table">
+                    <thead>
+                      <tr>
+                        <th>Item</th>
+                        <th>Qty</th>
+                        <th>Unit Price</th>
+                        <th>Subtotal</th>
+                      </tr>
+                    </thead>
+
+                    <tbody>
+                      {(viewingOrder.items || []).map((item) => (
+                        <tr key={item.orderItemId}>
+                          <td>{item.itemName}</td>
+                          <td>{item.quantity}</td>
+                          <td>{formatCurrency(item.unitPrice)}</td>
+                          <td>{formatCurrency(item.subtotal)}</td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+
+              {/* ORDER SUMMARY */}
+              <div className="admin-orders-details-section">
+                <h3>
+                  <FileText size={17} />
+                  Order Summary
+                </h3>
+
+                <div className="admin-orders-total-row">
+                  <span>Subtotal</span>
+                  <strong>{formatCurrency(viewingOrder.subtotal)}</strong>
+                </div>
+
+                <div className="admin-orders-total-row">
+                  <span>Delivery Fee</span>
+                  <strong>{formatCurrency(viewingOrder.deliveryFee)}</strong>
+                </div>
+
+                <div className="admin-orders-total-row grand-total">
+                  <span>Total Amount</span>
+                  <strong>{formatCurrency(viewingOrder.totalAmount)}</strong>
+                </div>
+              </div>
+
+              {/* NOTES */}
+              {viewingOrder.notes && (
+                <div className="admin-orders-notes">
+                  <strong>Order Notes</strong>
+                  <p>{viewingOrder.notes}</p>
+                </div>
+              )}
+
+              {/* CURRENT STATUS */}
+              <div className="admin-orders-current-status">
+                <span>Current Order Status</span>
+
+                <span
+                  className={`admin-orders-status ${getStatusClass(viewingOrder.status)}`}
+                >
+                  {getStatusIcon(viewingOrder.status)}
+                  {formatStatus(viewingOrder.status)}
+                </span>
+              </div>
+            </div>
+
+            <div className="admin-menu-modal-actions">
+              <button
+                type="button"
+                className="admin-menu-cancel-button"
+                onClick={closeViewModal}
+              >
+                Close
+              </button>
+
+              {formatStatus(viewingOrder.status) !== "Completed" &&
+                formatStatus(viewingOrder.status) !== "Cancelled" && (
+                  <button
+                    type="button"
+                    className="admin-primary-button"
+                    onClick={() => {
+                      closeViewModal();
+                      handleEditOrder(viewingOrder);
+                    }}
+                  >
+                    <Pencil size={15} />
+                    Update Status
+                  </button>
+                )}
+            </div>
           </div>
-        </>
+        </div>
+      )}
+
+      {/* =====================================
+          UPDATE ORDER STATUS MODAL
+      ===================================== */}
+
+      {editingOrder && (
+        <div
+          className="admin-menu-modal-overlay"
+          onMouseDown={(event) => {
+            if (event.target === event.currentTarget) {
+              closeEditModal();
+            }
+          }}
+        >
+          <div className="admin-menu-modal">
+            <div className="admin-menu-modal-header">
+              <div>
+                <h2>Update Order Status</h2>
+
+                <p>Order #{editingOrder.orderNumber}</p>
+              </div>
+
+              <button type="button" onClick={closeEditModal} disabled={saving}>
+                <X size={18} />
+              </button>
+            </div>
+
+            <form onSubmit={handleSaveStatus}>
+              <div className="admin-menu-modal-body">
+                {error && (
+                  <div className="admin-menu-alert error">
+                    <AlertCircle size={16} />
+                    {error}
+                  </div>
+                )}
+
+                <div className="admin-menu-form-field">
+                  <label htmlFor="order-status">Order Status</label>
+
+                  <select
+                    id="order-status"
+                    value={newStatus}
+                    onChange={(event) => setNewStatus(event.target.value)}
+                    required
+                    disabled={saving}
+                  >
+                    {ORDER_STATUSES.map((status) => (
+                      <option key={status} value={status}>
+                        {status}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+              </div>
+
+              <div className="admin-menu-modal-actions">
+                <button
+                  type="button"
+                  className="admin-menu-cancel-button"
+                  onClick={closeEditModal}
+                  disabled={saving}
+                >
+                  Cancel
+                </button>
+
+                <button
+                  type="submit"
+                  className="admin-primary-button"
+                  disabled={saving}
+                >
+                  {saving ? (
+                    <>
+                      <LoaderCircle
+                        size={15}
+                        className="admin-orders-spinner"
+                      />
+                      Saving...
+                    </>
+                  ) : (
+                    <>
+                      <Save size={15} />
+                      Save Changes
+                    </>
+                  )}
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
       )}
     </div>
   );

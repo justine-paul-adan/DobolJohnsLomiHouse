@@ -1,0 +1,805 @@
+
+/* =========================================
+   TELLER ORDER MANAGEMENT
+========================================= */
+
+.teller-orders-page {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+  color: #252525;
+}
+
+/* PAGE HEADER */
+
+.teller-orders-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.teller-orders-heading h1 {
+  margin: 0 0 7px;
+  color: #d90000;
+  font-size: 27px;
+  font-weight: 800;
+}
+
+.teller-orders-heading p {
+  margin: 0;
+  color: #777;
+  font-size: 14px;
+}
+
+.teller-orders-refresh {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  padding: 11px 17px;
+  border: none;
+  border-radius: 7px;
+  background: #d90000;
+  color: #fff;
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background 0.2s;
+}
+
+.teller-orders-refresh:hover {
+  background: #a90000;
+}
+
+.teller-orders-refresh:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+/* =========================================
+   ORDER SUMMARY CARDS
+========================================= */
+
+.teller-orders-summary {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 16px;
+}
+
+.teller-orders-summary-card {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-width: 0;
+  padding: 20px;
+  border: 1px solid #f0e9df;
+  border-radius: 12px;
+  background: #fff;
+  box-shadow: 0 3px 12px rgba(0, 0, 0, 0.04);
+}
+
+.teller-orders-summary-card > div:first-child {
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+}
+
+.teller-orders-summary-card span {
+  color: #777;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.teller-orders-summary-card strong {
+  color: #252525;
+  font-size: 27px;
+  font-weight: 800;
+}
+
+.teller-orders-summary-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  width: 43px;
+  height: 43px;
+  border-radius: 10px;
+}
+
+.teller-orders-summary-card.total .teller-orders-summary-icon {
+  background: #fff0e8;
+  color: #e34b00;
+}
+
+.teller-orders-summary-card.pending .teller-orders-summary-icon {
+  background: #fff2d6;
+  color: #a66a00;
+}
+
+.teller-orders-summary-card.progress .teller-orders-summary-icon {
+  background: #f0e9ff;
+  color: #7041ad;
+}
+
+.teller-orders-summary-card.completed .teller-orders-summary-icon {
+  background: #e4f7e9;
+  color: #258044;
+}
+
+/* =========================================
+   SEARCH AND FILTERS
+========================================= */
+
+.teller-orders-toolbar {
+  display: grid;
+  grid-template-columns: minmax(220px, 1fr) 190px 190px;
+  gap: 13px;
+  padding: 18px;
+  border: 1px solid #f0e9df;
+  border-radius: 12px;
+  background: #fff;
+  box-shadow: 0 3px 12px rgba(0, 0, 0, 0.04);
+}
+
+.teller-orders-search {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+  padding: 0 13px;
+  border: 1px solid #e5e0d8;
+  border-radius: 7px;
+  background: #fffaf2;
+  color: #888;
+}
+
+.teller-orders-search input {
+  width: 100%;
+  min-width: 0;
+  padding: 11px 0;
+  border: none;
+  outline: none;
+  background: transparent;
+  color: #333;
+  font-size: 13px;
+}
+
+.teller-orders-search input::placeholder {
+  color: #999;
+}
+
+.teller-orders-toolbar select {
+  width: 100%;
+  padding: 11px 12px;
+  border: 1px solid #e5e0d8;
+  border-radius: 7px;
+  outline: none;
+  background: #fffaf2;
+  color: #444;
+  font-size: 13px;
+  cursor: pointer;
+}
+
+/* =========================================
+   ORDERS TABLE
+========================================= */
+
+.teller-orders-table-card {
+  overflow: hidden;
+  border: 1px solid #f0e9df;
+  border-radius: 12px;
+  background: #fff;
+  box-shadow: 0 3px 12px rgba(0, 0, 0, 0.04);
+}
+
+.teller-orders-table-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 19px 21px;
+  border-bottom: 1px solid #eee8df;
+}
+
+.teller-orders-table-header h2 {
+  margin: 0;
+  color: #252525;
+  font-size: 17px;
+  font-weight: 800;
+}
+
+.teller-orders-table-header span {
+  color: #777;
+  font-size: 13px;
+}
+
+.teller-orders-table-wrapper {
+  width: 100%;
+  overflow-x: auto;
+}
+
+.teller-orders-table {
+  width: 100%;
+  border-collapse: collapse;
+  text-align: left;
+  white-space: nowrap;
+}
+
+.teller-orders-table th {
+  padding: 14px 16px;
+  background: #fff7e9;
+  color: #555;
+  font-size: 11px;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.4px;
+}
+
+.teller-orders-table td {
+  padding: 15px 16px;
+  border-bottom: 1px solid #f1eee9;
+  color: #555;
+  font-size: 13px;
+}
+
+.teller-orders-table tbody tr:last-child td {
+  border-bottom: none;
+}
+
+.teller-orders-table tbody tr:hover {
+  background: #fffaf4;
+}
+
+.teller-orders-table td:first-child {
+  color: #d90000;
+  font-weight: 700;
+}
+
+/* =========================================
+   ORDER STATUS BADGES
+========================================= */
+
+.teller-order-status {
+  display: inline-flex;
+  align-items: center;
+  padding: 5px 10px;
+  border-radius: 20px;
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.teller-order-status.status-1 {
+  background: #fff2d6;
+  color: #a66a00;
+}
+
+.teller-order-status.status-2 {
+  background: #e8f1ff;
+  color: #2563a8;
+}
+
+.teller-order-status.status-3 {
+  background: #f0e9ff;
+  color: #7041ad;
+}
+
+.teller-order-status.status-4 {
+  background: #e3f5ff;
+  color: #08769e;
+}
+
+.teller-order-status.status-5 {
+  background: #e4f7e9;
+  color: #258044;
+}
+
+.teller-order-status.status-6 {
+  background: #ffe7e7;
+  color: #c62828;
+}
+
+/* =========================================
+   VIEW ORDER BUTTON
+========================================= */
+
+.teller-order-view-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 34px;
+  height: 34px;
+  border: none;
+  border-radius: 6px;
+  background: #fff0e8;
+  color: #e34b00;
+  cursor: pointer;
+  transition: 0.2s;
+}
+
+.teller-order-view-button:hover {
+  background: #e34b00;
+  color: #fff;
+}
+
+/* =========================================
+   LOADING, EMPTY AND ERROR STATES
+========================================= */
+
+.teller-orders-message {
+  padding: 45px 20px;
+  color: #888;
+  font-size: 14px;
+  text-align: center;
+}
+
+.teller-orders-error {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 14px 17px;
+  border: 1px solid #f3caca;
+  border-radius: 8px;
+  background: #fff0f0;
+  color: #b00000;
+  font-size: 13px;
+}
+
+.teller-orders-error button {
+  padding: 7px 12px;
+  border: none;
+  border-radius: 5px;
+  background: #d90000;
+  color: #fff;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+/* =========================================
+   ORDER DETAILS MODAL
+========================================= */
+
+.teller-order-modal-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+  background: rgba(20, 20, 20, 0.65);
+  backdrop-filter: blur(3px);
+}
+
+.teller-order-modal {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  max-width: 760px;
+  max-height: 88vh;
+  overflow: hidden;
+  border-radius: 14px;
+  background: #fff;
+  box-shadow: 0 15px 50px rgba(0, 0, 0, 0.25);
+  animation: tellerModalAppear 0.2s ease-out;
+}
+
+@keyframes tellerModalAppear {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* MODAL HEADER */
+
+.teller-order-modal-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-shrink: 0;
+  padding: 20px 25px;
+  background: #d90000;
+  color: #fff;
+}
+
+.teller-order-modal-header h2 {
+  margin: 0;
+  font-size: 21px;
+  font-weight: 800;
+}
+
+.teller-order-modal-header p {
+  margin: 5px 0 0;
+  color: #ffe0d5;
+  font-size: 13px;
+}
+
+.teller-order-modal-header > button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 35px;
+  height: 35px;
+  border: none;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.15);
+  color: #fff;
+  cursor: pointer;
+}
+
+.teller-order-modal-header > button:hover {
+  background: rgba(255, 255, 255, 0.28);
+}
+
+/* MODAL BODY */
+
+.teller-order-modal-body {
+  padding: 24px 26px;
+  overflow-y: auto;
+}
+
+/* CURRENT STATUS */
+
+.teller-order-detail-status {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 15px;
+  margin-bottom: 23px;
+  padding: 15px 16px;
+  border: 1px solid #f1e8dc;
+  border-radius: 9px;
+  background: #fffaf2;
+}
+
+.teller-order-current-status {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.teller-order-current-status > span:first-child {
+  color: #666;
+  font-size: 13px;
+  font-weight: 700;
+}
+
+/* STATUS UPDATE */
+
+.teller-order-status-update {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.teller-order-status-update label {
+  width: 100%;
+  color: #777;
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+}
+
+.teller-order-status-update select {
+  flex: 1;
+  min-width: 150px;
+  padding: 10px 12px;
+  border: 1px solid #e5e0d8;
+  border-radius: 7px;
+  background: #fff;
+  color: #333;
+  font-size: 13px;
+  outline: none;
+}
+
+.teller-order-status-update button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  padding: 10px 15px;
+  border: none;
+  border-radius: 7px;
+  background: #d90000;
+  color: #fff;
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.teller-order-status-update button:hover:not(:disabled) {
+  background: #a90000;
+}
+
+.teller-order-status-update button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+/* STATUS MESSAGE */
+
+.teller-order-status-message {
+  margin: 0 0 15px;
+  padding: 11px 14px;
+  border-radius: 7px;
+  font-size: 12px;
+}
+
+.teller-order-status-message.success {
+  background: #e4f7e9;
+  color: #258044;
+}
+
+.teller-order-status-message.error {
+  background: #ffe7e7;
+  color: #c62828;
+}
+
+/* CUSTOMER INFORMATION */
+
+.teller-order-detail-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 19px 25px;
+  padding-bottom: 23px;
+  border-bottom: 1px solid #eee9e2;
+}
+
+.teller-order-detail-grid > div {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+}
+
+.teller-order-detail-grid .full-width {
+  grid-column: 1 / -1;
+}
+
+.teller-order-detail-grid span,
+.teller-order-detail-notes > span {
+  color: #888;
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.45px;
+}
+
+.teller-order-detail-grid strong {
+  color: #333;
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+
+/* ORDERED ITEMS */
+
+.teller-order-detail-items {
+  margin-top: 23px;
+}
+
+.teller-order-detail-items h3 {
+  margin: 0 0 13px;
+  color: #333;
+  font-size: 15px;
+  font-weight: 800;
+}
+
+.teller-order-items-table-wrapper {
+  width: 100%;
+  overflow-x: auto;
+  border: 1px solid #eee9e2;
+  border-radius: 8px;
+}
+
+.teller-order-items-table {
+  width: 100%;
+  min-width: 480px;
+  border-collapse: collapse;
+  text-align: left;
+}
+
+.teller-order-items-table th {
+  padding: 12px 13px;
+  background: #fff5e7;
+  color: #666;
+  font-size: 11px;
+  font-weight: 800;
+  text-transform: uppercase;
+}
+
+.teller-order-items-table td {
+  padding: 13px;
+  border-top: 1px solid #f0ece6;
+  color: #444;
+  font-size: 12px;
+}
+
+/* ORDER TOTALS */
+
+.teller-order-detail-summary {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  max-width: 330px;
+  margin: 22px 0 0 auto;
+  padding: 17px;
+  border-radius: 9px;
+  background: #fffaf2;
+}
+
+.teller-order-detail-summary > div {
+  display: flex;
+  justify-content: space-between;
+  gap: 15px;
+  color: #777;
+  font-size: 13px;
+}
+
+.teller-order-detail-summary strong {
+  color: #333;
+  font-weight: 700;
+}
+
+.teller-order-detail-summary .total {
+  margin-top: 5px;
+  padding-top: 13px;
+  border-top: 1px dashed #dfd4c5;
+  color: #d90000;
+  font-size: 15px;
+  font-weight: 800;
+}
+
+.teller-order-detail-summary .total strong {
+  color: #d90000;
+  font-size: 17px;
+}
+
+/* ORDER NOTES */
+
+.teller-order-detail-notes {
+  margin-top: 20px;
+  padding: 15px;
+  border-left: 4px solid #f15a00;
+  border-radius: 5px;
+  background: #fff6ed;
+}
+
+.teller-order-detail-notes p {
+  margin: 8px 0 0;
+  color: #555;
+  font-size: 13px;
+  line-height: 1.6;
+  overflow-wrap: anywhere;
+}
+
+/* MODAL FOOTER */
+
+.teller-order-modal-footer {
+  display: flex;
+  justify-content: flex-end;
+  flex-shrink: 0;
+  padding: 15px 25px;
+  border-top: 1px solid #eee9e2;
+  background: #fff;
+}
+
+.teller-order-modal-footer button {
+  min-width: 100px;
+  padding: 10px 20px;
+  border: none;
+  border-radius: 7px;
+  background: #d90000;
+  color: #fff;
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.teller-order-modal-footer button:hover {
+  background: #a90000;
+}
+
+/* =========================================
+   RESPONSIVE DESIGN
+========================================= */
+
+@media (max-width: 1100px) {
+  .teller-orders-summary {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 900px) {
+  .teller-orders-toolbar {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .teller-orders-search {
+    grid-column: 1 / -1;
+  }
+}
+
+@media (max-width: 600px) {
+  .teller-orders-heading {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .teller-orders-heading h1 {
+    font-size: 23px;
+  }
+
+  .teller-orders-toolbar {
+    grid-template-columns: 1fr;
+    padding: 13px;
+  }
+
+  .teller-orders-search {
+    grid-column: auto;
+  }
+
+  .teller-orders-table-header {
+    padding: 15px;
+  }
+
+  .teller-order-modal-overlay {
+    padding: 10px;
+  }
+
+  .teller-order-modal {
+    max-height: 94vh;
+  }
+
+  .teller-order-modal-header {
+    padding: 17px;
+  }
+
+  .teller-order-modal-body {
+    padding: 18px;
+  }
+
+  .teller-order-detail-grid {
+    grid-template-columns: 1fr;
+    gap: 15px;
+  }
+
+  .teller-order-detail-grid .full-width {
+    grid-column: auto;
+  }
+
+  .teller-order-detail-summary {
+    max-width: 100%;
+  }
+
+  .teller-order-modal-footer {
+    padding: 13px 18px;
+  }
+}
+
+@media (max-width: 500px) {
+  .teller-orders-summary {
+    grid-template-columns: 1fr;
+  }
+
+  .teller-order-status-update {
+    align-items: stretch;
+    flex-direction: column;
+  }
+
+  .teller-order-status-update select,
+  .teller-order-status-update button {
+    width: 100%;
+  }
+}

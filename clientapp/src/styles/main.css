@@ -1,0 +1,35 @@
+
+/* Global foundation */
+@import './global/variables.css';
+@import './global/reset.css';
+@import './global/global.css';
+
+/* Customer */
+@import './customer/customer-header.css';
+@import './customer/customer-hero.css';
+@import './customer/customer-menu.css';
+@import './customer/customer-benefits.css';
+@import './customer/customer-cart.css';
+@import './customer/customer-checkout.css';
+@import './customer/customer-order-success.css';
+@import './customer/customer-footer.css';
+@import './customer/MyAccountPage.css';
+
+/* Admin */
+@import './admin/admin-layout.css';
+@import './admin/admin-sidebar.css';
+@import './admin/admin-header.css';
+@import './admin/admin-dashboard.css';
+@import './admin/admin-menu.css';
+@import './admin/admin-categories.css';
+@import './admin/admin-users.css';
+@import './admin/admin-orders.css';
+@import './admin/admin-payments.css';
+@import './admin/admin-reports.css';
+@import './admin/admin-account.css';
+
+/* Teller */
+@import './teller/teller-layout.css';
+@import "./teller/teller-orders.css";
+@import "./teller/teller-pos.css";
+@import "./teller/teller-payments.css";
