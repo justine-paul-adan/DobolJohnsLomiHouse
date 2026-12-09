@@ -1,3 +1,4 @@
+
 import { useEffect, useState } from "react";
 
 import {
@@ -21,6 +22,7 @@ import {
   createMenuItem,
   updateMenuItem,
   uploadMenuItemImage,
+  removeMenuItemImage,
   deleteMenuItem,
 } from "../../services/menuService";
 
@@ -36,7 +38,11 @@ const initialFormData = {
 
 const MAX_IMAGE_SIZE = 5 * 1024 * 1024;
 
-const ALLOWED_IMAGE_TYPES = ["image/jpeg", "image/png", "image/webp"];
+const ALLOWED_IMAGE_TYPES = [
+  "image/jpeg",
+  "image/png",
+  "image/webp",
+];
 
 function formatCurrency(amount) {
   return Number(amount || 0).toLocaleString("en-PH", {
@@ -64,6 +70,12 @@ function AdminMenuPage() {
 
   const [errorMessage, setErrorMessage] = useState("");
   const [successMessage, setSuccessMessage] = useState("");
+
+  // Track images that failed to load in menu cards.
+  const [failedImages, setFailedImages] = useState([]);
+
+  // Track broken image URLs in the form preview.
+  const [failedPreviewUrl, setFailedPreviewUrl] = useState("");
 
   // Create and clean up the selected image preview.
   useEffect(() => {
@@ -93,6 +105,8 @@ function AdminMenuPage() {
 
       setMenuItems(menuData || []);
       setCategories(categoryData || []);
+
+      setFailedImages([]);
     } catch (error) {
       setErrorMessage(error.message || "Unable to load menu items.");
     } finally {
@@ -121,7 +135,7 @@ function AdminMenuPage() {
     setErrorMessage("");
 
     if (!ALLOWED_IMAGE_TYPES.includes(file.type)) {
-      setErrorMessage("Only JPG, JPEG, and WEBP images are allowed.");
+      setErrorMessage("Only JPG, JPEG, PNG, and WEBP images are allowed.");
 
       event.target.value = "";
       return;
@@ -134,13 +148,27 @@ function AdminMenuPage() {
       return;
     }
 
+    setFailedPreviewUrl("");
     setSelectedImage(file);
+  }
+
+  function handleCardImageError(menuItemId) {
+    setFailedImages((previous) =>
+      previous.includes(menuItemId)
+        ? previous
+        : [...previous, menuItemId],
+    );
+  }
+
+  function handlePreviewImageError(imageUrl) {
+    setFailedPreviewUrl(imageUrl);
   }
 
   function openCreateForm() {
     setEditingId(null);
     setFormData(initialFormData);
     setSelectedImage(null);
+    setFailedPreviewUrl("");
     setErrorMessage("");
     setSuccessMessage("");
     setIsFormOpen(true);
@@ -160,6 +188,7 @@ function AdminMenuPage() {
     });
 
     setSelectedImage(null);
+    setFailedPreviewUrl("");
     setErrorMessage("");
     setSuccessMessage("");
     setIsFormOpen(true);
@@ -170,6 +199,7 @@ function AdminMenuPage() {
     setEditingId(null);
     setFormData(initialFormData);
     setSelectedImage(null);
+    setFailedPreviewUrl("");
   }
 
   async function handleSubmit(event) {
@@ -203,7 +233,7 @@ function AdminMenuPage() {
 
         if (!menuItemId) {
           throw new Error(
-            "Menu item was created, but its ID was not returned by the API.",
+            "Menu item was created, but its ID was not returned by the API."
           );
         }
 
@@ -218,7 +248,7 @@ function AdminMenuPage() {
       setSuccessMessage(
         wasEditing
           ? "Menu item updated successfully."
-          : "Menu item created successfully.",
+          : "Menu item created successfully."
       );
 
       closeForm();
@@ -237,9 +267,47 @@ function AdminMenuPage() {
     }
   }
 
+  async function handleRemoveImage() {
+    if (editingId === null || !formData.imageUrl) {
+      return;
+    }
+
+    const confirmed = window.confirm(
+      "Are you sure you want to remove this menu item image?"
+    );
+
+    if (!confirmed) return;
+
+    try {
+      setIsSaving(true);
+      setErrorMessage("");
+      setSuccessMessage("");
+
+      await removeMenuItemImage(editingId);
+
+      setFormData((previous) => ({
+        ...previous,
+        imageUrl: "",
+      }));
+
+      setSelectedImage(null);
+      setFailedPreviewUrl("");
+
+      setSuccessMessage("Menu item image removed successfully.");
+
+      await loadData();
+    } catch (error) {
+      setErrorMessage(
+        error.message || "Unable to remove menu item image."
+      );
+    } finally {
+      setIsSaving(false);
+    }
+  }
+
   async function handleDelete(item) {
     const confirmed = window.confirm(
-      `Are you sure you want to delete "${item.itemName}"?`,
+      `Are you sure you want to delete "${item.itemName}"?`
     );
 
     if (!confirmed) return;
@@ -270,6 +338,12 @@ function AdminMenuPage() {
 
     return matchesSearch && matchesCategory;
   });
+
+  const currentPreviewUrl = imagePreviewUrl || formData.imageUrl;
+
+  const hasPreviewImage =
+    Boolean(currentPreviewUrl) &&
+    failedPreviewUrl !== currentPreviewUrl;
 
   return (
     <div className="admin-menu-page">
@@ -373,73 +447,86 @@ function AdminMenuPage() {
         </div>
       ) : (
         <div className="admin-menu-grid">
-          {filteredMenuItems.map((item) => (
-            <article className="admin-menu-card" key={item.menuItemId}>
-              <div className="admin-menu-card-image">
-                {item.imageUrl ? (
-                  <img src={item.imageUrl} alt={item.itemName} />
-                ) : (
-                  <div className="admin-menu-image-placeholder">
-                    <ImagePlus size={32} />
-                    <span>No Image Available</span>
+          {filteredMenuItems.map((item) => {
+            const hasImage =
+              Boolean(item.imageUrl) &&
+              !failedImages.includes(item.menuItemId);
+
+            return (
+              <article className="admin-menu-card" key={item.menuItemId}>
+                <div className="admin-menu-card-image">
+                  {hasImage ? (
+                    <img
+                      src={item.imageUrl}
+                      alt={item.itemName}
+                      loading="lazy"
+                      onError={() =>
+                        handleCardImageError(item.menuItemId)
+                      }
+                    />
+                  ) : (
+                    <div className="admin-menu-image-placeholder">
+                      <ImagePlus size={32} />
+                      <span>No Image Available</span>
+                    </div>
+                  )}
+
+                  <span
+                    className={`admin-menu-status ${
+                      item.isAvailable ? "available" : "unavailable"
+                    }`}
+                  >
+                    {item.isAvailable ? "Available" : "Unavailable"}
+                  </span>
+                </div>
+
+                <div className="admin-menu-card-content">
+                  <div className="admin-menu-card-title">
+                    <h3>{item.itemName}</h3>
+                    <span>{item.itemCode}</span>
                   </div>
-                )}
 
-                <span
-                  className={`admin-menu-status ${
-                    item.isAvailable ? "available" : "unavailable"
-                  }`}
-                >
-                  {item.isAvailable ? "Available" : "Unavailable"}
-                </span>
-              </div>
+                  <p className="admin-menu-card-category">
+                    {item.categoryName || "Uncategorized"}
+                  </p>
 
-              <div className="admin-menu-card-content">
-                <div className="admin-menu-card-title">
-                  <h3>{item.itemName}</h3>
-                  <span>{item.itemCode}</span>
+                  <p className="admin-menu-card-description">
+                    {item.description || "No description provided."}
+                  </p>
+
+                  <strong className="admin-menu-card-price">
+                    ₱{formatCurrency(item.price)}
+                  </strong>
+
+                  <div className="admin-menu-card-actions">
+                    <button
+                      type="button"
+                      className="admin-menu-edit-button"
+                      onClick={() => openEditForm(item)}
+                    >
+                      <Pencil size={15} />
+                      Edit
+                    </button>
+
+                    <button
+                      type="button"
+                      className="admin-menu-delete-button"
+                      disabled={!item.isAvailable}
+                      title={
+                        !item.isAvailable
+                          ? "This menu item is already unavailable"
+                          : "Delete menu item"
+                      }
+                      onClick={() => handleDelete(item)}
+                    >
+                      <Trash2 size={15} />
+                      Delete
+                    </button>
+                  </div>
                 </div>
-
-                <p className="admin-menu-card-category">
-                  {item.categoryName || "Uncategorized"}
-                </p>
-
-                <p className="admin-menu-card-description">
-                  {item.description || "No description provided."}
-                </p>
-
-                <strong className="admin-menu-card-price">
-                  ₱{formatCurrency(item.price)}
-                </strong>
-
-                <div className="admin-menu-card-actions">
-                  <button
-                    type="button"
-                    className="admin-menu-edit-button"
-                    onClick={() => openEditForm(item)}
-                  >
-                    <Pencil size={15} />
-                    Edit
-                  </button>
-
-                  <button
-                    type="button"
-                    className="admin-menu-delete-button"
-                    disabled={!item.isAvailable}
-                    title={
-                      !item.isAvailable
-                        ? "This menu item is already unavailable"
-                        : "Delete menu item"
-                    }
-                    onClick={() => handleDelete(item)}
-                  >
-                    <Trash2 size={15} />
-                    Delete
-                  </button>
-                </div>
-              </div>
-            </article>
-          ))}
+              </article>
+            );
+          })}
         </div>
       )}
 
@@ -564,15 +651,18 @@ function AdminMenuPage() {
 
                     <div className="admin-menu-image-upload">
                       <div className="admin-menu-image-preview">
-                        {imagePreviewUrl || formData.imageUrl ? (
+                        {hasPreviewImage ? (
                           <img
-                            src={imagePreviewUrl || formData.imageUrl}
+                            src={currentPreviewUrl}
                             alt="Menu item preview"
+                            onError={() =>
+                              handlePreviewImageError(currentPreviewUrl)
+                            }
                           />
                         ) : (
                           <div className="admin-menu-image-placeholder">
                             <ImagePlus size={34} />
-                            <span>No image selected</span>
+                            <span>No image available</span>
                           </div>
                         )}
                       </div>
@@ -605,9 +695,23 @@ function AdminMenuPage() {
                         )}
 
                         {!selectedImage && formData.imageUrl && (
-                          <span className="admin-menu-image-help">
-                            Current image will be kept unless replaced.
-                          </span>
+                          <>
+                            <span className="admin-menu-image-help">
+                              Current image will be kept unless replaced.
+                            </span>
+
+                            {editingId !== null && (
+                              <button
+                                type="button"
+                                className="admin-menu-delete-button"
+                                onClick={handleRemoveImage}
+                                disabled={isSaving}
+                              >
+                                <Trash2 size={15} />
+                                Remove Image
+                              </button>
+                            )}
+                          </>
                         )}
                       </div>
                     </div>

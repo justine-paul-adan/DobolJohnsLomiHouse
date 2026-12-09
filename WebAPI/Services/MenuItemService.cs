@@ -335,4 +335,50 @@ public class MenuItemService : IMenuItemService
             ? null
             : publicId;
     }
+
+
+    public async Task<bool> RemoveImageAsync(int id)
+    {
+        var menuItem = await _context.MenuItems
+            .FirstOrDefaultAsync(m => m.MenuItemId == id);
+
+        if (menuItem is null)
+        {
+            return false;
+        }
+
+        if (string.IsNullOrWhiteSpace(menuItem.ImageUrl))
+        {
+            return true;
+        }
+
+        // Get the Cloudinary public ID before clearing the URL.
+        var oldPublicId = GetCloudinaryPublicId(menuItem.ImageUrl);
+
+        // Clear the image reference in the database first.
+        menuItem.ImageUrl = null;
+        menuItem.UpdatedDate = DateTime.UtcNow;
+
+        await _context.SaveChangesAsync();
+
+        // Delete the Cloudinary image after the database save succeeds.
+        if (!string.IsNullOrWhiteSpace(oldPublicId))
+        {
+            try
+            {
+                await DeleteCloudinaryImageAsync(oldPublicId);
+            }
+            catch (Exception ex)
+            {
+                _logger.LogWarning(
+                    ex,
+                    "Unable to delete Cloudinary image {PublicId} for menu item {MenuItemId}.",
+                    oldPublicId,
+                    id);
+            }
+        }
+
+        return true;
+    }
+
 }

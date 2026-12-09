@@ -41,3 +41,7 @@ export async function uploadMenuItemImage(menuItemId, file) {
     formData
   );
 }
+
+export async function removeMenuItemImage(menuItemId) {
+  return await apiDelete(`/api/MenuItems/${menuItemId}/image`);
+}

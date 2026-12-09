@@ -17,4 +17,7 @@ public interface IMenuItemService
     Task<bool> DeleteAsync(int id);
 
     Task<string?> UploadImageAsync(int id, IFormFile file);
+
+    Task<bool> RemoveImageAsync(int id);
+
 }

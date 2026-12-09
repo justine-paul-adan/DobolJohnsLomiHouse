@@ -24,6 +24,9 @@ function CustomerMenu() {
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState("");
 
+  // Tracks images that failed to load.
+  const [failedImages, setFailedImages] = useState([]);
+
   const { addToCart } = useCart();
   const { isAuthenticated } = useAuth();
 
@@ -46,6 +49,9 @@ function CustomerMenu() {
           ? categoryResponse.filter((category) => category.isActive)
           : [],
       );
+
+      // Reset failed image tracking when menu data reloads.
+      setFailedImages([]);
     } catch (err) {
       setError(err.message || "Unable to load the menu. Please try again.");
     } finally {
@@ -100,16 +106,24 @@ function CustomerMenu() {
     addToCart(item);
   }
 
-  useEffect(() => {
-  if (location.pathname === "/" && location.hash === "#order-menu") {
-    requestAnimationFrame(() => {
-      document.getElementById("order-menu")?.scrollIntoView({
-        behavior: "smooth",
-        block: "start",
-      });
-    });
+  function handleImageError(menuItemId) {
+    setFailedImages((previous) =>
+      previous.includes(menuItemId)
+        ? previous
+        : [...previous, menuItemId],
+    );
   }
-}, [location.pathname, location.hash]);
+
+  useEffect(() => {
+    if (location.pathname === "/" && location.hash === "#order-menu") {
+      requestAnimationFrame(() => {
+        document.getElementById("order-menu")?.scrollIntoView({
+          behavior: "smooth",
+          block: "start",
+        });
+      });
+    }
+  }, [location.pathname, location.hash]);
 
   return (
     <section
@@ -190,54 +204,55 @@ function CustomerMenu() {
 
         {!isLoading && !error && filteredMenuItems.length > 0 && (
           <div className="customer-menu-grid">
-            {filteredMenuItems.map((item) => (
-              <article className="customer-menu-card" key={item.menuItemId}>
-                <div className="customer-menu-card-image">
-                  {item.imageUrl ? (
-                    <img
-                      src={item.imageUrl}
-                      alt={item.itemName}
-                      loading="lazy"
-                      onError={(event) => {
-                        event.currentTarget.style.display = "none";
-                        event.currentTarget.nextElementSibling.style.display =
-                          "flex";
-                      }}
-                    />
-                  ) : null}
+            {filteredMenuItems.map((item) => {
+              const hasImage =
+                Boolean(item.imageUrl) &&
+                !failedImages.includes(item.menuItemId);
 
-                  <div
-                    className="customer-menu-image-placeholder"
-                    style={{
-                      display: item.imageUrl ? "none" : "flex",
-                    }}
-                  >
-                    <Utensils size={42} />
+              return (
+                <article
+                  className="customer-menu-card"
+                  key={item.menuItemId}
+                >
+                  <div className="customer-menu-card-image">
+                    {hasImage ? (
+                      <img
+                        src={item.imageUrl}
+                        alt={item.itemName}
+                        loading="lazy"
+                        onError={() => handleImageError(item.menuItemId)}
+                      />
+                    ) : (
+                      <div className="customer-menu-image-placeholder">
+                        <Utensils size={42} />
+                      </div>
+                    )}
                   </div>
-                </div>
 
-                <div className="customer-menu-card-content">
-                  <h3>{item.itemName}</h3>
+                  <div className="customer-menu-card-content">
+                    <h3>{item.itemName}</h3>
 
-                  <p>
-                    {item.description || "Prepared fresh and served with care."}
-                  </p>
+                    <p>
+                      {item.description ||
+                        "Prepared fresh and served with care."}
+                    </p>
 
-                  <span className="customer-menu-card-price">
-                    {formatPrice(item.price)}
-                  </span>
+                    <span className="customer-menu-card-price">
+                      {formatPrice(item.price)}
+                    </span>
 
-                  <button
-                    type="button"
-                    className="customer-menu-add-button"
-                    onClick={() => handleAddToCart(item)}
-                  >
-                    <ShoppingCart size={18} />
-                    <span>Add to Cart</span>
-                  </button>
-                </div>
-              </article>
-            ))}
+                    <button
+                      type="button"
+                      className="customer-menu-add-button"
+                      onClick={() => handleAddToCart(item)}
+                    >
+                      <ShoppingCart size={18} />
+                      <span>Add to Cart</span>
+                    </button>
+                  </div>
+                </article>
+              );
+            })}
           </div>
         )}
       </div>

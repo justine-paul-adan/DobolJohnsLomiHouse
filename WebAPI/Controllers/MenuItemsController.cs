@@ -1,4 +1,5 @@
-﻿using Microsoft.AspNetCore.Authorization;
+﻿
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using WebAPI.DTOs.MenuItems;
 using WebAPI.Services.Interfaces;
@@ -109,8 +110,8 @@ public class MenuItemsController : ControllerBase
     [HttpPost("{id:int}/image")]
     [Consumes("multipart/form-data")]
     public async Task<IActionResult> UploadImage(
-    int id,
-    IFormFile file)
+        int id,
+        IFormFile file)
     {
         if (file is null || file.Length == 0)
         {
@@ -122,13 +123,14 @@ public class MenuItemsController : ControllerBase
 
         var allowedExtensions = new[]
         {
-        ".jpg",
-        ".jpeg",
-        ".png",
-        ".webp"
-    };
+            ".jpg",
+            ".jpeg",
+            ".png",
+            ".webp"
+        };
 
-        var extension = Path.GetExtension(file.FileName).ToLowerInvariant();
+        var extension = Path.GetExtension(file.FileName)
+            .ToLowerInvariant();
 
         if (!allowedExtensions.Contains(extension))
         {
@@ -162,6 +164,26 @@ public class MenuItemsController : ControllerBase
         {
             message = "Menu item image uploaded successfully.",
             imageUrl
+        });
+    }
+
+    [Authorize(Roles = "Admin")]
+    [HttpDelete("{id:int}/image")]
+    public async Task<IActionResult> RemoveImage(int id)
+    {
+        var removed = await _menuItemService.RemoveImageAsync(id);
+
+        if (!removed)
+        {
+            return NotFound(new
+            {
+                message = "Menu item not found."
+            });
+        }
+
+        return Ok(new
+        {
+            message = "Menu item image removed successfully."
         });
     }
 }
